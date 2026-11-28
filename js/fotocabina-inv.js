@@ -44,7 +44,6 @@ async function iniciar() {
         .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
     } catch (e) { console.error(e); }
 
-    if (d.photoboothOpen === false && !fotos.length) return;
     cuandoListo(() => construir(d, fotos));
   } catch (e) { console.error(e); }
 }
@@ -70,7 +69,9 @@ function construir(d, fotos) {
     '<rect x="4" y="2.5" width="16" height="19" rx="1.5"/><rect x="6.5" y="5" width="11" height="10.5" rx=".5"/><circle cx="10" cy="8.5" r="1.2"/><path d="M6.5 15.5l3.8-3.8 2.5 2.5 1.7-1.7 3 3"/><path d="M8.5 18.8h5"/></svg>';
   s.append(ic, el("h2", null, "Fotocabina Virtual"));
   s.appendChild(el("p", null, d.photoboothOpen === false
-    ? "Mirá las fotos Polaroid y recuerdos que dejaron los invitados."
+    ? (fotos.length
+        ? "Mirá las fotos Polaroid y recuerdos que dejaron los invitados."
+        : "Acá vas a poder ver las fotos y recuerdos del evento.")
     : "Sacate una foto estilo Polaroid y dejá un mensaje en el muro del evento."));
 
   if (fotos.length) {
@@ -86,7 +87,10 @@ function construir(d, fotos) {
   }
 
   const base = location.origin + location.pathname.replace(/[^/]*$/, "");
-  const a = el("a", "boton", fotos.length ? "Ver muro / Subir foto (" + fotos.length + ")" : "Abrir Fotocabina");
+  const cerrada = d.photoboothOpen === false;
+  const a = el("a", "boton", cerrada
+    ? (fotos.length ? "Ver muro (" + fotos.length + ")" : "Ver Fotocabina")
+    : (fotos.length ? "Ver muro / Subir foto (" + fotos.length + ")" : "Abrir Fotocabina"));
   a.href = base + "fotocabina.html?i=" + encodeURIComponent(idInv) + (idGuest ? "&g=" + encodeURIComponent(idGuest) : "");
   a.addEventListener("click", () => {
     try {
