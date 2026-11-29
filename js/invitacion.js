@@ -121,9 +121,9 @@ function mostrar(d, lim, invitado, tpl) {
 
   if (invitado) personalizar(invitado);
 
-  const usarMuestra = tpl && imagenSegura(tpl.sampleImage) &&
-    (d.useTemplateCover === true || (d.useTemplateCover !== false && tpl.sampleAsCover === true));
   const fotos = Array.isArray(d.photos) ? d.photos.filter(imagenSegura) : [];
+  const usarMuestra = tpl && imagenSegura(tpl.sampleImage) &&
+    (d.useTemplateCover === true || (!fotos.length && tpl.sampleAsCover === true && tpl.sampleHasText !== true));
   const portada = usarMuestra ? tpl.sampleImage : (fotos[0] || "");
   const galeria = usarMuestra
     ? fotos.slice(0, Math.max(lim.maxPhotos - 1, 0))
