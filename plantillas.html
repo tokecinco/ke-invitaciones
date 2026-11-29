@@ -113,10 +113,12 @@
         </div>
 
         <div id="vista" class="vista">
+          <p id="v-tipo" style="margin:0 0 4px;font-size:.78rem;letter-spacing:3px;text-transform:uppercase">Mis 15 años</p>
           <h3 id="v-titulo" style="margin:0">Sofía</h3>
-          <p id="v-sub" style="margin:6px 0 0">Subtítulo de ejemplo</p>
+          <p id="v-bienvenida" style="margin:4px 0 8px;font-style:italic">Te invito a compartir una noche mágica</p>
+          <h4 id="v-sub" style="margin:8px 0 4px;font-weight:normal">Faltan</h4>
+          <div id="v-cuenta" style="margin:4px 0 8px;font-size:1.35rem;letter-spacing:1px">12 : 08 : 45 : 30</div>
           <p id="v-texto" style="margin:4px 0">Así se ven los textos de tu plantilla</p>
-          <div id="v-cuenta" style="margin:8px 0;font-size:1.35rem;letter-spacing:1px">12 : 08 : 45 : 30</div>
           <span id="v-boton" class="tarj">Botón</span>
           <span id="v-caja" class="tarj">Caja</span>
         </div>
@@ -182,10 +184,14 @@
     ];
     const TAMANOS = [
       ["titulo", "Título (nombre grande)"],
-      ["subtitulo", "Subtítulos (títulos de sección, tipo de evento, bienvenida y números)"],
+      ["secciones", "Títulos de sección (Faltan, Lugar, Galería, etc.)"],
+      ["tipo", "Tipo de evento (ej: Mis 15 años)"],
+      ["bienvenida", "Texto de bienvenida"],
+      ["cuenta", "Números de la cuenta regresiva"],
       ["info", "Información (mensaje, fecha, lugar y textos)"],
       ["boton", "Botones"]
     ];
+    const SUBTITULO_GRUPOS = ["secciones", "tipo", "bienvenida", "cuenta"];
     const PESOS = [
       ["", "Peso automático"],
       ["400", "Regular"],
@@ -276,12 +282,15 @@
         el.style.fontWeight = peso || (fn && fn.peso ? String(fn.peso) : "");
       };
 
+      setVista($("v-tipo"), $("f-f-texto").value, $("f-w-texto").value);
       setVista($("v-titulo"), $("f-f-titulo").value, $("f-w-titulo").value);
       $("v-titulo").style.color = $("c-acento").value;
-      setVista($("v-sub"), $("f-f-texto").value, $("f-w-texto").value);
-      setVista($("v-texto"), $("f-f-texto").value, $("f-w-texto").value);
+      setVista($("v-bienvenida"), $("f-f-texto").value, $("f-w-texto").value);
+      setVista($("v-sub"), $("f-f-titulo").value, $("f-w-titulo").value);
+      $("v-sub").style.color = $("c-acento").value;
       setVista($("v-cuenta"), $("f-f-cuenta").value, $("f-w-cuenta").value);
       $("v-cuenta").style.color = $("c-acento").value;
+      setVista($("v-texto"), $("f-f-texto").value, $("f-w-texto").value);
       setVista($("v-boton"), $("f-f-boton").value, $("f-w-boton").value);
       $("v-boton").style.background = $("c-acento").value;
       $("v-boton").style.color = "#ffffff";
@@ -289,8 +298,10 @@
       $("v-caja").style.background = $("c-suave").value;
 
       $("v-titulo").style.zoom = $("t-titulo").value / 100;
-      $("v-sub").style.zoom = $("t-subtitulo").value / 100;
-      $("v-cuenta").style.zoom = $("t-subtitulo").value / 100;
+      $("v-sub").style.zoom = $("t-secciones").value / 100;
+      $("v-tipo").style.zoom = $("t-tipo").value / 100;
+      $("v-bienvenida").style.zoom = $("t-bienvenida").value / 100;
+      $("v-cuenta").style.zoom = $("t-cuenta").value / 100;
       $("v-texto").style.zoom = $("t-info").value / 100;
       $("v-boton").style.zoom = $("t-boton").value / 100;
       $("v-caja").style.zoom = $("t-info").value / 100;
@@ -534,7 +545,8 @@
 
       const tam = x.tamanos || {};
       TAMANOS.forEach(([k]) => {
-        const n = Number(tam[k]);
+        const raw = tam[k] != null ? tam[k] : (SUBTITULO_GRUPOS.includes(k) ? tam.subtitulo : undefined);
+        const n = Number(raw);
         $("t-" + k).value = (Number.isFinite(n) && n >= 60 && n <= 160) ? String(n) : "100";
       });
       pintarTamanos();
@@ -731,4 +743,4 @@
     }
   </script>
 </body>
-        </html>
+          </html>
