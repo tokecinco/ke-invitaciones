@@ -711,9 +711,13 @@
           if (tplDatos[tplId]) {
             await updateDoc(doc(db, "templates", tplId), {
               sampleImage: muestraGenerada,
+              sampleHasText: true,
+              sampleAsCover: false,
               updatedAt: serverTimestamp()
             });
             tplDatos[tplId].sampleImage = muestraGenerada;
+            tplDatos[tplId].sampleHasText = true;
+            tplDatos[tplId].sampleAsCover = false;
           }
         }
         if (editId) {
