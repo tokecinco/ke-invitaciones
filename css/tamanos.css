@@ -1,12 +1,15 @@
-/* Tamaños de letra por grupo (la plantilla define --z-titulo, --z-subtitulo, --z-info y --z-boton) */
+/* Tamaños de letra por grupo (la plantilla define --z-titulo, --z-secciones, --z-tipo, --z-bienvenida, --z-cuenta, --z-info y --z-boton) */
 body.z-titulo #nombre,
 body.z-titulo #sobre-nombre { zoom:var(--z-titulo); }
 
-body.z-subtitulo h2,
-body.z-subtitulo .tipo,
-body.z-subtitulo #bienvenida,
-body.z-subtitulo .nos-vemos,
-body.z-subtitulo .cuenta b { zoom:var(--z-subtitulo); }
+body.z-secciones h2,
+body.z-secciones .nos-vemos { zoom:var(--z-secciones); }
+
+body.z-tipo .tipo { zoom:var(--z-tipo); }
+
+body.z-bienvenida #bienvenida { zoom:var(--z-bienvenida); }
+
+body.z-cuenta .cuenta b { zoom:var(--z-cuenta); }
 
 body.z-info .mensaje,
 body.z-info #info,
