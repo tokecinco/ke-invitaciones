@@ -1,10 +1,10 @@
 import { db } from "./firebase.js";
 import { doc, getDoc }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { buscarFuente, cargarFuente } from "./fuentes.js?v=2";
+import { buscarFuente, cargarFuente } from "./fuentes.js?v=3";
 import { PATRONES, MARCOS, DECOS, DIVISORES } from "./opciones-plantillas.js?v=4";
 
-["css/efectos.css", "css/efectos-2.css", "css/efectos-3.css?v=8", "css/tamanos.css", "css/divisores.css?v=1"].forEach((href) => {
+["css/efectos.css?v=2", "css/efectos-2.css", "css/efectos-3.css?v=8", "css/tamanos.css", "css/divisores.css?v=1"].forEach((href) => {
   const l = document.createElement("link");
   l.rel = "stylesheet";
   l.href = href;
@@ -41,14 +41,17 @@ function esOscuro(hex) {
   return (0.299 * r + 0.587 * g + 0.114 * b) < 140;
 }
 
-// Aplica una tipografía. Si la fuente tiene "peso" (por ejemplo negrita), también lo aplica.
-function fuente(estilo, variable, valor, rol) {
+// Aplica una tipografía y su peso (si se eligió en la plantilla, o el peso propio de la fuente).
+function fuente(estilo, variable, valor, rol, pesoElegido) {
   const f = buscarFuente(valor);
-  if (!f) return;
-  estilo.setProperty(variable, f.css);
-  cargarFuente(f);
-  if (rol && f.peso) {
-    estilo.setProperty("--p-" + rol, String(f.peso));
+  if (f) {
+    estilo.setProperty(variable, f.css);
+    cargarFuente(f);
+  }
+  const pesoValido = ["400", "500", "700"].includes(String(pesoElegido)) ? String(pesoElegido) : "";
+  const pesoFinal = pesoValido || (f && f.peso ? String(f.peso) : "");
+  if (rol && pesoFinal) {
+    estilo.setProperty("--p-" + rol, pesoFinal);
     document.body.classList.add("peso-" + rol);
   }
 }
@@ -75,12 +78,16 @@ async function aplicar() {
     if (esColor(c.acento)) estilo.setProperty("--acento", c.acento);
     if (esColor(c.suave)) estilo.setProperty("--suave", c.suave);
 
-    // Tipografías: general, y una para títulos, textos y botones (si la plantilla no las define, usa la general)
+    // Tipografías y pesos: títulos, textos, botones y cuenta regresiva
     const f = x.fonts || {};
-    fuente(estilo, "--fuente", x.font, null);
-    fuente(estilo, "--f-titulo", f.titulo || x.font, "titulo");
-    fuente(estilo, "--f-texto", f.texto || x.font, "texto");
-    fuente(estilo, "--f-boton", f.boton || x.font, "boton");
+    const w = x.fontWeights || {};
+    fuente(estilo, "--fuente", x.font, null, null);
+    fuente(estilo, "--f-titulo", f.titulo || x.font, "titulo", w.titulo);
+    fuente(estilo, "--f-texto", f.texto || x.font, "texto", w.texto);
+    fuente(estilo, "--f-boton", f.boton || x.font, "boton", w.boton);
+    const cuentaCss = f.cuenta || f.titulo || x.font;
+    const cuentaPeso = w.cuenta || (!f.cuenta ? w.titulo : "");
+    fuente(estilo, "--f-cuenta", cuentaCss, "cuenta", cuentaPeso);
 
     // Tamaños de letra (en porcentaje; 100 es el tamaño normal)
     const tam = x.tamanos || {};
