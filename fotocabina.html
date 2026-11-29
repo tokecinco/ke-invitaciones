@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fotocabina Virtual - KE Invitaciones</title>
-  <link rel="stylesheet" href="css/efectos.css">
+  <link rel="stylesheet" href="css/efectos.css?v=2">
   <link rel="stylesheet" href="css/efectos-2.css">
   <link rel="stylesheet" href="css/efectos-3.css">
   <link rel="stylesheet" href="css/fotocabina.css">
@@ -82,7 +82,7 @@
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { doc, getDoc, setDoc, collection, getDocs, query, where, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-    import { buscarFuente, cargarFuente } from "./js/fuentes.js";
+    import { buscarFuente, cargarFuente } from "./js/fuentes.js?v=3";
     import { PATRONES, MARCOS } from "./js/opciones-plantillas.js?v=2";
 
     const $ = (id) => document.getElementById(id);
@@ -126,20 +126,24 @@
       if (esColor(c.suave)) st.setProperty("--suave", c.suave);
 
       const f = tpl.fonts || {};
-      const setF = (varName, val, rol) => {
+      const w = tpl.fontWeights || {};
+      const setF = (varName, val, rol, pesoElegido) => {
         const fn = buscarFuente(val);
-        if (!fn) return;
-        st.setProperty(varName, fn.css);
-        cargarFuente(fn);
-        if (rol && fn.peso) {
-          st.setProperty("--p-" + rol, String(fn.peso));
+        if (fn) {
+          st.setProperty(varName, fn.css);
+          cargarFuente(fn);
+        }
+        const pVal = ["400", "500", "700"].includes(String(pesoElegido)) ? String(pesoElegido) : "";
+        const pFinal = pVal || (fn && fn.peso ? String(fn.peso) : "");
+        if (rol && pFinal) {
+          st.setProperty("--p-" + rol, pFinal);
           document.body.classList.add("peso-" + rol);
         }
       };
-      setF("--fuente", tpl.font, null);
-      setF("--f-titulo", f.titulo || tpl.font, "titulo");
-      setF("--f-texto", f.texto || tpl.font, "texto");
-      setF("--f-boton", f.boton || tpl.font, "boton");
+      setF("--fuente", tpl.font, null, null);
+      setF("--f-titulo", f.titulo || tpl.font, "titulo", w.titulo);
+      setF("--f-texto", f.texto || tpl.font, "texto", w.texto);
+      setF("--f-boton", f.boton || tpl.font, "boton", w.boton);
 
       if (PATRONES_OK.includes(tpl.patron)) document.body.classList.add("patron-" + tpl.patron);
       if (MARCOS_OK.includes(tpl.marco)) document.body.classList.add("marco-" + tpl.marco);
