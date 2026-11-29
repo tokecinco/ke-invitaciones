@@ -4,7 +4,7 @@ import { doc, getDoc }
 import { buscarFuente, cargarFuente } from "./fuentes.js?v=3";
 import { PATRONES, MARCOS, DECOS, DIVISORES } from "./opciones-plantillas.js?v=4";
 
-["css/efectos.css?v=2", "css/efectos-2.css", "css/efectos-3.css?v=8", "css/tamanos.css", "css/divisores.css?v=1"].forEach((href) => {
+["css/efectos.css?v=2", "css/efectos-2.css", "css/efectos-3.css?v=8", "css/tamanos.css?v=2", "css/divisores.css?v=1"].forEach((href) => {
   const l = document.createElement("link");
   l.rel = "stylesheet";
   l.href = href;
@@ -29,7 +29,8 @@ const MARCOS_OK = VALIDOS(MARCOS);
 const DECOS_OK = VALIDOS(DECOS);
 const DIVISORES_OK = VALIDOS(DIVISORES);
 const EFECTOS = { titulos: "ef-titulos", botones: "ef-botones", cuenta: "ef-cuenta" };
-const TAMANOS = ["titulo", "subtitulo", "info", "boton"];
+const TAMANOS = ["titulo", "secciones", "tipo", "bienvenida", "cuenta", "info", "boton"];
+const SUBTITULO_GRUPOS = ["secciones", "tipo", "bienvenida", "cuenta"];
 
 const esColor = (c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
 const idInvitacion = new URLSearchParams(location.search).get("i");
@@ -92,7 +93,8 @@ async function aplicar() {
     // Tamaños de letra (en porcentaje; 100 es el tamaño normal)
     const tam = x.tamanos || {};
     TAMANOS.forEach((k) => {
-      const n = Number(tam[k]);
+      const raw = tam[k] != null ? tam[k] : (SUBTITULO_GRUPOS.includes(k) ? tam.subtitulo : undefined);
+      const n = Number(raw);
       if (Number.isFinite(n) && n >= 50 && n <= 200 && n !== 100) {
         estilo.setProperty("--z-" + k, String(n / 100));
         document.body.classList.add("z-" + k);
