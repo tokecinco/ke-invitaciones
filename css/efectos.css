@@ -1,6 +1,7 @@
 /* ===== Tipografías de la plantilla (si no define las suyas, se usa --fuente) ===== */
 body { font-family:var(--f-texto, var(--fuente)); }
-body h1, body h2, body h3, body #nombre, body .cuenta b { font-family:var(--f-titulo, var(--fuente)); }
+body h1, body h2, body h3, body #nombre { font-family:var(--f-titulo, var(--fuente)); }
+body .cuenta b { font-family:var(--f-cuenta, var(--f-titulo, var(--fuente))); }
 body .boton, body button { font-family:var(--f-boton, var(--fuente)); }
 
 /* ===== Detalle de fondo ===== */
@@ -76,8 +77,23 @@ body.ef-cuenta .cuenta div:nth-child(2) { animation-delay:.2s; }
 body.ef-cuenta .cuenta div:nth-child(3) { animation-delay:.4s; }
 body.ef-cuenta .cuenta div:nth-child(4) { animation-delay:.6s; }
 @keyframes efLatido { 0%, 100% { transform:scale(1); } 50% { transform:scale(1.06); } }
-/* ===== Grosor de letra (para fuentes que lo definen, como Oswald Bold) ===== */
-body.peso-titulo h1, body.peso-titulo h2, body.peso-titulo h3,
-body.peso-titulo #nombre, body.peso-titulo .cuenta b { font-weight:var(--p-titulo); }
-body.peso-texto { font-weight:var(--p-texto); }
-body.peso-boton .boton, body.peso-boton button { font-weight:var(--p-boton); }
+
+/* ===== Grosor de letra (peso elegido en la plantilla o automático de la fuente) ===== */
+body.peso-titulo h1, body.peso-titulo h2, body.peso-titulo h3, body.peso-titulo #nombre,
+body.peso-titulo #invitacion h1, body.peso-titulo #invitacion h2,
+body.peso-titulo #invitacion h3, body.peso-titulo #invitacion #nombre { font-weight:var(--p-titulo); }
+
+body.peso-cuenta .cuenta b,
+body.peso-cuenta #invitacion .cuenta b { font-weight:var(--p-cuenta); }
+
+body.peso-texto,
+body.peso-texto #invitacion p,
+body.peso-texto #invitacion .tipo,
+body.peso-texto #invitacion .lugar-hora,
+body.peso-texto #invitacion .cuenta span,
+body.peso-texto #invitacion input,
+body.peso-texto #invitacion select,
+body.peso-texto #invitacion textarea { font-weight:var(--p-texto); }
+
+body.peso-boton .boton, body.peso-boton button,
+body.peso-boton #invitacion .boton, body.peso-boton #invitacion button { font-weight:var(--p-boton); }
