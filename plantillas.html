@@ -148,7 +148,7 @@
         <input id="f-muestra" type="file" accept="image/*">
         <img id="v-muestra" class="miniatura" alt="" hidden>
         <button id="btn-quitar-muestra" class="rojo" type="button" hidden>Quitar imagen de muestra</button>
-        <label class="check"><input id="f-muestra-portada" type="checkbox">Usar esta imagen de muestra como portada por defecto</label>
+        <label class="check"><input id="f-muestra-portada" type="checkbox">Usar esta imagen de muestra como portada por defecto (solo si la invitación no tiene foto propia)</label>
 
         <button id="btn-guardar" type="submit">Guardar plantilla</button>
         <button id="btn-cancelar" class="sec" type="button" hidden>Cancelar edición</button>
@@ -216,6 +216,7 @@
     let editId = null;
     let muestra = "";
     let muestraActual = "";
+    let sampleHasTextActual = false;
 
     const esVisible = (x) => x.showHome !== false;
 
@@ -476,6 +477,7 @@
       if (!a) return;
       try {
         muestra = await comprimir(a);
+        sampleHasTextActual = false;
         $("v-muestra").src = muestra;
         $("v-muestra").hidden = false;
         $("btn-quitar-muestra").hidden = false;
@@ -484,6 +486,7 @@
     $("btn-quitar-muestra").addEventListener("click", () => {
       muestra = "";
       muestraActual = "";
+      sampleHasTextActual = false;
       $("f-muestra").value = "";
       $("v-muestra").src = "";
       $("v-muestra").hidden = true;
@@ -502,7 +505,7 @@
     }
 
     function salirDeEdicion() {
-      editId = null; muestra = ""; muestraActual = ""; ultimaCat = null;
+      editId = null; muestra = ""; muestraActual = ""; sampleHasTextActual = false; ultimaCat = null;
       $("form").reset();
       ["f-w-titulo", "f-w-texto", "f-w-boton", "f-w-cuenta"].forEach((id) => { $(id).value = ""; });
       SECCIONES.forEach(([k]) => { $("s-" + k).checked = true; });
@@ -566,12 +569,13 @@
       const s = Array.isArray(x.sections) ? x.sections : SECCIONES.map(([k]) => k);
       SECCIONES.forEach(([k]) => { $("s-" + k).checked = k === "portada" || s.includes(k); });
       muestraActual = x.sampleImage || "";
+      sampleHasTextActual = !!x.sampleHasText;
       if (muestraActual) {
         $("v-muestra").src = muestraActual;
         $("v-muestra").hidden = false;
         $("btn-quitar-muestra").hidden = false;
       }
-      $("f-muestra-portada").checked = !!x.sampleAsCover;
+      $("f-muestra-portada").checked = !!x.sampleAsCover && !sampleHasTextActual;
       $("titulo-form").textContent = "Editar plantilla: " + id;
       $("btn-cancelar").hidden = false;
       previsualizar();
@@ -585,6 +589,8 @@
       if (!nombre) { msg.textContent = "Falta el nombre de la plantilla."; return; }
       const tamanos = {};
       TAMANOS.forEach(([k]) => { tamanos[k] = parseInt($("t-" + k).value, 10) || 100; });
+      const imagenMuestra = muestra || muestraActual || "";
+      const esMuestraConTexto = muestra ? false : (imagenMuestra ? sampleHasTextActual : false);
       const datos = {
         name: nombre,
         category: $("f-cat").value,
@@ -614,8 +620,9 @@
         divisor: $("f-divisor").value,
         efectos: EFECTOS.map(([k]) => k).filter((k) => $("e-" + k).checked),
         sections: SECCIONES.map(([k]) => k).filter((k) => $("s-" + k).checked),
-        sampleImage: muestra || muestraActual || "",
-        sampleAsCover: $("f-muestra-portada").checked
+        sampleImage: imagenMuestra,
+        sampleHasText: esMuestraConTexto,
+        sampleAsCover: esMuestraConTexto ? false : $("f-muestra-portada").checked
       };
       $("btn-guardar").disabled = true;
       msg.textContent = "Guardando...";
@@ -679,7 +686,7 @@
           const n = document.createElement("b"); n.textContent = x.name || id;
           const info = document.createElement("div");
           info.textContent = nombreCategoria(x.category) + " - identificador: " + id +
-            (x.sampleAsCover ? " - muestra como portada" : "");
+            (x.sampleAsCover && !x.sampleHasText ? " - muestra como portada" : "");
           const vis = esVisible(x);
           const estado = document.createElement("div");
           estado.className = vis ? "visible" : "oculta";
@@ -703,11 +710,12 @@
           bq.onclick = async () => {
             if (!confirm("¿Quitar la imagen de muestra de " + (x.name || id) + "?")) return;
             try {
-              await updateDoc(doc(db, "templates", id), { sampleImage: "", updatedAt: serverTimestamp() });
+              await updateDoc(doc(db, "templates", id), { sampleImage: "", sampleHasText: false, sampleAsCover: false, updatedAt: serverTimestamp() });
               if (editId === id) {
-                muestra = ""; muestraActual = "";
+                muestra = ""; muestraActual = ""; sampleHasTextActual = false;
                 $("v-muestra").hidden = true;
                 $("btn-quitar-muestra").hidden = true;
+                $("f-muestra-portada").checked = false;
               }
               refrescar();
             } catch (err) { console.error(err); $("f-msg").textContent = "No se pudo quitar la muestra."; }
@@ -743,4 +751,4 @@
     }
   </script>
 </body>
-          </html>
+  </html>
