@@ -121,7 +121,7 @@
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, orderBy, where, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-    import { buscarFuente, cargarFuente } from "./js/fuentes.js";
+    import { buscarFuente, cargarFuente } from "./js/fuentes.js?v=3";
 
     const $ = (id) => document.getElementById(id);
     const ADMIN_UID = "Ivb1LtWt6Eb8GkanORvC3C0Qx943";
@@ -354,7 +354,9 @@
       const bTxt = buscarFuente(fTxt);
       cargarFuente(bTit);
       cargarFuente(bTxt);
-      const pesoTit = (bTit && bTit.peso) ? bTit.peso + " " : "";
+      const wTit = tpl.fontWeights && ["400", "500", "700"].includes(String(tpl.fontWeights.titulo))
+        ? String(tpl.fontWeights.titulo) : "";
+      const pesoTit = wTit ? wTit + " " : ((bTit && bTit.peso) ? bTit.peso + " " : "");
       if (document.fonts) {
         await Promise.race([
           Promise.all([
