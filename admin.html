@@ -24,6 +24,9 @@
     .tarjeta button{width:auto;padding:8px 12px;margin:4px 4px 0 0;font-size:.9rem}
     .msg{min-height:1.4em}
     .fotos img{width:60px;height:60px;object-fit:cover;border-radius:8px;margin:3px}
+    .fila-copia{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+    .fila-copia select{min-width:0}
+    .fila-copia button{width:auto;white-space:nowrap;padding:12px 14px}
     .muestra-prev{width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid #d8cbb0;display:block;margin:6px 0}
     .aviso{background:#f6dde2;border-radius:10px;padding:8px 12px}
   </style>
@@ -94,6 +97,11 @@
           <option value="mosaico">Mosaico elegante</option>
         </select>
         <input id="f-fotos" type="file" accept="image/*" multiple>
+        <label>O reutilizar portada y galería de otra invitación</label>
+        <div class="fila-copia">
+          <select id="f-fotos-origen"></select>
+          <button id="btn-copiar-fotos" class="sec" type="button">Usar estas fotos</button>
+        </div>
         <div id="vista-fotos" class="fotos"></div>
         <label class="check"><input id="f-guardar-muestra" type="checkbox">Usar la portada de esta invitación (con título) como muestra de la plantilla</label>
         <img id="vista-muestra-tpl" class="muestra-prev" alt="Vista previa de muestra" hidden>
@@ -560,6 +568,54 @@
       });
     }
 
+    function llenarOrigenFotos() {
+      const sel = $("f-fotos-origen");
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = "";
+      const conFotos = todas.filter(({ id, x }) =>
+        id !== editId &&
+        Array.isArray(x.photos) &&
+        x.photos.some((src) => /^(https:\/\/|data:image\/)/i.test(src))
+      );
+      if (!conFotos.length) {
+        const o = document.createElement("option");
+        o.value = ""; o.textContent = "Todavía no hay invitaciones con fotos";
+        sel.appendChild(o);
+        return;
+      }
+      conFotos.forEach(({ id, x }) => {
+        const cant = x.photos.filter((src) => /^(https:\/\/|data:image\/)/i.test(src)).length;
+        const o = document.createElement("option");
+        o.value = id;
+        o.textContent = (x.honoree || id) + " (" + cant + (cant === 1 ? " foto" : " fotos") + ")" +
+          (x.active ? "" : " [desactivada]");
+        sel.appendChild(o);
+      });
+      if (prev && conFotos.some((it) => it.id === prev)) sel.value = prev;
+    }
+
+    $("btn-copiar-fotos").addEventListener("click", () => {
+      const origenId = $("f-fotos-origen").value;
+      if (!origenId) { $("f-msg").textContent = "Elegí una invitación con fotos."; return; }
+      const orig = todas.find((it) => it.id === origenId);
+      const lista = orig && Array.isArray(orig.x.photos)
+        ? orig.x.photos.filter((src) => /^(https:\/\/|data:image\/)/i.test(src))
+        : [];
+      if (!lista.length) { $("f-msg").textContent = "Esa invitación no tiene fotos guardadas."; return; }
+      const max = limites().maxPhotos;
+      fotos = lista.slice(0, max);
+      $("f-fotos").value = "";
+      verFotos(fotos);
+      let t = fotos.length + " foto(s) copiada(s) de \"" + (orig.x.honoree || origenId) + "\"" +
+        (editId ? " (reemplazan a las anteriores)." : ".");
+      if (lista.length > max) {
+        t += " Este paquete permite hasta " + max + " foto(s): se usaron las primeras.";
+      }
+      $("f-msg").textContent = t;
+      if ($("f-guardar-muestra").checked) actualizarPreviewMuestra();
+    });
+
     $("f-fotos").addEventListener("change", async (e) => {
       const max = limites().maxPhotos;
       const elegidas = Array.from(e.target.files);
@@ -597,6 +653,7 @@
       $("btn-cancelar").hidden = true;
       $("aviso-edicion").hidden = true;
       aplicarLimites();
+      llenarOrigenFotos();
     }
     $("btn-cancelar").addEventListener("click", () => { salirDeEdicion(); $("f-msg").textContent = ""; });
 
@@ -631,6 +688,7 @@
       $("f-firma").checked = x.showBrand !== false;
       $("f-galeria").value = x.galleryType || "";
       aplicarLimites();
+      llenarOrigenFotos();
       verFotos(fotosExistentes);
       $("titulo-form").textContent = "Editar invitación";
       $("btn-crear").textContent = "Guardar cambios";
@@ -794,6 +852,7 @@
         const snap = await getDocs(q);
         todas = snap.docs.map((d) => ({ id: d.id, x: d.data() }));
         pintar();
+        llenarOrigenFotos();
       } catch (err) {
         console.error(err);
         cont.textContent = "No se pudo cargar la lista.";
@@ -854,4 +913,4 @@
   </script>
   <script type="module" src="js/plantillas-select.js"></script>
 </body>
-          </html>
+  </html>
