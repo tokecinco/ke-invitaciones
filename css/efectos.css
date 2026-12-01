@@ -78,6 +78,14 @@ body.ef-cuenta .cuenta div:nth-child(3) { animation-delay:.4s; }
 body.ef-cuenta .cuenta div:nth-child(4) { animation-delay:.6s; }
 @keyframes efLatido { 0%, 100% { transform:scale(1); } 50% { transform:scale(1.06); } }
 
+/* ===== Evita mayúsculas forzadas y separación excesiva cuando el título usa cursiva ===== */
+body.titulo-cursiva #invitacion #nombre,
+body.titulo-cursiva #sobre-nombre {
+  text-transform:none;
+  letter-spacing:0;
+  font-weight:400;
+}
+
 /* ===== Grosor de letra (peso elegido en la plantilla o automático de la fuente) ===== */
 body.peso-titulo h1, body.peso-titulo h2, body.peso-titulo h3, body.peso-titulo #nombre,
 body.peso-titulo #invitacion h1, body.peso-titulo #invitacion h2,
