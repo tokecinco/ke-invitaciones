@@ -22,6 +22,9 @@
     a{color:#c9a24b}
     .caja{background:#fff;border:1px solid #eadfc8;border-radius:12px;padding:12px;margin:12px 0}
     .caja button{width:auto;padding:8px 12px;margin:4px 6px 0 0;font-size:.88rem}
+    .fila-copia{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+    .fila-copia select{min-width:0}
+    .fila-copia button{width:auto;white-space:nowrap;padding:12px 14px;margin:5px 0}
     .aviso{background:#f6dde2;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:.9rem}
     .fila{border-left:5px solid #ccc;background:#fffdf8;padding:8px 10px;margin:6px 0;border-radius:8px}
     .fila.ok{border-left-color:#2e9e57}
@@ -57,6 +60,12 @@
 
       <div class="caja">
         <h2>Itinerario</h2>
+        <label>Cargar rápido (ejemplo o de otra invitación)</label>
+        <div class="fila-copia">
+          <select id="it-origen"></select>
+          <button id="btn-it-cargar" class="sec" type="button">Cargar</button>
+        </div>
+        <p id="it-msg" class="msg"></p>
         <label>Una actividad por línea: Hora; Actividad (hasta 12)</label>
         <textarea id="f-it" placeholder="19:30; Recepción de invitados&#10;20:30; Cena&#10;22:00; Baile&#10;01:00; Cierre"></textarea>
       </div>
@@ -119,6 +128,12 @@
         <label>Enlace de pago (opcional)</label>
         <input id="f-pay" placeholder="https://..." inputmode="url">
         <input id="f-pay-label" placeholder="Texto del botón (ej: Regalar con Mercado Pago)" maxlength="40">
+        <label>Cargar lista rápida (ejemplo o de otra invitación)</label>
+        <div class="fila-copia">
+          <select id="reg-origen"></select>
+          <button id="btn-reg-cargar" class="sec" type="button">Cargar</button>
+        </div>
+        <p id="reg-msg" class="msg"></p>
         <label>Lista de regalos (hasta 20): Regalo; enlace opcional</label>
         <textarea id="f-regalos" placeholder="Juego de sábanas; https://tienda.com/sabanas&#10;Cafetera"></textarea>
         <p class="nota">Reservas de la lista:</p>
@@ -146,6 +161,43 @@
     const ADMIN_UID = "Ivb1LtWt6Eb8GkanORvC3C0Qx943";
     const base = () => location.origin + location.pathname.replace(/[^/]*$/, "");
     let inv = {};
+
+    const ITINERARIOS_EJEMPLO = {
+      "_ej_15": [
+        "21:00; Recepción",
+        "22:00; Cena",
+        "23:30; Vals y brindis",
+        "00:00; Apertura de pista y baile",
+        "02:30; Carnaval carioca",
+        "04:30; Fin de la fiesta"
+      ].join("\n"),
+      "_ej_boda": [
+        "18:30; Ceremonia",
+        "19:30; Recepción y cóctel",
+        "21:00; Cena",
+        "22:30; Brindis y vals",
+        "23:00; Fiesta y baile",
+        "04:00; Cierre"
+      ].join("\n"),
+      "_ej_cumple": [
+        "16:00; Bienvenida y juegos",
+        "17:30; Merienda",
+        "18:30; Show y animación",
+        "19:15; Torta y piñata",
+        "20:00; Despedida"
+      ].join("\n")
+    };
+
+    const REGALOS_EJEMPLO = [
+      "Juego de sábanas",
+      "Set de toallas",
+      "Cafetera eléctrica",
+      "Set de copas",
+      "Vajilla de porcelana",
+      "Acolchado",
+      "Licuadora",
+      "Voucher de viaje"
+    ].join("\n");
 
     const EJEMPLOS_FC = [
       ["Lucía M.", "¡La mejor noche de todas! Gracias por invitarnos ♥"],
@@ -212,23 +264,64 @@
     }
 
     function llenarOrigenes(actualId) {
-      const sel = $("fc-origen");
-      const prev = sel.value;
-      sel.innerHTML = "";
       const otras = ordenadas().filter((id) => id !== actualId);
+
+      // Origen para Fotocabina
+      const selFc = $("fc-origen");
+      const prevFc = selFc.value;
+      selFc.innerHTML = "";
       if (!otras.length) {
         const o = document.createElement("option");
         o.value = ""; o.textContent = "No hay otras invitaciones";
-        sel.appendChild(o);
-        return;
+        selFc.appendChild(o);
+      } else {
+        otras.forEach((id) => {
+          const o = document.createElement("option");
+          o.value = id;
+          o.textContent = (inv[id].honoree || id) + " (" + id + ")" + (inv[id].active ? "" : " [desactivada]");
+          selFc.appendChild(o);
+        });
+        if (prevFc && otras.includes(prevFc)) selFc.value = prevFc;
       }
+
+      // Origen para Itinerario (plantillas rápidas + invitaciones con itinerario)
+      const selIt = $("it-origen");
+      const prevIt = selIt.value;
+      selIt.innerHTML = "";
+      [
+        ["_ej_15", "Plantilla rápida: 15 años"],
+        ["_ej_boda", "Plantilla rápida: Casamiento"],
+        ["_ej_cumple", "Plantilla rápida: Cumpleaños infantil"]
+      ].forEach(([val, txt]) => {
+        const o = document.createElement("option"); o.value = val; o.textContent = txt;
+        selIt.appendChild(o);
+      });
       otras.forEach((id) => {
+        const list = inv[id].itinerary;
+        if (!Array.isArray(list) || !list.length) return;
         const o = document.createElement("option");
         o.value = id;
-        o.textContent = (inv[id].honoree || id) + " (" + id + ")" + (inv[id].active ? "" : " [desactivada]");
-        sel.appendChild(o);
+        o.textContent = (inv[id].honoree || id) + " (" + list.length + " act.)";
+        selIt.appendChild(o);
       });
-      if (prev && otras.includes(prev)) sel.value = prev;
+      if (prevIt && Array.from(selIt.options).some((o) => o.value === prevIt)) selIt.value = prevIt;
+
+      // Origen para Lista de regalos (plantilla rápida + invitaciones con lista)
+      const selReg = $("reg-origen");
+      const prevReg = selReg.value;
+      selReg.innerHTML = "";
+      const oReg = document.createElement("option");
+      oReg.value = "_ej_regalos"; oReg.textContent = "Plantilla rápida: Lista de regalos ejemplo";
+      selReg.appendChild(oReg);
+      otras.forEach((id) => {
+        const list = inv[id].giftList;
+        if (!Array.isArray(list) || !list.length) return;
+        const o = document.createElement("option");
+        o.value = id;
+        o.textContent = (inv[id].honoree || id) + " (" + list.length + " regalos)";
+        selReg.appendChild(o);
+      });
+      if (prevReg && Array.from(selReg.options).some((o) => o.value === prevReg)) selReg.value = prevReg;
     }
 
     function llenar() {
@@ -241,6 +334,7 @@
 
       $("f-it").value = (Array.isArray(x.itinerary) ? x.itinerary : [])
         .map((i) => (i.time ? i.time + "; " : "") + i.title).join("\n");
+      $("it-msg").textContent = "";
       $("f-spotify").value = x.spotify || "";
       $("f-hashtag").value = x.hashtag ? "#" + x.hashtag : "";
 
@@ -269,6 +363,7 @@
       $("f-pay-label").value = x.giftPayLabel || "";
       $("f-regalos").value = (Array.isArray(x.giftList) ? x.giftList : [])
         .map((g) => g.name + (g.url ? "; " + g.url : "")).join("\n");
+      $("reg-msg").textContent = "";
 
       $("f-pase").disabled = !esPremium && x.package !== "pase";
       $("f-pase").checked = x.pass !== false;
@@ -276,6 +371,37 @@
       reservas();
     }
     $("sel").addEventListener("change", llenar);
+
+    /* Carga rápida de Itinerario */
+    $("btn-it-cargar").addEventListener("click", () => {
+      const val = $("it-origen").value;
+      if (!val) return;
+      if ($("f-it").value.trim() && !confirm("¿Reemplazar el itinerario actual en el cuadro?")) return;
+      if (ITINERARIOS_EJEMPLO[val]) {
+        $("f-it").value = ITINERARIOS_EJEMPLO[val];
+      } else if (inv[val] && Array.isArray(inv[val].itinerary)) {
+        $("f-it").value = inv[val].itinerary
+          .map((i) => (i.time ? i.time + "; " : "") + i.title).join("\n");
+      }
+      $("it-msg").textContent = "Itinerario cargado. Editá si querés y tocá \"Guardar todos los extras\" abajo.";
+    });
+
+    /* Carga rápida de Lista de regalos */
+    $("btn-reg-cargar").addEventListener("click", () => {
+      const val = $("reg-origen").value;
+      if (!val) return;
+      if ($("f-regalos").value.trim() && !confirm("¿Reemplazar la lista de regalos actual en el cuadro?")) return;
+      if (val === "_ej_regalos") {
+        $("f-regalos").value = REGALOS_EJEMPLO;
+      } else if (inv[val] && Array.isArray(inv[val].giftList)) {
+        $("f-regalos").value = inv[val].giftList
+          .map((g) => g.name + (g.url ? "; " + g.url : "")).join("\n");
+        if (!$("f-gift").value.trim() && inv[val].gift) {
+          $("f-gift").value = inv[val].gift;
+        }
+      }
+      $("reg-msg").textContent = "Lista cargada. Editá si querés y tocá \"Guardar todos los extras\" abajo.";
+    });
 
     /* Completar nombres y mensajes de ejemplo sin tener que tipear */
     $("btn-fc-ejemplo").addEventListener("click", () => {
@@ -609,6 +735,7 @@
         await updateDoc(doc(db, "invitations", id), datos);
         inv[id] = { ...inv[id], ...datos };
         $("msg").textContent = "Todos los extras guardados.";
+        llenarOrigenes(id);
         reservas();
       } catch (e) {
         console.error(e);
