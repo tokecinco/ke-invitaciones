@@ -361,8 +361,8 @@ body.fondo-glam .portada.con-foto { color:var(--texto); text-shadow:none; }
 body.fondo-glam .portada.con-foto h1,
 body.fondo-glam .portada.con-foto .para b { color:var(--texto); }
 body.fondo-glam #nombre {
-  color:var(--texto); text-transform:uppercase; letter-spacing:.14em; font-weight:bold;
-  font-size:clamp(1.7rem, 8vw, 2.6rem); line-height:1.25;
+  color:var(--texto); text-transform:none; letter-spacing:.04em; font-weight:normal;
+  font-size:clamp(1.9rem, 9vw, 3rem); line-height:1.2;
 }
 body.fondo-glam .tipo {
   align-self:center; background:var(--acento); color:#fff; padding:5px 16px;
