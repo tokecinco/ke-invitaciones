@@ -4,7 +4,7 @@ import { doc, getDoc }
 import { buscarFuente, cargarFuente } from "./fuentes.js?v=3";
 import { PATRONES, MARCOS, DECOS, DIVISORES } from "./opciones-plantillas.js?v=4";
 
-["css/efectos.css?v=2", "css/efectos-2.css", "css/efectos-3.css?v=8", "css/tamanos.css?v=2", "css/divisores.css?v=1"].forEach((href) => {
+["css/efectos.css?v=3", "css/efectos-2.css", "css/efectos-3.css?v=8", "css/tamanos.css?v=2", "css/divisores.css?v=1"].forEach((href) => {
   const l = document.createElement("link");
   l.rel = "stylesheet";
   l.href = href;
@@ -82,8 +82,12 @@ async function aplicar() {
     // Tipografías y pesos: títulos, textos, botones y cuenta regresiva
     const f = x.fonts || {};
     const w = x.fontWeights || {};
+    const fTit = f.titulo || x.font;
+    if (typeof fTit === "string" && /cursive/i.test(fTit)) {
+      document.body.classList.add("titulo-cursiva");
+    }
     fuente(estilo, "--fuente", x.font, null, null);
-    fuente(estilo, "--f-titulo", f.titulo || x.font, "titulo", w.titulo);
+    fuente(estilo, "--f-titulo", fTit, "titulo", w.titulo);
     fuente(estilo, "--f-texto", f.texto || x.font, "texto", w.texto);
     fuente(estilo, "--f-boton", f.boton || x.font, "boton", w.boton);
     const cuentaCss = f.cuenta || f.titulo || x.font;
