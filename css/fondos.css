@@ -369,7 +369,7 @@ body.fondo-glam .tipo {
   border-radius:20px; letter-spacing:.25em; font-size:.72rem;
 }
 body.fondo-glam .linea { background:var(--acento); height:2px; }
-body.fondo-glam h2 { text-transform:uppercase; letter-spacing:.3em; font-size:.95rem; font-weight:bold; }
+body.fondo-glam h2 { text-transform:none; letter-spacing:.04em; font-size:1.5rem; font-weight:normal; }
 body.fondo-glam h2::after { height:3px; width:40px; }
 body.fondo-glam .boton { border-radius:999px; letter-spacing:.12em; text-transform:uppercase; font-size:.78rem; box-shadow:none; }
 body.fondo-glam .cuenta div { background:var(--acento); border-radius:14px; box-shadow:none; }
