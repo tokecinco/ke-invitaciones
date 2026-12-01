@@ -123,7 +123,9 @@ function mostrar(d, lim, invitado, tpl) {
 
   const fotos = Array.isArray(d.photos) ? d.photos.filter(imagenSegura) : [];
   const usarMuestra = tpl && imagenSegura(tpl.sampleImage) &&
-    (d.useTemplateCover === true || (!fotos.length && tpl.sampleAsCover === true && tpl.sampleHasText !== true));
+    tpl.sampleHasText !== true &&
+    !fotos.length &&
+    (d.useTemplateCover === true || tpl.sampleAsCover === true);
   const portada = usarMuestra ? tpl.sampleImage : (fotos[0] || "");
   const galeria = usarMuestra
     ? fotos.slice(0, Math.max(lim.maxPhotos - 1, 0))
