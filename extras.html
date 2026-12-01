@@ -10,6 +10,7 @@
     *{box-sizing:border-box}
     body{margin:0 auto;background:#fffaf3;color:#1a1a1a;font-family:Georgia,serif;padding:16px;max-width:580px}
     h1,h2{color:#c9a24b}
+    h3{margin:14px 0 6px;font-size:1rem;color:#8a6a1f}
     input,select,textarea,button{width:100%;padding:12px;margin:5px 0;border:1px solid #d8cbb0;border-radius:10px;font-size:1rem;font-family:inherit;background:#fff}
     input[type=checkbox]{width:auto;margin:0 8px 0 0}
     textarea{min-height:110px}
@@ -28,6 +29,7 @@
     .fila p{margin:4px 0;white-space:pre-wrap}
     .fc-foto{display:flex;gap:10px;align-items:flex-start;border:1px solid #eadfc8;border-radius:8px;padding:8px;margin:6px 0;background:#fffdf8}
     .fc-foto img{width:60px;height:60px;object-fit:cover;border-radius:6px;flex:0 0 auto}
+    .fc-bloque{border-top:1px dashed #d8cbb0;margin-top:12px;padding-top:6px}
     .nota{font-size:.86rem;color:#666;margin:4px 0}
     .msg{min-height:1.4em}
   </style>
@@ -76,14 +78,26 @@
         <label class="check"><input id="f-fc-activa" type="checkbox" checked>Activar Fotocabina Virtual en esta invitación</label>
         <label class="check"><input id="f-fc-abierta" type="checkbox" checked>Permitir que los invitados suban fotos nuevas (abierta)</label>
         <a id="fc-link" href="#" target="_blank" rel="noopener">Abrir muro de la Fotocabina</a><br>
-        <h3>Agregar fotos al muro (por ejemplo, para una invitación de muestra)</h3>
-        <input id="fc-fotos" type="file" accept="image/*" multiple>
-        <textarea id="fc-nombres" placeholder="Nombres que se muestran, uno por línea, en el mismo orden que las fotos (opcional)" maxlength="800"></textarea>
-        <textarea id="fc-mensajes" placeholder="Mensajes cortos, uno por línea, en el mismo orden (opcional)" maxlength="2000"></textarea>
-        <button id="btn-fc-subir" type="button">Subir fotos al muro</button>
-        <p id="fc-subir-msg" class="msg"></p>
-        <button id="btn-fc-ver" class="sec" type="button">Ver / moderar fotos subidas</button>
-        <div id="fc-lista"></div>
+
+        <div class="fc-bloque">
+          <h3>Reutilizar fotos y mensajes de otra invitación</h3>
+          <p class="nota">Elegí una demo anterior o una invitación "base" (puede estar desactivada) para copiar todo su muro acá con un clic, sin volver a subir nada.</p>
+          <select id="fc-origen"></select>
+          <button id="btn-fc-copiar" class="sec" type="button">Copiar muro de esa invitación aquí</button>
+          <p id="fc-copiar-msg" class="msg"></p>
+        </div>
+
+        <div class="fc-bloque">
+          <h3>Agregar fotos nuevas al muro</h3>
+          <input id="fc-fotos" type="file" accept="image/*" multiple>
+          <button id="btn-fc-ejemplo" class="sec" type="button">Completar nombres y mensajes de ejemplo</button>
+          <textarea id="fc-nombres" placeholder="Nombres que se muestran, uno por línea, en el mismo orden que las fotos (opcional)" maxlength="800"></textarea>
+          <textarea id="fc-mensajes" placeholder="Mensajes cortos, uno por línea, en el mismo orden (opcional)" maxlength="2000"></textarea>
+          <button id="btn-fc-subir" type="button">Subir fotos al muro</button>
+          <p id="fc-subir-msg" class="msg"></p>
+          <button id="btn-fc-ver" class="sec" type="button">Ver / moderar fotos subidas</button>
+          <div id="fc-lista"></div>
+        </div>
       </div>
 
       <div class="caja">
@@ -133,6 +147,17 @@
     const base = () => location.origin + location.pathname.replace(/[^/]*$/, "");
     let inv = {};
 
+    const EJEMPLOS_FC = [
+      ["Lucía M.", "¡La mejor noche de todas! Gracias por invitarnos ♥"],
+      ["Tomás y Vale", "¡Feliz de compartir este momento tan especial con ustedes!"],
+      ["Agus R.", "Recuerdo inolvidable, ¡que se repita mil veces!"],
+      ["Sofi y Nico", "¡Felicidades! Todo hermoso de principio a fin ✨"],
+      ["Mati G.", "La rompieron toda en la pista, ¡noche épica!"],
+      ["Cami P.", "Qué lindo verlos tan felices, ¡los queremos!"],
+      ["Lauti F.", "¡Brindemos por muchos momentos más así! 🥂"],
+      ["Pau y Santi", "Foto obligada de recuerdo. ¡Gracias por tanto!"]
+    ];
+
     $("btn-login").addEventListener("click", async () => {
       $("login-msg").textContent = "Entrando...";
       try {
@@ -162,18 +187,21 @@
       cargar();
     });
 
+    function ordenadas() {
+      return Object.keys(inv).sort((a, b) => (inv[a].honoree || a).localeCompare(inv[b].honoree || b, "es"));
+    }
+
     async function cargar() {
       try {
         const snap = await getDocs(collection(db, "invitations"));
         inv = {};
         snap.forEach((d) => { inv[d.id] = d.data(); });
         $("sel").innerHTML = "";
-        Object.keys(inv).sort((a, b) => (inv[a].honoree || a).localeCompare(inv[b].honoree || b, "es"))
-          .forEach((id) => {
-            const o = document.createElement("option");
-            o.value = id; o.textContent = (inv[id].honoree || id) + " (" + id + ")";
-            $("sel").appendChild(o);
-          });
+        ordenadas().forEach((id) => {
+          const o = document.createElement("option");
+          o.value = id; o.textContent = (inv[id].honoree || id) + " (" + id + ")";
+          $("sel").appendChild(o);
+        });
         const pedida = new URLSearchParams(location.search).get("i");
         if (pedida && inv[pedida]) $("sel").value = pedida;
         llenar();
@@ -181,6 +209,26 @@
         console.error(e);
         $("msg").textContent = "No se pudieron cargar las invitaciones.";
       }
+    }
+
+    function llenarOrigenes(actualId) {
+      const sel = $("fc-origen");
+      const prev = sel.value;
+      sel.innerHTML = "";
+      const otras = ordenadas().filter((id) => id !== actualId);
+      if (!otras.length) {
+        const o = document.createElement("option");
+        o.value = ""; o.textContent = "No hay otras invitaciones";
+        sel.appendChild(o);
+        return;
+      }
+      otras.forEach((id) => {
+        const o = document.createElement("option");
+        o.value = id;
+        o.textContent = (inv[id].honoree || id) + " (" + id + ")" + (inv[id].active ? "" : " [desactivada]");
+        sel.appendChild(o);
+      });
+      if (prev && otras.includes(prev)) sel.value = prev;
     }
 
     function llenar() {
@@ -200,10 +248,15 @@
       $("f-fc-activa").disabled = !esPremium;
       $("f-fc-abierta").disabled = !esPremium;
       $("btn-fc-subir").disabled = !esPremium;
+      $("fc-origen").disabled = !esPremium;
+      $("btn-fc-copiar").disabled = !esPremium;
+      $("btn-fc-ejemplo").disabled = !esPremium;
       $("f-fc-activa").checked = x.photobooth !== false;
       $("f-fc-abierta").checked = x.photoboothOpen !== false;
       $("fc-link").href = base() + "fotocabina.html?i=" + encodeURIComponent(id);
+      $("fc-copiar-msg").textContent = "";
       $("fc-lista").textContent = "";
+      llenarOrigenes(id);
 
       $("f-libro").checked = x.guestbookOpen === true;
       $("libro-link").href = "libro.html?i=" + encodeURIComponent(id);
@@ -223,6 +276,81 @@
       reservas();
     }
     $("sel").addEventListener("change", llenar);
+
+    /* Completar nombres y mensajes de ejemplo sin tener que tipear */
+    $("btn-fc-ejemplo").addEventListener("click", () => {
+      const nFiles = $("fc-fotos").files.length;
+      const cant = nFiles > 0 ? nFiles : EJEMPLOS_FC.length;
+      const noms = [], msjs = [];
+      for (let i = 0; i < cant; i++) {
+        const par = EJEMPLOS_FC[i % EJEMPLOS_FC.length];
+        noms.push(par[0]);
+        msjs.push(par[1]);
+      }
+      $("fc-nombres").value = noms.join("\n");
+      $("fc-mensajes").value = msjs.join("\n");
+      $("fc-subir-msg").textContent = "Nombres y mensajes de ejemplo completados (" + cant + ").";
+    });
+
+    /* Copiar todo el muro de fotocabina desde otra invitación */
+    $("btn-fc-copiar").addEventListener("click", async () => {
+      const destinoId = $("sel").value;
+      const origenId = $("fc-origen").value;
+      const msg = $("fc-copiar-msg");
+      if (!destinoId || !origenId) { msg.textContent = "Elegí una invitación de origen."; return; }
+
+      $("btn-fc-copiar").disabled = true;
+      msg.textContent = "Buscando fotos...";
+      try {
+        const snap = await getDocs(query(collection(db, "photobooth"), where("invitationId", "==", origenId)));
+        const items = snap.docs
+          .map((d) => d.data())
+          .filter((f) => f && typeof f.photo === "string" && f.photo.length > 0 && f.photo.length <= 110000)
+          .sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0));
+
+        if (!items.length) {
+          msg.textContent = "La invitación elegida no tiene fotos en su fotocabina.";
+          $("btn-fc-copiar").disabled = false;
+          return;
+        }
+        const ok = confirm("¿Copiar " + items.length + " foto(s) con sus nombres y mensajes al muro de \"" +
+          (inv[destinoId].honoree || destinoId) + "\"?");
+        if (!ok) {
+          msg.textContent = "";
+          $("btn-fc-copiar").disabled = false;
+          return;
+        }
+
+        const baseTs = Date.now().toString(36);
+        let copiadas = 0;
+        for (let i = 0; i < items.length; i += 20) {
+          msg.textContent = "Copiando (" + copiadas + " de " + items.length + ")...";
+          const batch = writeBatch(db);
+          items.slice(i, i + 20).forEach((f, idx) => {
+            const sufijo = baseTs + "_" + (i + idx);
+            const datos = {
+              invitationId: destinoId,
+              uid: "admin-" + sufijo,
+              name: (String(f.name || "Invitado").trim().slice(0, 50)) || "Invitado",
+              photo: f.photo,
+              createdAt: serverTimestamp()
+            };
+            if (typeof f.message === "string" && f.message.trim()) {
+              datos.message = f.message.trim().slice(0, 140);
+            }
+            batch.set(doc(db, "photobooth", destinoId + "_admin_" + sufijo), datos);
+          });
+          await batch.commit();
+          copiadas += Math.min(20, items.length - i);
+        }
+        msg.textContent = "¡Listo! Se copiaron " + copiadas + " foto(s) con sus nombres y mensajes.";
+        $("btn-fc-ver").click();
+      } catch (err) {
+        console.error(err);
+        msg.textContent = "No se pudieron copiar las fotos.";
+      }
+      $("btn-fc-copiar").disabled = false;
+    });
 
     /* Agregar varias fotos al muro de la Fotocabina (para invitaciones de muestra) */
     function comprimirPolaroid(archivo) {
