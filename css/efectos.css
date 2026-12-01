@@ -80,10 +80,15 @@ body.ef-cuenta .cuenta div:nth-child(4) { animation-delay:.6s; }
 
 /* ===== Evita mayúsculas forzadas y separación excesiva cuando el título usa cursiva ===== */
 body.titulo-cursiva #invitacion #nombre,
+body.titulo-cursiva #invitacion h2,
+body.titulo-cursiva #invitacion h3,
 body.titulo-cursiva #sobre-nombre {
   text-transform:none;
   letter-spacing:0;
   font-weight:400;
+}
+body.titulo-cursiva #invitacion h2 {
+  font-size:1.55rem;
 }
 
 /* ===== Grosor de letra (peso elegido en la plantilla o automático de la fuente) ===== */
