@@ -67,6 +67,7 @@ async function iniciar() {
       items.push({ t: "Libro de mensajes" });
       if (k === "premium") {
         items.push({ t: "Fotocabina Virtual (Polaroid con mensajes + tarjeta QR para la mesa)", dest: true });
+        items.push({ t: "Espejo Selfie Virtual (selfies en vivo con marcos del evento + tarjeta QR)", dest: true });
       }
       if (p.personalized) {
         items.push({ t: "Invitación personalizada por invitado", dest: true });
