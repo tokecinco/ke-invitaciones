@@ -67,7 +67,7 @@
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-    import { buscarFuente, cargarFuente } from "./js/fuentes.js";
+    import { buscarFuente, cargarFuente } from "./js/fuentes.js?v=3";
 
     const $ = (id) => document.getElementById(id);
     const $$ = (n) => "$" + Number(n || 0).toLocaleString("es-AR");
@@ -210,6 +210,7 @@
       const esPase = x.package === "pase";
       const esPremium = x.package === "premium";
       const conFotocabina = esPremium && x.photobooth !== false;
+      const conEspejo = esPremium && x.selfieMirror !== false;
 
       const t = h("div", "", "caja");
       t.appendChild(h("b", x.honoree || id));
@@ -228,6 +229,7 @@
       const bInv = h("button", "Invitados y pases", "sec");
       const bConf = h("button", "Confirmaciones", "sec");
       const bFoto = h("button", "Fotocabina virtual", "sec");
+      const bEspejo = h("button", "Espejo Selfie Virtual", "sec");
       const bHash = h("button", "Hashtag de las fotos", "sec");
       const bLibro = h("button", "Libro de mensajes", "sec");
 
@@ -235,22 +237,26 @@
       if (esPremium || esPase) t.append(bInv);
       t.append(bConf);
       if (conFotocabina) t.append(bFoto);
+      if (conEspejo) t.append(bEspejo);
       if (!esPase) t.append(bHash, bLibro);
 
       const pInv = h("div", "", "panelx"); pInv.hidden = true;
       const pConf = h("div", "", "panelx"); pConf.hidden = true;
       const pFoto = h("div", "", "panelx"); pFoto.hidden = true;
+      const pEspejo = h("div", "", "panelx"); pEspejo.hidden = true;
       const pHash = h("div", "", "panelx"); pHash.hidden = true;
       const pLibro = h("div", "", "panelx"); pLibro.hidden = true;
 
       if (esPremium || esPase) t.append(pInv);
       t.append(pConf);
       if (conFotocabina) t.append(pFoto);
+      if (conEspejo) t.append(pEspejo);
       if (!esPase) t.append(pHash, pLibro);
 
       if (esPremium || esPase) invitados(id, x, bInv, pInv);
       confirmaciones(id, bConf, pConf);
       if (conFotocabina) fotocabina(id, x, bFoto, pFoto);
+      if (conEspejo) espejoSelfie(id, x, bEspejo, pEspejo);
       if (!esPase) {
         hashtag(id, x, bHash, pHash);
         libro(id, x, bLibro, pLibro);
@@ -750,7 +756,7 @@
       return c.toDataURL("image/png");
     }
 
-    async function generarTarjetaFotocabina(url, x) {
+    async function generarTarjetaMesa(url, x, titulo, linea1, linea2, linea3, pie) {
       const [dis] = await Promise.all([
         obtenerDiseno(x),
         window.qrcode ? Promise.resolve() : cargarScript("https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js")
@@ -784,7 +790,7 @@
         g.restore();
       };
 
-      texto("Fotocabina Virtual", 230, dis.pesoTit + "% " + dis.fTit, 102, 960, dis.acento);
+      texto(titulo, 230, dis.pesoTit + "% " + dis.fTit, 102, 960, dis.acento);
 
       g.strokeStyle = dis.acento; g.lineWidth = 2;
       g.beginPath();
@@ -796,9 +802,9 @@
       g.moveTo(W / 2, 277); g.lineTo(W / 2 + 12, 290); g.lineTo(W / 2, 303); g.lineTo(W / 2 - 12, 290);
       g.closePath(); g.fill();
 
-      texto("Escaneá el código con tu celular", 390, "% " + dis.fTxt, 46, 960, dis.texto, 0.92);
-      texto("y subí tu foto Polaroid con un mensaje", 450, "% " + dis.fTxt, 42, 960, dis.texto, 0.92);
-      texto("al muro del evento", 510, "italic % " + dis.fTxt, 44, 960, dis.acento);
+      texto(linea1, 390, "% " + dis.fTxt, 46, 960, dis.texto, 0.92);
+      texto(linea2, 450, "% " + dis.fTxt, 42, 960, dis.texto, 0.92);
+      texto(linea3, 510, "italic % " + dis.fTxt, 44, 960, dis.acento);
 
       const margen = 2;
       const celda = Math.floor(620 / (n + margen * 2));
@@ -815,10 +821,71 @@
         }
       }
 
-      texto("1 foto por invitado", 1365, "% " + dis.fTxt, 36, 960, dis.texto, 0.72);
+      texto(pie, 1365, "% " + dis.fTxt, 36, 960, dis.texto, 0.72);
       const evento = [x.honoree, x.eventType].filter(Boolean).join(" - ");
       if (evento) texto(evento, 1460, dis.pesoTit + "% " + dis.fTit, 42, 960, dis.acento);
       return c.toDataURL("image/png");
+    }
+
+    function espejoSelfie(id, x, boton, panel) {
+      const url = base() + "espejo.html?i=" + encodeURIComponent(id);
+      panel.appendChild(h("p", "Los invitados escanean el código QR con su celular, se sacan una selfie en vivo con el marco personalizado del evento y la descargan para compartir."));
+
+      const acc = h("div");
+      const bTarj = h("button", "Generar tarjeta con QR para las mesas");
+      const bQr = h("button", "Descargar solo el QR (PNG)", "sec");
+      const bCop = h("button", "Copiar enlace", "sec");
+      bCop.onclick = () => navigator.clipboard.writeText(url).then(() => { bCop.textContent = "Copiado ✓"; });
+      const bVer = h("a", "Abrir espejo", "boton-link");
+      bVer.href = url; bVer.target = "_blank"; bVer.rel = "noopener";
+      acc.append(bTarj, bQr, bCop, bVer);
+
+      const salida = h("div");
+      bTarj.onclick = async () => {
+        salida.textContent = "Generando tarjeta...";
+        try {
+          const png = await generarTarjetaMesa(
+            url, x,
+            "Espejo Selfie Virtual",
+            "Escaneá el código con tu celular",
+            "sacate tu selfie con el marco",
+            "y guardala de recuerdo",
+            "Listo para descargar y compartir"
+          );
+          salida.textContent = "";
+          salida.appendChild(h("p", "Tarjeta lista para imprimir y apoyar en las mesas (formato 3:4, por ejemplo 15 × 20 cm)."));
+          const im = document.createElement("img");
+          im.className = "vista"; im.src = png; im.alt = "Tarjeta QR del espejo selfie";
+          salida.appendChild(im);
+          const d = h("a", "Descargar tarjeta (PNG)", "boton-link");
+          d.href = png; d.download = "tarjeta-espejo-" + id + ".png";
+          const p = h("button", "Imprimir", "sec");
+          p.onclick = () => {
+            const w = window.open("", "_blank");
+            if (!w) { alert("El navegador bloqueó la ventana. Descargá la tarjeta e imprimila desde tu galería."); return; }
+            w.document.write("<!DOCTYPE html><html><head><meta charset='utf-8'><title>Tarjeta Espejo Selfie</title>" +
+              "<style>@page{margin:0}body{margin:0}img{width:100%;display:block}</style></head><body><img src='" + png + "'></body></html>");
+            w.document.close();
+            setTimeout(() => w.print(), 500);
+          };
+          salida.append(d, p);
+        } catch (e) {
+          console.error(e);
+          salida.textContent = "No se pudo generar la tarjeta. Revisá tu conexión e intentá de nuevo.";
+        }
+      };
+
+      bQr.onclick = async () => {
+        try {
+          const png = await generarQrSolo(url);
+          const d = document.createElement("a");
+          d.href = png; d.download = "qr-espejo-" + id + ".png";
+          d.click();
+        } catch (e) { console.error(e); alert("No se pudo generar el QR."); }
+      };
+
+      panel.append(acc, salida);
+      boton.onclick = () => { panel.hidden = !panel.hidden; };
     }
 
     function fotocabina(id, x, boton, panel) {
@@ -839,7 +906,14 @@
       bTarj.onclick = async () => {
         salida.textContent = "Generando tarjeta...";
         try {
-          const png = await generarTarjetaFotocabina(url, x);
+          const png = await generarTarjetaMesa(
+            url, x,
+            "Fotocabina Virtual",
+            "Escaneá el código con tu celular",
+            "y subí tu foto Polaroid con un mensaje",
+            "al muro del evento",
+            "1 foto por invitado"
+          );
           salida.textContent = "";
           salida.appendChild(h("p", "Tarjeta lista para imprimir y apoyar en las mesas (formato 3:4, por ejemplo 15 × 20 cm)."));
           const im = document.createElement("img");
