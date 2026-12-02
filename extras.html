@@ -110,6 +110,13 @@
       </div>
 
       <div class="caja">
+        <h2>Espejo Selfie Virtual (Premium)</h2>
+        <p id="es-aviso" class="aviso" hidden>Esta invitación es Paquete Esencial; el Espejo Selfie Virtual funciona solo en Paquete Premium.</p>
+        <label class="check"><input id="f-espejo-activo" type="checkbox" checked>Activar Espejo Selfie Virtual en esta invitación</label>
+        <a id="es-link" href="#" target="_blank" rel="noopener">Abrir Espejo Selfie Virtual</a>
+      </div>
+
+      <div class="caja">
         <h2>Libro de mensajes</h2>
         <label class="check"><input id="f-libro" type="checkbox">Abrir libro de mensajes en la invitación</label>
         <p class="nota">Los mensajes nuevos quedan pendientes hasta aprobarlos.</p>
@@ -351,6 +358,11 @@
       $("fc-copiar-msg").textContent = "";
       $("fc-lista").textContent = "";
       llenarOrigenes(id);
+
+      $("es-aviso").hidden = esPremium;
+      $("f-espejo-activo").disabled = !esPremium;
+      $("f-espejo-activo").checked = x.selfieMirror !== false;
+      $("es-link").href = base() + "espejo.html?i=" + encodeURIComponent(id);
 
       $("f-libro").checked = x.guestbookOpen === true;
       $("libro-link").href = "libro.html?i=" + encodeURIComponent(id);
@@ -723,6 +735,7 @@
           hashtag: hashtag,
           photobooth: $("f-fc-activa").checked,
           photoboothOpen: $("f-fc-abierta").checked,
+          selfieMirror: $("f-espejo-activo").checked,
           guestbookOpen: $("f-libro").checked,
           gift: $("f-gift").value.trim(),
           giftAlias: $("f-alias").value.trim(),
@@ -745,4 +758,4 @@
     });
   </script>
 </body>
-  </html>
+        </html>
