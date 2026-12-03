@@ -60,8 +60,39 @@ function programarPaleta() {
   });
 }
 
+function ordenarSecciones() {
+  if (!main) return;
+  const rsvpForm = document.getElementById("form-rsvp");
+  const secRsvp = rsvpForm ? rsvpForm.closest("section") : null;
+  if (secRsvp && secRsvp.parentElement === main) {
+    const antesRsvp = ["sec-dress", "sec-regalo", "sec-playlist", "sec-espejo", "sec-fotocabina", "sec-hashtag"]
+      .map((id) => document.getElementById(id))
+      .filter((el) => el && el.parentElement === main);
+    let ref = secRsvp;
+    for (let i = antesRsvp.length - 1; i >= 0; i--) {
+      const el = antesRsvp[i];
+      if (el.nextElementSibling !== ref) main.insertBefore(el, ref);
+      ref = el;
+    }
+  }
+
+  const finRef = document.getElementById("sec-cierre") || document.getElementById("firma-ke");
+  if (finRef && finRef.parentElement === main) {
+    const despuesRsvp = ["sec-pase", "sec-libro"]
+      .map((id) => document.getElementById(id))
+      .filter((el) => el && el.parentElement === main);
+    let ref = finRef;
+    for (let i = despuesRsvp.length - 1; i >= 0; i--) {
+      const el = despuesRsvp[i];
+      if (el.nextElementSibling !== ref) main.insertBefore(el, ref);
+      ref = el;
+    }
+  }
+}
+
 function aplicarPaletaSecciones() {
   if (!main) return;
+  ordenarSecciones();
   const visibles = Array.from(main.children).filter((s) =>
     s.tagName === "SECTION" &&
     !s.classList.contains("portada") &&
