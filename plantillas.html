@@ -78,10 +78,15 @@
         <label class="check"><input id="f-home" type="checkbox">Mostrar en la página principal (Nuestros Diseños)</label>
 
         <h2>Tipografías</h2>
-        <label>Títulos (nombre grande y títulos de cada sección)</label>
+        <label>Título principal (nombre grande)</label>
         <div class="fila-fuente">
           <select id="f-f-titulo"></select>
           <select id="f-w-titulo"></select>
+        </div>
+        <label>Títulos de sección (Faltan, Lugar, Galería, etc.)</label>
+        <div class="fila-fuente">
+          <select id="f-f-secciones"></select>
+          <select id="f-w-secciones"></select>
         </div>
         <label>Subtítulos e información (textos, mensaje y formularios)</label>
         <div class="fila-fuente">
@@ -99,7 +104,7 @@
           <select id="f-w-cuenta"></select>
         </div>
 
-        <h2>Tamaños de letra</h2>
+        <h2>Tamaños</h2>
         <p class="nota">100% es el tamaño normal. La muestra de más abajo refleja los cambios.</p>
         <div id="tamanos"></div>
         <button id="btn-reset-tam" class="sec ancho" type="button">Restablecer tamaños</button>
@@ -115,6 +120,7 @@
         <div id="vista" class="vista">
           <p id="v-tipo" style="margin:0 0 4px;font-size:.78rem;letter-spacing:3px;text-transform:uppercase">Mis 15 años</p>
           <h3 id="v-titulo" style="margin:0">Sofía</h3>
+          <div id="v-divisor" style="width:90px;height:2px;margin:8px auto;background:#c9a24b;opacity:.8"></div>
           <p id="v-bienvenida" style="margin:4px 0 8px;font-style:italic">Te invito a compartir una noche mágica</p>
           <h4 id="v-sub" style="margin:8px 0 4px;font-weight:normal">Faltan</h4>
           <div id="v-cuenta" style="margin:4px 0 8px;font-size:1.35rem;letter-spacing:1px">12 : 08 : 45 : 30</div>
@@ -183,13 +189,14 @@
       ["rsvp", "Confirmación de asistencia"], ["compartir", "Botón compartir"]
     ];
     const TAMANOS = [
-      ["titulo", "Título (nombre grande)"],
+      ["titulo", "Título principal (nombre grande)"],
       ["secciones", "Títulos de sección (Faltan, Lugar, Galería, etc.)"],
       ["tipo", "Tipo de evento (ej: Mis 15 años)"],
       ["bienvenida", "Texto de bienvenida"],
       ["cuenta", "Números de la cuenta regresiva"],
       ["info", "Información (mensaje, fecha, lugar y textos)"],
-      ["boton", "Botones"]
+      ["boton", "Botones"],
+      ["divisor", "Línea divisora (portada y títulos de sección)"]
     ];
     const SUBTITULO_GRUPOS = ["secciones", "tipo", "bienvenida", "cuenta"];
     const PESOS = [
@@ -226,12 +233,12 @@
       });
     }
     FUENTES.forEach((f) => {
-      ["f-f-titulo", "f-f-texto", "f-f-boton", "f-f-cuenta"].forEach((id) => {
+      ["f-f-titulo", "f-f-secciones", "f-f-texto", "f-f-boton", "f-f-cuenta"].forEach((id) => {
         const o = document.createElement("option"); o.value = f.css; o.textContent = f.nombre;
         $(id).appendChild(o);
       });
     });
-    ["f-w-titulo", "f-w-texto", "f-w-boton", "f-w-cuenta"].forEach((id) => {
+    ["f-w-titulo", "f-w-secciones", "f-w-texto", "f-w-boton", "f-w-cuenta"].forEach((id) => {
       llenarSelect($(id), PESOS);
     });
     llenarSelect($("f-fondo"), ESTILOS_FONDO);
@@ -256,7 +263,10 @@
     TAMANOS.forEach(([k, t]) => {
       const l = document.createElement("label"); l.id = "tl-" + k;
       const r = document.createElement("input");
-      r.type = "range"; r.id = "t-" + k; r.min = "60"; r.max = "160"; r.step = "5"; r.value = "100";
+      r.type = "range"; r.id = "t-" + k;
+      r.min = k === "divisor" ? "50" : "60";
+      r.max = k === "divisor" ? "200" : "160";
+      r.step = "5"; r.value = "100";
       r.addEventListener("input", () => { pintarTamanos(); previsualizar(); });
       $("tamanos").append(l, r);
     });
@@ -275,7 +285,8 @@
       const v = $("vista");
       v.style.background = $("c-fondo").value;
       v.style.color = $("c-texto").value;
-      ["titulo", "texto", "boton", "cuenta"].forEach((k) => cargarFuente(buscarFuente($("f-f-" + k).value)));
+      ["titulo", "secciones", "texto", "boton", "cuenta"].forEach((k) =>
+        cargarFuente(buscarFuente($("f-f-" + k).value)));
 
       const setVista = (el, css, peso) => {
         el.style.fontFamily = css;
@@ -286,8 +297,9 @@
       setVista($("v-tipo"), $("f-f-texto").value, $("f-w-texto").value);
       setVista($("v-titulo"), $("f-f-titulo").value, $("f-w-titulo").value);
       $("v-titulo").style.color = $("c-acento").value;
+      $("v-divisor").style.background = $("c-acento").value;
       setVista($("v-bienvenida"), $("f-f-texto").value, $("f-w-texto").value);
-      setVista($("v-sub"), $("f-f-titulo").value, $("f-w-titulo").value);
+      setVista($("v-sub"), $("f-f-secciones").value, $("f-w-secciones").value);
       $("v-sub").style.color = $("c-acento").value;
       setVista($("v-cuenta"), $("f-f-cuenta").value, $("f-w-cuenta").value);
       $("v-cuenta").style.color = $("c-acento").value;
@@ -299,6 +311,7 @@
       $("v-caja").style.background = $("c-suave").value;
 
       $("v-titulo").style.zoom = $("t-titulo").value / 100;
+      $("v-divisor").style.zoom = $("t-divisor").value / 100;
       $("v-sub").style.zoom = $("t-secciones").value / 100;
       $("v-tipo").style.zoom = $("t-tipo").value / 100;
       $("v-bienvenida").style.zoom = $("t-bienvenida").value / 100;
@@ -309,8 +322,8 @@
     }
     [
       "c-fondo", "c-texto", "c-acento", "c-suave",
-      "f-f-titulo", "f-f-texto", "f-f-boton", "f-f-cuenta",
-      "f-w-titulo", "f-w-texto", "f-w-boton", "f-w-cuenta"
+      "f-f-titulo", "f-f-secciones", "f-f-texto", "f-f-boton", "f-f-cuenta",
+      "f-w-titulo", "f-w-secciones", "f-w-texto", "f-w-boton", "f-w-cuenta"
     ].forEach((id) => {
       $(id).addEventListener("input", previsualizar);
       $(id).addEventListener("change", previsualizar);
@@ -507,7 +520,7 @@
     function salirDeEdicion() {
       editId = null; muestra = ""; muestraActual = ""; sampleHasTextActual = false; ultimaCat = null;
       $("form").reset();
-      ["f-w-titulo", "f-w-texto", "f-w-boton", "f-w-cuenta"].forEach((id) => { $(id).value = ""; });
+      ["f-w-titulo", "f-w-secciones", "f-w-texto", "f-w-boton", "f-w-cuenta"].forEach((id) => { $(id).value = ""; });
       SECCIONES.forEach(([k]) => { $("s-" + k).checked = true; });
       EFECTOS.forEach(([k]) => { $("e-" + k).checked = false; });
       $("f-home").checked = false;
@@ -535,13 +548,16 @@
       const f = x.fonts || {};
       const w = x.fontWeights || {};
       const general = buscarFuente(x.font) ? x.font : FUENTES[0].css;
-      fijarSelect("f-f-titulo", buscarFuente(f.titulo) ? f.titulo : general);
+      const fTit = buscarFuente(f.titulo) ? f.titulo : general;
+      fijarSelect("f-f-titulo", fTit);
+      fijarSelect("f-f-secciones", buscarFuente(f.secciones) ? f.secciones : fTit);
       fijarSelect("f-f-texto", buscarFuente(f.texto) ? f.texto : general);
       fijarSelect("f-f-boton", buscarFuente(f.boton) ? f.boton : general);
-      fijarSelect("f-f-cuenta", buscarFuente(f.cuenta) ? f.cuenta : (buscarFuente(f.titulo) ? f.titulo : general));
+      fijarSelect("f-f-cuenta", buscarFuente(f.cuenta) ? f.cuenta : fTit);
 
       const pesoOk = (val) => ["400", "500", "700"].includes(String(val)) ? String(val) : "";
       $("f-w-titulo").value = pesoOk(w.titulo);
+      $("f-w-secciones").value = pesoOk(f.secciones ? w.secciones : (w.secciones || w.titulo));
       $("f-w-texto").value = pesoOk(w.texto);
       $("f-w-boton").value = pesoOk(w.boton);
       $("f-w-cuenta").value = pesoOk(w.cuenta || (!f.cuenta ? w.titulo : ""));
@@ -550,7 +566,9 @@
       TAMANOS.forEach(([k]) => {
         const raw = tam[k] != null ? tam[k] : (SUBTITULO_GRUPOS.includes(k) ? tam.subtitulo : undefined);
         const n = Number(raw);
-        $("t-" + k).value = (Number.isFinite(n) && n >= 60 && n <= 160) ? String(n) : "100";
+        const min = k === "divisor" ? 50 : 60;
+        const max = k === "divisor" ? 200 : 160;
+        $("t-" + k).value = (Number.isFinite(n) && n >= min && n <= max) ? String(n) : "100";
       });
       pintarTamanos();
 
@@ -598,12 +616,14 @@
         font: $("f-f-texto").value,
         fonts: {
           titulo: $("f-f-titulo").value,
+          secciones: $("f-f-secciones").value,
           texto: $("f-f-texto").value,
           boton: $("f-f-boton").value,
           cuenta: $("f-f-cuenta").value
         },
         fontWeights: {
           titulo: $("f-w-titulo").value,
+          secciones: $("f-w-secciones").value,
           texto: $("f-w-texto").value,
           boton: $("f-w-boton").value,
           cuenta: $("f-w-cuenta").value
@@ -751,4 +771,4 @@
     }
   </script>
 </body>
-  </html>
+          </html>
