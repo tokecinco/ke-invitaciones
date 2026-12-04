@@ -24,7 +24,4 @@ body.z-info .estado { zoom:var(--z-info); }
 body.z-boton .boton,
 body.z-boton #form-rsvp button { zoom:var(--z-boton); }
 
-body.z-divisor .linea,
-body.z-divisor h2::after,
-body.z-divisor .mensaje:not(:empty)::before,
-body.z-divisor .mensaje:not(:empty)::after { zoom:var(--z-divisor); }
+body.z-divisor h2::after { zoom:var(--z-divisor); }
