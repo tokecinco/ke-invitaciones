@@ -4,7 +4,7 @@ import { doc, getDoc }
 import { buscarFuente, cargarFuente } from "./fuentes.js?v=3";
 import { PATRONES, MARCOS, DECOS, DIVISORES } from "./opciones-plantillas.js?v=4";
 
-["css/efectos.css?v=4", "css/efectos-2.css", "css/efectos-3.css?v=8", "css/tamanos.css?v=2", "css/divisores.css?v=1"].forEach((href) => {
+["css/efectos.css?v=5", "css/efectos-2.css", "css/efectos-3.css?v=8", "css/tamanos.css?v=3", "css/divisores.css?v=1"].forEach((href) => {
   const l = document.createElement("link");
   l.rel = "stylesheet";
   l.href = href;
@@ -29,7 +29,7 @@ const MARCOS_OK = VALIDOS(MARCOS);
 const DECOS_OK = VALIDOS(DECOS);
 const DIVISORES_OK = VALIDOS(DIVISORES);
 const EFECTOS = { titulos: "ef-titulos", botones: "ef-botones", cuenta: "ef-cuenta" };
-const TAMANOS = ["titulo", "secciones", "tipo", "bienvenida", "cuenta", "info", "boton"];
+const TAMANOS = ["titulo", "secciones", "tipo", "bienvenida", "cuenta", "info", "boton", "divisor"];
 const SUBTITULO_GRUPOS = ["secciones", "tipo", "bienvenida", "cuenta"];
 
 const esColor = (c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
@@ -79,22 +79,27 @@ async function aplicar() {
     if (esColor(c.acento)) estilo.setProperty("--acento", c.acento);
     if (esColor(c.suave)) estilo.setProperty("--suave", c.suave);
 
-    // Tipografías y pesos: títulos, textos, botones y cuenta regresiva
+    // Tipografías y pesos: título principal, títulos de sección, textos, botones y cuenta regresiva
     const f = x.fonts || {};
     const w = x.fontWeights || {};
     const fTit = f.titulo || x.font;
+    const fSec = f.secciones || f.titulo || x.font;
     if (typeof fTit === "string" && /cursive/i.test(fTit)) {
       document.body.classList.add("titulo-cursiva");
     }
+    if (typeof fSec === "string" && /cursive/i.test(fSec)) {
+      document.body.classList.add("secciones-cursiva");
+    }
     fuente(estilo, "--fuente", x.font, null, null);
     fuente(estilo, "--f-titulo", fTit, "titulo", w.titulo);
+    fuente(estilo, "--f-secciones", fSec, "secciones", f.secciones ? w.secciones : (w.secciones || w.titulo));
     fuente(estilo, "--f-texto", f.texto || x.font, "texto", w.texto);
     fuente(estilo, "--f-boton", f.boton || x.font, "boton", w.boton);
     const cuentaCss = f.cuenta || f.titulo || x.font;
     const cuentaPeso = w.cuenta || (!f.cuenta ? w.titulo : "");
     fuente(estilo, "--f-cuenta", cuentaCss, "cuenta", cuentaPeso);
 
-    // Tamaños de letra (en porcentaje; 100 es el tamaño normal)
+    // Tamaños de letra y línea divisoria (en porcentaje; 100 es el tamaño normal)
     const tam = x.tamanos || {};
     TAMANOS.forEach((k) => {
       const raw = tam[k] != null ? tam[k] : (SUBTITULO_GRUPOS.includes(k) ? tam.subtitulo : undefined);
