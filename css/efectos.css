@@ -1,6 +1,7 @@
 /* ===== Tipografías de la plantilla (si no define las suyas, se usa --fuente) ===== */
 body { font-family:var(--f-texto, var(--fuente)); }
-body h1, body h2, body h3, body #nombre { font-family:var(--f-titulo, var(--fuente)); }
+body h1, body #nombre { font-family:var(--f-titulo, var(--fuente)); }
+body h2, body h3 { font-family:var(--f-secciones, var(--f-titulo, var(--fuente))); }
 body .cuenta b { font-family:var(--f-cuenta, var(--f-titulo, var(--fuente))); }
 body .boton, body button { font-family:var(--f-boton, var(--fuente)); }
 
@@ -78,23 +79,29 @@ body.ef-cuenta .cuenta div:nth-child(3) { animation-delay:.4s; }
 body.ef-cuenta .cuenta div:nth-child(4) { animation-delay:.6s; }
 @keyframes efLatido { 0%, 100% { transform:scale(1); } 50% { transform:scale(1.06); } }
 
-/* ===== Evita mayúsculas forzadas y separación excesiva cuando el título usa cursiva ===== */
+/* ===== Evita mayúsculas forzadas y separación excesiva cuando el título o sección usa cursiva ===== */
 body.titulo-cursiva #invitacion #nombre,
-body.titulo-cursiva #invitacion h2,
-body.titulo-cursiva #invitacion h3,
 body.titulo-cursiva #sobre-nombre {
   text-transform:none;
   letter-spacing:0;
   font-weight:400;
 }
-body.titulo-cursiva #invitacion h2 {
+body.secciones-cursiva #invitacion h2,
+body.secciones-cursiva #invitacion h3 {
+  text-transform:none;
+  letter-spacing:0;
+  font-weight:400;
+}
+body.secciones-cursiva #invitacion h2 {
   font-size:1.55rem;
 }
 
 /* ===== Grosor de letra (peso elegido en la plantilla o automático de la fuente) ===== */
-body.peso-titulo h1, body.peso-titulo h2, body.peso-titulo h3, body.peso-titulo #nombre,
-body.peso-titulo #invitacion h1, body.peso-titulo #invitacion h2,
-body.peso-titulo #invitacion h3, body.peso-titulo #invitacion #nombre { font-weight:var(--p-titulo); }
+body.peso-titulo h1, body.peso-titulo #nombre,
+body.peso-titulo #invitacion h1, body.peso-titulo #invitacion #nombre { font-weight:var(--p-titulo); }
+
+body.peso-secciones h2, body.peso-secciones h3,
+body.peso-secciones #invitacion h2, body.peso-secciones #invitacion h3 { font-weight:var(--p-secciones); }
 
 body.peso-cuenta .cuenta b,
 body.peso-cuenta #invitacion .cuenta b { font-weight:var(--p-cuenta); }
