@@ -1,4 +1,4 @@
-/* Tamaños de letra por grupo (la plantilla define --z-titulo, --z-secciones, --z-tipo, --z-bienvenida, --z-cuenta, --z-info y --z-boton) */
+/* Tamaños de letra y línea divisoria por grupo */
 body.z-titulo #nombre,
 body.z-titulo #sobre-nombre { zoom:var(--z-titulo); }
 
@@ -23,3 +23,8 @@ body.z-info .estado { zoom:var(--z-info); }
 
 body.z-boton .boton,
 body.z-boton #form-rsvp button { zoom:var(--z-boton); }
+
+body.z-divisor .linea,
+body.z-divisor h2::after,
+body.z-divisor .mensaje:not(:empty)::before,
+body.z-divisor .mensaje:not(:empty)::after { zoom:var(--z-divisor); }
