@@ -121,10 +121,11 @@
           <p id="v-tipo" style="margin:0 0 4px;font-size:.78rem;letter-spacing:3px;text-transform:uppercase">Mis 15 años</p>
           <h3 id="v-titulo" style="margin:0">Sofía</h3>
           <p id="v-bienvenida" style="margin:4px 0 8px;font-style:italic">Te invito a compartir una noche mágica</p>
+          <p id="v-mensaje" style="margin:6px 0 10px;font-style:italic;font-size:1.1rem">“Hay momentos inolvidables que se atesoran para siempre”</p>
           <h4 id="v-sub" style="margin:8px 0 4px;font-weight:normal">Faltan</h4>
           <div id="v-divisor" style="width:90px;height:2px;margin:4px auto 10px;background:#c9a24b;opacity:.8"></div>
           <div id="v-cuenta" style="margin:4px 0 8px;font-size:1.35rem;letter-spacing:1px">12 : 08 : 45 : 30</div>
-          <p id="v-texto" style="margin:4px 0">Así se ven los textos de tu plantilla</p>
+          <p id="v-texto" style="margin:4px 0">Así se ven los textos de información</p>
           <span id="v-boton" class="tarj">Botón</span>
           <span id="v-caja" class="tarj">Caja</span>
         </div>
@@ -193,8 +194,9 @@
       ["secciones", "Títulos de sección (Faltan, Lugar, Galería, etc.)"],
       ["tipo", "Tipo de evento (ej: Mis 15 años)"],
       ["bienvenida", "Texto de bienvenida"],
+      ["mensaje", "Mensaje personalizado"],
       ["cuenta", "Números de la cuenta regresiva"],
-      ["info", "Información (mensaje, fecha, lugar y textos)"],
+      ["info", "Información (fecha, lugar y textos)"],
       ["boton", "Botones"],
       ["divisor", "Línea divisora (títulos de sección)"]
     ];
@@ -299,6 +301,7 @@
       $("v-titulo").style.color = $("c-acento").value;
       $("v-divisor").style.background = $("c-acento").value;
       setVista($("v-bienvenida"), $("f-f-texto").value, $("f-w-texto").value);
+      setVista($("v-mensaje"), $("f-f-texto").value, $("f-w-texto").value);
       setVista($("v-sub"), $("f-f-secciones").value, $("f-w-secciones").value);
       $("v-sub").style.color = $("c-acento").value;
       setVista($("v-cuenta"), $("f-f-cuenta").value, $("f-w-cuenta").value);
@@ -315,6 +318,7 @@
       $("v-sub").style.zoom = $("t-secciones").value / 100;
       $("v-tipo").style.zoom = $("t-tipo").value / 100;
       $("v-bienvenida").style.zoom = $("t-bienvenida").value / 100;
+      $("v-mensaje").style.zoom = $("t-mensaje").value / 100;
       $("v-cuenta").style.zoom = $("t-cuenta").value / 100;
       $("v-texto").style.zoom = $("t-info").value / 100;
       $("v-boton").style.zoom = $("t-boton").value / 100;
@@ -564,7 +568,9 @@
 
       const tam = x.tamanos || {};
       TAMANOS.forEach(([k]) => {
-        const raw = tam[k] != null ? tam[k] : (SUBTITULO_GRUPOS.includes(k) ? tam.subtitulo : undefined);
+        const raw = tam[k] != null
+          ? tam[k]
+          : (SUBTITULO_GRUPOS.includes(k) ? tam.subtitulo : (k === "mensaje" ? tam.info : undefined));
         const n = Number(raw);
         const min = k === "divisor" ? 50 : 60;
         const max = k === "divisor" ? 200 : 160;
