@@ -4,7 +4,7 @@ import { doc, getDoc }
 import { buscarFuente, cargarFuente } from "./fuentes.js?v=3";
 import { PATRONES, MARCOS, DECOS, DIVISORES } from "./opciones-plantillas.js?v=4";
 
-["css/efectos.css?v=5", "css/efectos-2.css", "css/efectos-3.css?v=8", "css/tamanos.css?v=4", "css/divisores.css?v=1"].forEach((href) => {
+["css/efectos.css?v=5", "css/efectos-2.css", "css/efectos-3.css?v=8", "css/tamanos.css?v=5", "css/divisores.css?v=1"].forEach((href) => {
   const l = document.createElement("link");
   l.rel = "stylesheet";
   l.href = href;
@@ -29,7 +29,7 @@ const MARCOS_OK = VALIDOS(MARCOS);
 const DECOS_OK = VALIDOS(DECOS);
 const DIVISORES_OK = VALIDOS(DIVISORES);
 const EFECTOS = { titulos: "ef-titulos", botones: "ef-botones", cuenta: "ef-cuenta" };
-const TAMANOS = ["titulo", "secciones", "tipo", "bienvenida", "cuenta", "info", "boton", "divisor"];
+const TAMANOS = ["titulo", "secciones", "tipo", "bienvenida", "mensaje", "cuenta", "info", "boton", "divisor"];
 const SUBTITULO_GRUPOS = ["secciones", "tipo", "bienvenida", "cuenta"];
 
 const esColor = (c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
@@ -102,7 +102,9 @@ async function aplicar() {
     // Tamaños de letra y línea divisoria (en porcentaje; 100 es el tamaño normal)
     const tam = x.tamanos || {};
     TAMANOS.forEach((k) => {
-      const raw = tam[k] != null ? tam[k] : (SUBTITULO_GRUPOS.includes(k) ? tam.subtitulo : undefined);
+      const raw = tam[k] != null
+        ? tam[k]
+        : (SUBTITULO_GRUPOS.includes(k) ? tam.subtitulo : (k === "mensaje" ? tam.info : undefined));
       const n = Number(raw);
       if (Number.isFinite(n) && n >= 50 && n <= 200 && n !== 100) {
         estilo.setProperty("--z-" + k, String(n / 100));
