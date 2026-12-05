@@ -55,7 +55,7 @@ body[class*="fondo-boda-"] .portada.con-foto .linea { background:var(--acento); 
 body[class*="fondo-boda-"] h2 {
   font-size:.95rem; letter-spacing:.35em; text-transform:uppercase; font-weight:normal;
 }
-body[class*="fondo-boda-"] h2::after { width:30px; height:1px; }
+body[class*="fondo-boda-"] h2::after { width:78px; height:1px; }
 body[class*="fondo-boda-"] .boton {
   background:transparent; color:var(--acento); border:1px solid var(--acento); border-radius:2px;
   letter-spacing:.2em; text-transform:uppercase; font-size:.78rem; box-shadow:none; padding:12px 22px;
@@ -136,7 +136,7 @@ body.fondo-noche h2 {
   color:var(--acento); font-size:.95rem; letter-spacing:.35em; text-transform:uppercase; font-weight:normal;
 }
 body.fondo-noche h2::after {
-  width:46px; height:5px; background:none;
+  width:78px; height:5px; background:none;
   border-top:1px solid var(--acento); border-bottom:1px solid var(--acento);
 }
 body.fondo-noche .boton {
@@ -370,7 +370,7 @@ body.fondo-glam .tipo {
 }
 body.fondo-glam .linea { background:var(--acento); height:2px; }
 body.fondo-glam h2 { text-transform:none; letter-spacing:.04em; font-size:1.5rem; font-weight:normal; }
-body.fondo-glam h2::after { height:3px; width:40px; }
+body.fondo-glam h2::after { height:3px; width:78px; }
 body.fondo-glam .boton { border-radius:999px; letter-spacing:.12em; text-transform:uppercase; font-size:.78rem; box-shadow:none; }
 body.fondo-glam .cuenta div { background:var(--acento); border-radius:14px; box-shadow:none; }
 body.fondo-glam .cuenta b,
