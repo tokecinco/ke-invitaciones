@@ -9,9 +9,10 @@ body.z-tipo .tipo { zoom:var(--z-tipo); }
 
 body.z-bienvenida #bienvenida { zoom:var(--z-bienvenida); }
 
+body.z-mensaje .mensaje { zoom:var(--z-mensaje); }
+
 body.z-cuenta .cuenta b { zoom:var(--z-cuenta); }
 
-body.z-info .mensaje,
 body.z-info #info,
 body.z-info #fecha-hora,
 body.z-info #lugar,
