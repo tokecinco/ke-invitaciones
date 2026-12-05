@@ -13,16 +13,21 @@ body.z-mensaje .mensaje { zoom:var(--z-mensaje); }
 
 body.z-cuenta .cuenta b { zoom:var(--z-cuenta); }
 
-body.z-info #info,
-body.z-info #fecha-hora,
-body.z-info #lugar,
-body.z-info .tarjeta-esp,
-body.z-info .nos-fecha,
-body.z-info .nos-lugar,
-body.z-info .cuenta span,
-body.z-info .estado { zoom:var(--z-info); }
+body.z-info #invitacion > section:not(.portada) p:not(.mensaje):not(.nos-vemos),
+body.z-info #invitacion .it-hora,
+body.z-info #invitacion .cuenta span,
+body.z-info #invitacion .pase-mesa,
+body.z-info #invitacion .portada .para,
+body.z-info #invitacion input,
+body.z-info #invitacion select,
+body.z-info #invitacion textarea,
+body.z-info .modal-regalos .hoja-ayuda,
+body.z-info .modal-regalos .regalo-lista .nombre,
+body.z-info .modal-regalos .regalo-lista a,
+body.z-info .modal-regalos .regalo-lista .reservado { zoom:var(--z-info); }
 
 body.z-boton .boton,
-body.z-boton #form-rsvp button { zoom:var(--z-boton); }
+body.z-boton #form-rsvp button,
+body.z-boton .modal-regalos .reservar { zoom:var(--z-boton); }
 
 body.z-divisor h2::after { zoom:var(--z-divisor); }
