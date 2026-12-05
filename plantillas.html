@@ -13,7 +13,6 @@
     input,select,button{width:100%;padding:12px;margin:5px 0;border:1px solid #d8cbb0;border-radius:10px;font-size:1rem;font-family:inherit;background:#fff}
     input[type=color]{height:48px;padding:4px}
     input[type=checkbox]{width:auto;margin:0 8px 0 0}
-    input[type=range]{padding:0;height:34px;border:0;background:transparent;accent-color:#c9a24b}
     button{background:#c9a24b;color:#fff;border:0;cursor:pointer}
     button.sec{background:#1a1a1a}
     button.rojo{background:#c0392b}
@@ -25,6 +24,15 @@
     .fila{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0e6d2}
     .fila button{margin:0;padding:6px 12px;font-size:.85rem}
     .fila-fuente{display:grid;grid-template-columns:1fr 135px;gap:8px;align-items:center}
+    .caja-tamanos{background:#fff;border:1px solid #eadfc8;border-radius:12px;padding:12px;margin:10px 0}
+    .caja-tamanos summary{cursor:pointer;font-weight:bold;color:#8a6a1f;padding:4px 0;-webkit-tap-highlight-color:transparent}
+    .tam-fila{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0e6d2}
+    .tam-fila:last-child{border-bottom:0}
+    .tam-nom{font-size:.9rem;flex:1;min-width:0}
+    .tam-ctrl{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+    .tam-ctrl button{width:40px;height:40px;padding:0;margin:0;border-radius:10px;font-size:1.25rem;line-height:1;background:#1a1a1a;color:#fff;touch-action:manipulation}
+    .tam-val{min-width:54px;text-align:center;font-weight:bold;font-size:.95rem;cursor:pointer;padding:7px 4px;border-radius:8px;background:#fffaf3;border:1px solid #eadfc8;user-select:none;-webkit-tap-highlight-color:transparent}
+    .tam-val.mod{color:#9a7624;border-color:#c9a24b;background:#fdf6e4}
     .colores{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     .check{display:flex;align-items:center;margin:6px 0}
     .vista{border-radius:12px;padding:20px;text-align:center;border:1px solid #d8cbb0;margin:10px 0}
@@ -105,9 +113,12 @@
         </div>
 
         <h2>Tamaños</h2>
-        <p class="nota">100% es el tamaño normal. La muestra de más abajo refleja los cambios.</p>
-        <div id="tamanos"></div>
-        <button id="btn-reset-tam" class="sec ancho" type="button">Restablecer tamaños</button>
+        <details id="det-tamanos" class="caja-tamanos">
+          <summary id="sum-tamanos">Ajustar tamaños (tocar para abrir)</summary>
+          <p class="nota">100% es el tamaño normal. Tocá el porcentaje para volver a 100%. La muestra de abajo refleja los cambios.</p>
+          <div id="tamanos"></div>
+          <button id="btn-reset-tam" class="sec" type="button" style="margin-top:10px">Restablecer todos a 100%</button>
+        </details>
 
         <h2>Colores</h2>
         <div class="colores">
@@ -191,14 +202,14 @@
     ];
     const TAMANOS = [
       ["titulo", "Título principal (nombre grande)"],
-      ["secciones", "Títulos de sección (Faltan, Lugar, Galería, etc.)"],
-      ["tipo", "Tipo de evento (ej: Mis 15 años)"],
+      ["secciones", "Títulos de sección"],
+      ["tipo", "Tipo de evento"],
       ["bienvenida", "Texto de bienvenida"],
       ["mensaje", "Mensaje personalizado"],
-      ["cuenta", "Números de la cuenta regresiva"],
+      ["cuenta", "Números de la cuenta"],
       ["info", "Información (fecha, lugar y textos)"],
       ["boton", "Botones"],
-      ["divisor", "Línea divisora (títulos de sección)"]
+      ["divisor", "Línea divisora (secciones)"]
     ];
     const SUBTITULO_GRUPOS = ["secciones", "tipo", "bienvenida", "cuenta"];
     const PESOS = [
@@ -262,18 +273,57 @@
       $("secciones").appendChild(f);
     });
 
+    const limTam = (k) => k === "divisor" ? [50, 200] : [60, 160];
+
     TAMANOS.forEach(([k, t]) => {
-      const l = document.createElement("label"); l.id = "tl-" + k;
-      const r = document.createElement("input");
-      r.type = "range"; r.id = "t-" + k;
-      r.min = k === "divisor" ? "50" : "60";
-      r.max = k === "divisor" ? "200" : "160";
-      r.step = "5"; r.value = "100";
-      r.addEventListener("input", () => { pintarTamanos(); previsualizar(); });
-      $("tamanos").append(l, r);
+      const fila = document.createElement("div"); fila.className = "tam-fila";
+      const nom = document.createElement("span"); nom.className = "tam-nom"; nom.textContent = t;
+      const ctrl = document.createElement("div"); ctrl.className = "tam-ctrl";
+      const hid = document.createElement("input"); hid.type = "hidden"; hid.id = "t-" + k; hid.value = "100";
+      const val = document.createElement("span"); val.className = "tam-val"; val.id = "tv-" + k;
+      val.title = "Tocar para volver a 100%";
+
+      const menos = document.createElement("button"); menos.type = "button"; menos.textContent = "−";
+      menos.setAttribute("aria-label", "Reducir " + t);
+      const mas = document.createElement("button"); mas.type = "button"; mas.textContent = "+";
+      mas.setAttribute("aria-label", "Aumentar " + t);
+
+      const mover = (delta) => {
+        const [min, max] = limTam(k);
+        const cur = parseInt(hid.value, 10) || 100;
+        const nuevo = Math.min(max, Math.max(min, cur + delta));
+        if (nuevo === cur) return;
+        hid.value = String(nuevo);
+        pintarTamanos();
+        previsualizar();
+      };
+      menos.addEventListener("click", () => mover(-5));
+      mas.addEventListener("click", () => mover(5));
+      val.addEventListener("click", () => {
+        if (hid.value === "100") return;
+        hid.value = "100";
+        pintarTamanos();
+        previsualizar();
+      });
+
+      ctrl.append(menos, val, mas);
+      fila.append(nom, hid, ctrl);
+      $("tamanos").appendChild(fila);
     });
+
     function pintarTamanos() {
-      TAMANOS.forEach(([k, t]) => { $("tl-" + k).textContent = t + ": " + $("t-" + k).value + "%"; });
+      let mod = 0;
+      TAMANOS.forEach(([k]) => {
+        const v = $("t-" + k).value;
+        const el = $("tv-" + k);
+        el.textContent = v + "%";
+        const cambiado = v !== "100";
+        el.classList.toggle("mod", cambiado);
+        if (cambiado) mod++;
+      });
+      $("sum-tamanos").textContent = mod
+        ? "Ajustar tamaños (" + mod + " modificado" + (mod === 1 ? "" : "s") + ")"
+        : "Ajustar tamaños (tocar para abrir)";
     }
     function restablecerTamanos() {
       TAMANOS.forEach(([k]) => { $("t-" + k).value = "100"; });
@@ -534,6 +584,7 @@
       $("v-muestra").src = "";
       $("v-muestra").hidden = true;
       $("btn-quitar-muestra").hidden = true;
+      $("det-tamanos").open = false;
       $("titulo-form").textContent = "Nueva plantilla";
       $("btn-cancelar").hidden = true;
       restablecerTamanos();
@@ -572,8 +623,7 @@
           ? tam[k]
           : (SUBTITULO_GRUPOS.includes(k) ? tam.subtitulo : (k === "mensaje" ? tam.info : undefined));
         const n = Number(raw);
-        const min = k === "divisor" ? 50 : 60;
-        const max = k === "divisor" ? 200 : 160;
+        const [min, max] = limTam(k);
         $("t-" + k).value = (Number.isFinite(n) && n >= min && n <= max) ? String(n) : "100";
       });
       pintarTamanos();
@@ -777,4 +827,4 @@
     }
   </script>
 </body>
-  </html>
+            </html>
