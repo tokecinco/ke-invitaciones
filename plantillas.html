@@ -273,7 +273,7 @@
       $("secciones").appendChild(f);
     });
 
-    const limTam = (k) => k === "divisor" ? [50, 200] : [60, 160];
+    const limTam = () => [50, 200];
 
     TAMANOS.forEach(([k, t]) => {
       const fila = document.createElement("div"); fila.className = "tam-fila";
