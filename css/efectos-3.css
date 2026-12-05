@@ -282,7 +282,8 @@ body.fondo-neon-fiesta .libro-card,
 body.fondo-neon-fiesta .regalo-alias {
   border:1px solid color-mix(in srgb, var(--acento) 48%, transparent);
   box-shadow:0 0 18px color-mix(in srgb, var(--acento) 14%, transparent);
-                                                              }
+}
+
 /* 9. Franjas verticales elegantes con detalles dorados (Atlético Tucumán) */
 body.fondo-franjas {
   background-color:var(--fondo);
@@ -364,7 +365,8 @@ body.fondo-franjas .galeria img:nth-child(even),
 body.fondo-franjas .galeria img:first-child {
   border:3px solid #ffffff; outline:1px solid color-mix(in srgb, var(--acento) 55%, transparent);
   border-radius:14px; transform:none;
-  }
+}
+
 /* 10. Franjas rojas y blancas con detalles dorados (San Martín de Tucumán) */
 body.fondo-franjas-santo {
   background-color:var(--fondo);
@@ -451,7 +453,8 @@ body.fondo-franjas-santo .galeria img:nth-child(even),
 body.fondo-franjas-santo .galeria img:first-child {
   border:3px solid #ffffff; outline:1px solid rgba(201,162,75,.65);
   border-radius:14px; transform:none;
-    }
+}
+
 /* 11. La Banda diagonal blanca, roja y oro (River Plate) */
 body.fondo-banda-river {
   background-color:var(--fondo);
@@ -545,7 +548,8 @@ body.fondo-banda-river .galeria img:nth-child(even),
 body.fondo-banda-river .galeria img:first-child {
   border:3px solid #ffffff; outline:1px solid rgba(201,162,75,.65);
   border-radius:14px; transform:none;
-      }
+}
+
 /* 12. Franja horizontal oro sobre azul profundo (Boca Juniors) */
 body.fondo-franja-boca {
   background-color:var(--fondo);
@@ -634,7 +638,8 @@ body.fondo-franja-boca .galeria img:nth-child(even),
 body.fondo-franja-boca .galeria img:first-child {
   border:3px solid var(--suave); outline:1px solid color-mix(in srgb, var(--acento) 62%, transparent);
   border-radius:14px; transform:none;
-                    }
+}
+
 /* 13. Retro Coleccionista 70s Pro */
 body.fondo-retro-pro {
   background-color:var(--fondo);
@@ -763,7 +768,7 @@ body.fondo-revista-pro .linea { width:54px; height:1px; background:var(--acento)
 body.fondo-revista-pro h2 {
   font-size:1.75rem; color:var(--texto); letter-spacing:.02em; font-weight:normal;
 }
-body.fondo-revista-pro h2::after { width:44px; background:var(--acento); opacity:.85; }
+body.fondo-revista-pro h2::after { width:78px; background:var(--acento); opacity:.85; }
 body.fondo-revista-pro .boton {
   background:var(--texto); color:var(--fondo); border-radius:2px;
   letter-spacing:.2em; text-transform:uppercase; font-size:.74rem; font-weight:600;
@@ -813,7 +818,8 @@ body.fondo-revista-pro .galeria img:nth-child(odd),
 body.fondo-revista-pro .galeria img:nth-child(even),
 body.fondo-revista-pro .galeria img:first-child {
   border:0; border-radius:2px; box-shadow:none; transform:none; background:none;
-                                  }
+}
+
 /* ================= CORRECCIÓN DE PAPEL + NUEVOS DETALLES DE FONDO ================= */
 body[class*="patron-"]:not(.fondo-aurora):not(.fondo-cielo):not(.fondo-rayos):not(.fondo-estrellado):not(.fondo-marmol):not(.fondo-acuarela):not(.fondo-confeti):not(.fondo-noche):not(.fondo-franjas):not(.fondo-franjas-santo):not(.fondo-banda-river):not(.fondo-franja-boca):not(.fondo-retro-pro) .portada:not(.con-foto) {
   background:radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--suave) 55%, transparent), transparent 76%);
@@ -870,4 +876,4 @@ body.patron-cuadros-suaves {
 body.patron-vineta-lujo::after {
   content:""; position:fixed; inset:0; z-index:1; pointer-events:none;
   background:radial-gradient(ellipse closest-side at 50% 50%, transparent 60%, color-mix(in srgb, var(--acento) 10%, transparent) 100%);
-}
+  }
