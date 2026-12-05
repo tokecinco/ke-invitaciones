@@ -4,7 +4,7 @@ import { doc, getDoc }
 import { buscarFuente, cargarFuente } from "./fuentes.js?v=3";
 import { PATRONES, MARCOS, DECOS, DIVISORES } from "./opciones-plantillas.js?v=4";
 
-["css/efectos.css?v=5", "css/efectos-2.css", "css/efectos-3.css?v=8", "css/tamanos.css?v=6", "css/divisores.css?v=1"].forEach((href) => {
+["css/efectos.css?v=5", "css/efectos-2.css", "css/efectos-3.css?v=9", "css/tamanos.css?v=6", "css/divisores.css?v=2"].forEach((href) => {
   const l = document.createElement("link");
   l.rel = "stylesheet";
   l.href = href;
