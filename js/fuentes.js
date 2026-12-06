@@ -9,6 +9,7 @@ export const FUENTES = [
 
   /* Serif elegantes y editoriales */
   { css: "'Playfair Display', serif", nombre: "Playfair Display (elegante y moderna)", google: "Playfair+Display:wght@400;500;700" },
+  { css: "'Noto Serif', serif", nombre: "Noto Serif (boho / clásica)", google: "Noto+Serif:ital,wght@0,400;0,500;0,700;1,400" },
   { css: "'Cormorant Garamond', serif", nombre: "Cormorant Garamond (fina y delicada)", google: "Cormorant+Garamond:wght@400;500;700" },
   { css: "'Cormorant Infant', serif", nombre: "Cormorant Infant (romántica y suave)", google: "Cormorant+Infant:wght@400;500;700" },
   { css: "'Cinzel', serif", nombre: "Cinzel (clásica en mayúsculas)", google: "Cinzel:wght@400;500;700" },
