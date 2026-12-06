@@ -63,6 +63,11 @@
           <option value="boda">Casamiento</option>
         </select>
         <input id="f-honoree" placeholder="Nombre del homenajeado" maxlength="80">
+        <select id="f-nombre-lineas">
+          <option value="">Nombre en portada: automático</option>
+          <option value="1">Nombre en portada: en 1 fila</option>
+          <option value="2">Nombre en portada: en 2 filas</option>
+        </select>
         <input id="f-tipo" placeholder="Tipo de evento (ej: Mis 15 años)" maxlength="60">
         <label>Fecha</label><input id="f-fecha" type="date">
         <label>Hora</label><input id="f-hora" type="time">
@@ -497,15 +502,40 @@
         y += 66;
       }
 
+      const honoreeLines = $("f-nombre-lineas").value;
       let tam = 72;
       let lineas = [];
-      do {
-        g.font = pesoTit + tam + "px " + fTit;
-        lineas = partirLineas(g, honoree, W - 90, 2);
-        const maxW = Math.max(...lineas.map((l) => g.measureText(l).width), 0);
-        if (maxW <= W - 90) break;
-        tam -= 4;
-      } while (tam > 32);
+      if (honoreeLines === "1") {
+        lineas = [honoree];
+        do {
+          g.font = pesoTit + tam + "px " + fTit;
+          if (g.measureText(honoree).width <= W - 90) break;
+          tam -= 4;
+        } while (tam > 24);
+      } else if (honoreeLines === "2") {
+        const m = honoree.match(/^(.+?\s+(?:&|y|e))\s+(.+)$/i);
+        if (m) {
+          lineas = [m[1], m[2]];
+        } else {
+          const pal = honoree.split(/\s+/).filter(Boolean);
+          const mit = Math.ceil(pal.length / 2);
+          lineas = pal.length > 1 ? [pal.slice(0, mit).join(" "), pal.slice(mit).join(" ")] : [honoree];
+        }
+        do {
+          g.font = pesoTit + tam + "px " + fTit;
+          const maxW = Math.max(...lineas.map((l) => g.measureText(l).width), 0);
+          if (maxW <= W - 90) break;
+          tam -= 4;
+        } while (tam > 24);
+      } else {
+        do {
+          g.font = pesoTit + tam + "px " + fTit;
+          lineas = partirLineas(g, honoree, W - 90, 2);
+          const maxW = Math.max(...lineas.map((l) => g.measureText(l).width), 0);
+          if (maxW <= W - 90) break;
+          tam -= 4;
+        } while (tam > 32);
+      }
 
       g.fillStyle = titleColor;
       lineas.forEach((l) => {
@@ -554,7 +584,7 @@
     }
 
     $("f-guardar-muestra").addEventListener("change", actualizarPreviewMuestra);
-    ["f-template", "f-honoree", "f-tipo", "f-bienvenida"].forEach((id) => {
+    ["f-template", "f-honoree", "f-nombre-lineas", "f-tipo", "f-bienvenida"].forEach((id) => {
       $(id).addEventListener("input", () => { if ($("f-guardar-muestra").checked) actualizarPreviewMuestra(); });
       $(id).addEventListener("change", () => { if ($("f-guardar-muestra").checked) actualizarPreviewMuestra(); });
     });
@@ -664,6 +694,7 @@
       $("f-paquete").value = x.package === "premium" ? "premium" : "basico";
       $("f-template").value = x.template || "cumple";
       $("f-honoree").value = x.honoree || "";
+      $("f-nombre-lineas").value = x.honoreeLines || "";
       $("f-tipo").value = x.eventType || "";
       $("f-fecha").value = x.date || "";
       $("f-hora").value = x.time || "";
@@ -737,6 +768,7 @@
         package: $("f-paquete").value,
         template: tplId,
         honoree: honoree,
+        honoreeLines: $("f-nombre-lineas").value,
         eventType: tipo,
         date: fecha,
         time: $("f-hora").value,
@@ -913,4 +945,4 @@
   </script>
   <script type="module" src="js/plantillas-select.js"></script>
 </body>
-          </html>
+  </html>
