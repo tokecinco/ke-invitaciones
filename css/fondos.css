@@ -168,36 +168,45 @@ body.fondo-noche .galeria img:first-child {
 }
 body.fondo-noche .pase-mesa { background:#f3ead8 !important; }
 
-/* ===== Casamiento boho (tonos tierra, arco de colores y pampas) ===== */
-body.fondo-boho .brillo { display:none !important; }
+/* ===== Casamiento boho (tonos tierra y arco orgánico elegante, sin ramas) ===== */
+body.fondo-boho .brillo,
+body.fondo-boho .rama { display:none !important; }
+
 body.fondo-boho .portada {
-  background:var(--fondo);
+  --boho-w:min(76vw, 315px);
+  --boho-h:clamp(295px, 46vh, 415px);
+  --boho-top:5.5vh;
+  background:
+    radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--suave) 60%, transparent), transparent 64%),
+    var(--fondo);
   justify-content:flex-start;
-  padding-top:calc(6vh + 30px + max(40vh, 240px) + 40px);
+  padding-top:calc(var(--boho-top) + var(--boho-h) + 36px);
   padding-bottom:90px;
 }
+body.fondo-boho .portada > *:not(.rama) { z-index:3; }
 body.fondo-boho .portada::before {
-  inset:auto; top:calc(6vh + 30px); left:0; right:0; margin:0 auto;
-  width:min(58vw, 260px); height:40vh; min-height:240px;
-  border-radius:999px 999px 0 0;
-  background-color:var(--suave); animation:none;
-  box-shadow:0 0 0 10px #ecdcc8, 0 0 0 20px #deb496, 0 0 0 30px #c07a58;
-  clip-path:inset(-40px -40px 0 -40px);
+  inset:auto; top:var(--boho-top); left:0; right:0; margin:0 auto;
+  width:var(--boho-w); height:var(--boho-h);
+  border-radius:999px 999px 14px 14px;
+  background-color:var(--suave);
+  background-position:center 22%;
+  box-shadow:
+    0 0 0 6px var(--fondo),
+    0 0 0 13px color-mix(in srgb, var(--suave) 88%, #e5ccb4),
+    0 16px 34px rgba(74,58,46,.12);
+  animation:none;
 }
 body.fondo-boho .portada::after,
-body.fondo-boho .portada.con-foto::after { display:none; }
+body.fondo-boho .portada.con-foto::after {
+  inset:auto; top:calc(var(--boho-top) - 13px); left:0; right:0; margin:0 auto;
+  width:calc(var(--boho-w) + 26px); height:calc(var(--boho-h) + 26px);
+  border:1.5px solid color-mix(in srgb, var(--acento) 75%, transparent);
+  border-radius:999px 999px 20px 20px;
+  background:none; opacity:1;
+}
 body.fondo-boho .portada.con-foto { color:var(--texto); text-shadow:none; }
 body.fondo-boho .portada.con-foto h1,
 body.fondo-boho .portada.con-foto .para b { color:var(--acento); }
-
-body.fondo-boho .portada > .rama {
-  position:absolute; width:120px; height:210px; z-index:1; pointer-events:none;
-  background:#c59a7a; opacity:.55; bottom:50px;
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 220'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M60 218C60 160 58 110 60 46'/%3E%3Cpath d='M60 160C48 142 40 128 30 112'/%3E%3Cpath d='M60 150C72 132 80 118 90 104'/%3E%3C/g%3E%3Cg fill='black'%3E%3Cellipse cx='60' cy='36' rx='10' ry='34'/%3E%3Cellipse cx='46' cy='56' rx='7' ry='28' transform='rotate(-18 46 56)'/%3E%3Cellipse cx='74' cy='56' rx='7' ry='28' transform='rotate(18 74 56)'/%3E%3Cellipse cx='28' cy='92' rx='6' ry='22' transform='rotate(-32 28 92)'/%3E%3Cellipse cx='92' cy='88' rx='6' ry='22' transform='rotate(32 92 88)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 220'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M60 218C60 160 58 110 60 46'/%3E%3Cpath d='M60 160C48 142 40 128 30 112'/%3E%3Cpath d='M60 150C72 132 80 118 90 104'/%3E%3C/g%3E%3Cg fill='black'%3E%3Cellipse cx='60' cy='36' rx='10' ry='34'/%3E%3Cellipse cx='46' cy='56' rx='7' ry='28' transform='rotate(-18 46 56)'/%3E%3Cellipse cx='74' cy='56' rx='7' ry='28' transform='rotate(18 74 56)'/%3E%3Cellipse cx='28' cy='92' rx='6' ry='22' transform='rotate(-32 28 92)'/%3E%3Cellipse cx='92' cy='88' rx='6' ry='22' transform='rotate(32 92 88)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
-}
-body.fondo-boho .portada > .rama-izq { left:-20px; transform:rotate(8deg); }
-body.fondo-boho .portada > .rama-der { right:-20px; transform:scaleX(-1) rotate(8deg); }
 
 body.fondo-boho #nombre {
   color:var(--acento); font-style:italic; font-weight:normal; letter-spacing:.02em;
@@ -230,7 +239,8 @@ body.fondo-boho .galeria img,
 body.fondo-boho .galeria img:nth-child(odd),
 body.fondo-boho .galeria img:nth-child(even),
 body.fondo-boho .galeria img:first-child {
-  border:0; background:none; box-shadow:none; transform:none; border-radius:120px 120px 10px 10px;
+  border:0; background:none; transform:none; border-radius:120px 120px 12px 12px;
+  box-shadow:0 8px 22px rgba(74,58,46,.1);
 }
 /* ===== 15 años: princesa rosa y dorado ===== */
 body.fondo-princesa {
