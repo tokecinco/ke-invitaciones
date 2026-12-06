@@ -403,22 +403,16 @@
       if (conMarco) {
         const fx = 135, fy = 56, fw = 330, fh = 370;
         if (estiloFondo === "boho") {
-          const p = 13;
-          g.fillStyle = suave;
-          g.beginPath();
-          g.arc(fx + fw / 2, fy + fw / 2, fw / 2 + p, Math.PI, 0);
-          g.lineTo(fx + fw + p, fy + fh + p);
-          g.lineTo(fx - p, fy + fh + p);
-          g.closePath();
-          g.fill();
-          const p2 = 6;
-          g.fillStyle = fondo;
-          g.beginPath();
-          g.arc(fx + fw / 2, fy + fw / 2, fw / 2 + p2, Math.PI, 0);
-          g.lineTo(fx + fw + p2, fy + fh + p2);
-          g.lineTo(fx - p2, fy + fh + p2);
-          g.closePath();
-          g.fill();
+          ["#c07a58", "#deb496", "#ecdcc8"].forEach((clr, idx) => {
+            const p = (3 - idx) * 14;
+            g.fillStyle = clr;
+            g.beginPath();
+            g.arc(fx + fw / 2, fy + (fw / 2) - p * 0.2, (fw / 2) + p, Math.PI, 0);
+            g.lineTo(fx + fw + p, fy + fh);
+            g.lineTo(fx - p, fy + fh);
+            g.closePath();
+            g.fill();
+          });
         }
         if (esPill) {
           g.fillStyle = "rgba(183,110,121,.35)";
@@ -444,18 +438,17 @@
         else { g.fillStyle = suave; g.fillRect(fx, fy, fw, fh); }
         g.restore();
 
-        if (estiloFondo !== "glam") {
-          const pad = estiloFondo === "boho" ? 13 : 12;
+        if (!["boho", "glam"].includes(estiloFondo)) {
           g.strokeStyle = acento;
           g.lineWidth = 2;
           g.beginPath();
           if (esOval) {
-            g.ellipse(fx + fw / 2, fy + fh / 2, fw / 2 + pad, fh / 2 + pad, 0, 0, Math.PI * 2);
+            g.ellipse(fx + fw / 2, fy + fh / 2, fw / 2 + 12, fh / 2 + 12, 0, 0, Math.PI * 2);
           } else {
-            const r = fw / 2 + pad;
+            const r = fw / 2 + 12;
             g.arc(fx + fw / 2, fy + fw / 2, r, Math.PI, 0);
-            g.lineTo(fx + fw + pad, fy + fh + pad);
-            g.lineTo(fx - pad, fy + fh + pad);
+            g.lineTo(fx + fw + 12, fy + fh + 12);
+            g.lineTo(fx - 12, fy + fh + 12);
             g.closePath();
           }
           g.stroke();
@@ -920,4 +913,4 @@
   </script>
   <script type="module" src="js/plantillas-select.js"></script>
 </body>
-  </html>
+          </html>
