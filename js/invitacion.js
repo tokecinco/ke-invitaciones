@@ -106,7 +106,52 @@ async function cargar() {
 
   mostrar(d, lim, invitado, tpl);
 }
-
+function aplicarNombrePortada(nombre, modo) {
+  const el = $("nombre");
+  el.textContent = "";
+  el.style.whiteSpace = "";
+  el.style.fontSize = "";
+  if (modo === "2") {
+    const m = nombre.match(/^(.+?\s+(?:&|y|e))\s+(.+)$/i);
+    let lineas;
+    if (m) {
+      lineas = [m[1], m[2]];
+    } else {
+      const pal = nombre.split(/\s+/).filter(Boolean);
+      const mit = Math.ceil(pal.length / 2);
+      lineas = pal.length > 1 ? [pal.slice(0, mit).join(" "), pal.slice(mit).join(" ")] : [nombre];
+    }
+    lineas.forEach((l, i) => {
+      if (i > 0) el.appendChild(document.createElement("br"));
+      el.append(l);
+    });
+    return;
+  }
+  el.textContent = nombre;
+  if (modo === "1") {
+    el.style.whiteSpace = "nowrap";
+    const invEl = $("invitacion");
+    const ajustar = () => {
+      if (invEl && invEl.hidden) return;
+      el.style.fontSize = "";
+      const maxW = (el.parentElement ? el.parentElement.getBoundingClientRect().width : window.innerWidth) - 32;
+      const ancho = el.getBoundingClientRect().width;
+      if (maxW > 0 && ancho > maxW) {
+        const fs = parseFloat(getComputedStyle(el).fontSize);
+        if (fs > 16) el.style.fontSize = Math.floor(fs * (maxW / ancho)) + "px";
+      }
+    };
+    if (invEl && invEl.hidden) {
+      const mo = new MutationObserver(() => {
+        if (!invEl.hidden) { mo.disconnect(); requestAnimationFrame(ajustar); }
+      });
+      mo.observe(invEl, { attributes: true, attributeFilter: ["hidden"] });
+    } else {
+      requestAnimationFrame(ajustar);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustar);
+  }
+  }
 function mostrar(d, lim, invitado, tpl) {
   const plantillas = ["cumple", "quince", "boda"];
   if (plantillas.includes(d.template)) document.body.classList.add("tpl-" + d.template);
@@ -114,7 +159,7 @@ function mostrar(d, lim, invitado, tpl) {
   const nombre = d.honoree || "";
   document.title = nombre ? nombre + " - Invitación" : "Invitación";
   $("sobre-nombre").textContent = nombre;
-  $("nombre").textContent = nombre;
+  aplicarNombrePortada(nombre, d.honoreeLines);
   $("tipo").textContent = d.eventType || "";
   $("bienvenida").textContent = d.welcome || "";
   $("mensaje").textContent = d.message || "";
