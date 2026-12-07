@@ -2,9 +2,9 @@ import { db } from "./firebase.js";
 import { doc, getDoc }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { buscarFuente, cargarFuente } from "./fuentes.js?v=4";
-import { PATRONES, MARCOS, DECOS, DIVISORES, MARCOS_FOTO } from "./opciones-plantillas.js?v=5";
+import { PATRONES, MARCOS, DECOS, DIVISORES, MARCOS_FOTO } from "./opciones-plantillas.js?v=6";
 
-["css/efectos.css?v=5", "css/efectos-2.css", "css/efectos-3.css?v=9", "css/tamanos.css?v=6", "css/divisores.css?v=2", "css/marcos-foto.css?v=1"].forEach((href) => {
+["css/efectos.css?v=5", "css/efectos-2.css", "css/efectos-3.css?v=9", "css/tamanos.css?v=6", "css/divisores.css?v=2", "css/marcos-foto.css?v=2"].forEach((href) => {
   const l = document.createElement("link");
   l.rel = "stylesheet";
   l.href = href;
