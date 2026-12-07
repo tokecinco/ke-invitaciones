@@ -2,9 +2,9 @@ import { db } from "./firebase.js";
 import { doc, getDoc }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { buscarFuente, cargarFuente } from "./fuentes.js?v=4";
-import { PATRONES, MARCOS, DECOS, DIVISORES } from "./opciones-plantillas.js?v=4";
+import { PATRONES, MARCOS, DECOS, DIVISORES, MARCOS_FOTO } from "./opciones-plantillas.js?v=5";
 
-["css/efectos.css?v=5", "css/efectos-2.css", "css/efectos-3.css?v=9", "css/tamanos.css?v=6", "css/divisores.css?v=2"].forEach((href) => {
+["css/efectos.css?v=5", "css/efectos-2.css", "css/efectos-3.css?v=9", "css/tamanos.css?v=6", "css/divisores.css?v=2", "css/marcos-foto.css?v=1"].forEach((href) => {
   const l = document.createElement("link");
   l.rel = "stylesheet";
   l.href = href;
@@ -28,6 +28,7 @@ const PATRONES_OK = VALIDOS(PATRONES);
 const MARCOS_OK = VALIDOS(MARCOS);
 const DECOS_OK = VALIDOS(DECOS);
 const DIVISORES_OK = VALIDOS(DIVISORES);
+const MARCOS_FOTO_OK = VALIDOS(MARCOS_FOTO);
 const EFECTOS = { titulos: "ef-titulos", botones: "ef-botones", cuenta: "ef-cuenta" };
 const TAMANOS = ["titulo", "secciones", "tipo", "bienvenida", "mensaje", "cuenta", "info", "boton", "divisor"];
 const SUBTITULO_GRUPOS = ["secciones", "tipo", "bienvenida", "cuenta"];
@@ -115,6 +116,7 @@ async function aplicar() {
     // Detalle de fondo, marco, decoración y efectos
     if (PATRONES_OK.includes(x.patron)) document.body.classList.add("patron-" + x.patron);
     if (MARCOS_OK.includes(x.marco)) document.body.classList.add("marco-" + x.marco);
+    if (MARCOS_FOTO_OK.includes(x.marcoFoto)) document.body.classList.add("con-mf", "mf-" + x.marcoFoto);
     if (DECOS_OK.includes(x.deco)) document.body.classList.add("deco-" + x.deco);
     if (DIVISORES_OK.includes(x.divisor)) document.body.classList.add("con-divisor", "div-" + x.divisor);
     if (Array.isArray(x.efectos)) {
