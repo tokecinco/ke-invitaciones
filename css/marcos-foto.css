@@ -15,13 +15,14 @@ body.con-mf #portada::before {
   width:var(--mf-w); height:var(--mf-h);
   background-color:var(--suave);
   background-position:center 22%;
-  border:0; outline:0; clip-path:none; transform:none; box-shadow:none;
+  border:0; outline:0; clip-path:none; transform:none; box-shadow:none; filter:none;
   animation:none;
 }
 body.con-mf #portada::after,
 body.con-mf #portada.con-foto::after {
   inset:auto; left:0; right:0; margin:0 auto; z-index:2; pointer-events:none;
-  background:none; border:0; outline:0; clip-path:none; box-shadow:none; opacity:1;
+  background:none; border:0; outline:0; clip-path:none; box-shadow:none; filter:none;
+  -webkit-mask:none; mask:none; border-image:none; opacity:1;
 }
 body.con-mf #portada.con-foto { color:var(--texto); text-shadow:none; }
 body.con-mf #portada.con-foto h1,
@@ -42,7 +43,7 @@ body.con-mf.mf-arco-doble #portada.con-foto::after {
   border-radius:999px 999px 0 0;
 }
 
-/* 2. Arco tricolor boho (se adapta a los colores de la plantilla) */
+/* 2. Arco tricolor boho */
 body.con-mf.mf-arco-boho #portada {
   --mf-w:min(64vw, 270px);
   --mf-h:clamp(270px, 42vh, 370px);
@@ -214,3 +215,174 @@ body.con-mf.mf-brillo-suave #portada::before {
 }
 body.con-mf.mf-brillo-suave #portada::after,
 body.con-mf.mf-brillo-suave #portada.con-foto::after { display:none; }
+
+/* ================= NUEVOS MARCOS PRO / PREMIUM ================= */
+
+/* 13. Corona botánica de gala */
+body.con-mf.mf-corona-floral #portada {
+  --mf-w:min(64vw, 265px);
+  --mf-h:clamp(280px, 42vh, 375px);
+  --mf-top:max(6.5vh, 52px);
+  --mf-gap:42px;
+}
+body.con-mf.mf-corona-floral #portada::before {
+  border-radius:50%;
+  border:2px solid color-mix(in srgb, var(--acento) 75%, transparent);
+  box-shadow:0 14px 30px rgba(0,0,0,.12);
+}
+body.con-mf.mf-corona-floral #portada::after,
+body.con-mf.mf-corona-floral #portada.con-foto::after {
+  top:calc(var(--mf-top) - 24px);
+  width:calc(var(--mf-w) + 56px); height:calc(var(--mf-h) + 48px);
+  background:var(--acento);
+  --corona:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 420'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M160 22 C82 22 30 102 30 210 C30 318 82 398 160 398'/%3E%3Cpath d='M160 22 C238 22 290 102 290 210 C290 318 238 398 160 398'/%3E%3C/g%3E%3Cg fill='black'%3E%3Cellipse cx='72' cy='58' rx='7' ry='16' transform='rotate(-48 72 58)'/%3E%3Cellipse cx='44' cy='102' rx='7' ry='16' transform='rotate(-26 44 102)'/%3E%3Cellipse cx='26' cy='154' rx='7' ry='17' transform='rotate(-12 26 154)'/%3E%3Cellipse cx='20' cy='210' rx='7' ry='17'/%3E%3Cellipse cx='26' cy='266' rx='7' ry='17' transform='rotate(12 26 266)'/%3E%3Cellipse cx='44' cy='318' rx='7' ry='16' transform='rotate(26 44 318)'/%3E%3Cellipse cx='72' cy='362' rx='7' ry='16' transform='rotate(48 72 362)'/%3E%3Cellipse cx='248' cy='58' rx='7' ry='16' transform='rotate(48 248 58)'/%3E%3Cellipse cx='276' cy='102' rx='7' ry='16' transform='rotate(26 276 102)'/%3E%3Cellipse cx='294' cy='154' rx='7' ry='17' transform='rotate(12 294 154)'/%3E%3Cellipse cx='300' cy='210' rx='7' ry='17'/%3E%3Cellipse cx='294' cy='266' rx='7' ry='17' transform='rotate(-12 294 266)'/%3E%3Cellipse cx='276' cy='318' rx='7' ry='16' transform='rotate(-26 276 318)'/%3E%3Cellipse cx='248' cy='362' rx='7' ry='16' transform='rotate(-48 248 362)'/%3E%3Cg transform='translate(160 18)'%3E%3Ccircle cy='-8' r='4.5'/%3E%3Ccircle cx='7.5' cy='-2.5' r='4.5'/%3E%3Ccircle cx='4.8' cy='6.5' r='4.5'/%3E%3Ccircle cx='-4.8' cy='6.5' r='4.5'/%3E%3Ccircle cx='-7.5' cy='-2.5' r='4.5'/%3E%3C/g%3E%3Cg transform='translate(160 402)'%3E%3Ccircle cy='-8' r='4.5'/%3E%3Ccircle cx='7.5' cy='-2.5' r='4.5'/%3E%3Ccircle cx='4.8' cy='6.5' r='4.5'/%3E%3Ccircle cx='-4.8' cy='6.5' r='4.5'/%3E%3Ccircle cx='-7.5' cy='-2.5' r='4.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask:var(--corona) center / 100% 100% no-repeat;
+  mask:var(--corona) center / 100% 100% no-repeat;
+}
+
+/* 14. Real / Filigrana barroca */
+body.con-mf.mf-barroco-real #portada {
+  --mf-w:min(68vw, 285px);
+  --mf-h:clamp(275px, 42vh, 380px);
+  --mf-top:max(7vh, 56px);
+  --mf-gap:44px;
+}
+body.con-mf.mf-barroco-real #portada::before {
+  border-radius:999px 999px 14px 14px;
+  border:2px solid var(--acento);
+  box-shadow:0 0 0 5px var(--fondo), 0 0 0 6.5px color-mix(in srgb, var(--acento) 55%, transparent), 0 16px 34px rgba(0,0,0,.14);
+}
+body.con-mf.mf-barroco-real #portada::after,
+body.con-mf.mf-barroco-real #portada.con-foto::after {
+  top:calc(var(--mf-top) - 34px);
+  width:calc(var(--mf-w) + 32px); height:calc(var(--mf-h) + 68px);
+  background:var(--acento);
+  --barroco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 440'%3E%3Cg fill='black'%3E%3Cpath d='M160 4 L167 16 L160 28 L153 16 Z'/%3E%3Cpath d='M110 26 C126 10 144 12 154 24 C140 20 124 22 110 26 Z'/%3E%3Cpath d='M210 26 C194 10 176 12 166 24 C180 20 196 22 210 26 Z'/%3E%3Ccircle cx='98' cy='28' r='3'/%3E%3Ccircle cx='222' cy='28' r='3'/%3E%3Cpath d='M160 436 L166 426 L160 416 L154 426 Z'/%3E%3Cpath d='M118 418 C132 430 146 428 154 420 C142 422 130 421 118 418 Z'/%3E%3Cpath d='M202 418 C188 430 174 428 166 420 C178 422 190 421 202 418 Z'/%3E%3Ccircle cx='106' cy='416' r='2.8'/%3E%3Ccircle cx='214' cy='416' r='2.8'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask:var(--barroco) center / 100% 100% no-repeat;
+  mask:var(--barroco) center / 100% 100% no-repeat;
+}
+
+/* 15. Arco radiante (rayos de sol) */
+body.con-mf.mf-arco-sunburst #portada {
+  --mf-w:min(68vw, 285px);
+  --mf-h:clamp(280px, 43vh, 385px);
+  --mf-top:max(6.5vh, 52px);
+}
+body.con-mf.mf-arco-sunburst #portada::before {
+  border-radius:999px 999px 0 0;
+  border:3px solid var(--fondo);
+  box-shadow:0 16px 34px rgba(0,0,0,.14);
+}
+body.con-mf.mf-arco-sunburst #portada::after,
+body.con-mf.mf-arco-sunburst #portada.con-foto::after {
+  top:calc(var(--mf-top) - 36px); z-index:0;
+  width:calc(var(--mf-w) + 84px); height:calc(var(--mf-h) + 36px);
+  background:repeating-conic-gradient(from 0deg at 50% 44%, color-mix(in srgb, var(--acento) 48%, transparent) 0 4deg, transparent 4deg 12deg);
+  -webkit-mask-image:radial-gradient(ellipse at 50% 44%, #000 38%, transparent 72%);
+  mask-image:radial-gradient(ellipse at 50% 44%, #000 38%, transparent 72%);
+}
+
+/* 16. Estampilla / Sello postal vintage */
+body.con-mf.mf-sello-postal #portada {
+  --mf-w:min(76vw, 305px);
+  --mf-h:clamp(290px, 44vh, 390px);
+}
+body.con-mf.mf-sello-postal #portada::before {
+  z-index:2;
+  top:calc(var(--mf-top) + 14px);
+  width:calc(var(--mf-w) - 28px); height:calc(var(--mf-h) - 28px);
+  border-radius:2px;
+  border:1px solid rgba(0,0,0,.08);
+}
+body.con-mf.mf-sello-postal #portada::after,
+body.con-mf.mf-sello-postal #portada.con-foto::after {
+  z-index:1;
+  top:var(--mf-top);
+  width:var(--mf-w); height:var(--mf-h);
+  border:14px solid transparent;
+  background:#ffffff;
+  background-clip:padding-box;
+  border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='90' height='90' fill='white'/%3E%3Cg fill='black'%3E%3Ccircle cx='15' cy='0' r='5.5'/%3E%3Ccircle cx='45' cy='0' r='5.5'/%3E%3Ccircle cx='75' cy='0' r='5.5'/%3E%3Ccircle cx='15' cy='90' r='5.5'/%3E%3Ccircle cx='45' cy='90' r='5.5'/%3E%3Ccircle cx='75' cy='90' r='5.5'/%3E%3Ccircle cx='0' cy='15' r='5.5'/%3E%3Ccircle cx='0' cy='45' r='5.5'/%3E%3Ccircle cx='0' cy='75' r='5.5'/%3E%3Ccircle cx='90' cy='15' r='5.5'/%3E%3Ccircle cx='90' cy='45' r='5.5'/%3E%3Ccircle cx='90' cy='75' r='5.5'/%3E%3C/g%3E%3C/mask%3E%3C/defs%3E%3Crect width='90' height='90' fill='white' mask='url(%23m)'/%3E%3C/svg%3E") 30 round;
+  filter:drop-shadow(0 14px 26px rgba(0,0,0,.18));
+}
+
+/* 17. Art Déco octogonal (corte diamante) */
+body.con-mf.mf-artdeco-diamante #portada {
+  --mf-gap:38px;
+}
+body.con-mf.mf-artdeco-diamante #portada::before {
+  clip-path:polygon(13% 0, 87% 0, 100% 10%, 100% 90%, 87% 100%, 13% 100%, 0 90%, 0 10%);
+}
+body.con-mf.mf-artdeco-diamante #portada::after,
+body.con-mf.mf-artdeco-diamante #portada.con-foto::after {
+  top:calc(var(--mf-top) - 10px);
+  width:calc(var(--mf-w) + 20px); height:calc(var(--mf-h) + 20px);
+  background:var(--acento);
+  clip-path:polygon(evenodd, 13% 0%, 87% 0%, 100% 10%, 100% 90%, 87% 100%, 13% 100%, 0% 90%, 0% 10%, 13.4% 1.6%, 1.6% 10.4%, 1.6% 89.6%, 13.4% 98.4%, 86.6% 98.4%, 98.4% 89.6%, 98.4% 10.4%, 86.6% 1.6%);
+}
+
+/* 18. Cristal flotante (Glassmorphism) */
+body.con-mf.mf-vidrio-lujo #portada::before {
+  z-index:2;
+  top:calc(var(--mf-top) + 14px);
+  width:calc(var(--mf-w) - 28px); height:calc(var(--mf-h) - 28px);
+  border-radius:16px;
+  border:1px solid color-mix(in srgb, var(--acento) 55%, transparent);
+}
+body.con-mf.mf-vidrio-lujo #portada::after,
+body.con-mf.mf-vidrio-lujo #portada.con-foto::after {
+  z-index:1;
+  top:var(--mf-top);
+  width:var(--mf-w); height:var(--mf-h);
+  border-radius:24px;
+  background:linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.18));
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:0 20px 44px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.8);
+}
+
+/* 19. Museo Passe-Partout de gala */
+body.con-mf.mf-passepartout #portada::before {
+  z-index:2;
+  top:calc(var(--mf-top) + 22px);
+  width:calc(var(--mf-w) - 44px); height:calc(var(--mf-h) - 44px);
+  border-radius:2px;
+  border:1.5px solid var(--acento);
+}
+body.con-mf.mf-passepartout #portada::after,
+body.con-mf.mf-passepartout #portada.con-foto::after {
+  z-index:1;
+  top:var(--mf-top);
+  width:var(--mf-w); height:var(--mf-h);
+  background:var(--fondo);
+  border:7px solid var(--acento);
+  outline:1px solid color-mix(in srgb, var(--texto) 24%, transparent);
+  outline-offset:-13px;
+  border-radius:3px;
+  box-shadow:0 20px 42px rgba(0,0,0,.18);
+}
+
+/* 20. Cuadro de película retro */
+body.con-mf.mf-tira-cine #portada::before {
+  z-index:2;
+  top:calc(var(--mf-top) + 26px);
+  width:calc(var(--mf-w) - 18px); height:calc(var(--mf-h) - 52px);
+  border-radius:3px;
+  border:1px solid rgba(255,255,255,.15);
+}
+body.con-mf.mf-tira-cine #portada::after,
+body.con-mf.mf-tira-cine #portada.con-foto::after {
+  z-index:1;
+  top:var(--mf-top);
+  width:var(--mf-w); height:var(--mf-h);
+  border-radius:8px;
+  background-color:#161616;
+  background-image:
+    repeating-linear-gradient(90deg, #e9e4d8 0 10px, transparent 10px 22px),
+    repeating-linear-gradient(90deg, #e9e4d8 0 10px, transparent 10px 22px);
+  background-size:calc(100% - 20px) 11px, calc(100% - 20px) 11px;
+  background-position:10px 8px, 10px calc(100% - 8px);
+  background-repeat:no-repeat;
+  box-shadow:0 18px 36px rgba(0,0,0,.28);
+}
