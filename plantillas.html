@@ -145,6 +145,9 @@
         <label>Estilo de fondo completo</label>
         <select id="f-fondo"></select>
         <p class="nota">Cambia la forma de la portada y de las secciones. Si elegís uno, no hace falta marco ni detalle de fondo.</p>
+        <label>Marco de foto en la portada</label>
+        <select id="f-marco-foto"></select>
+        <p class="nota">Pone la foto de portada dentro de un marco profesional (podés combinarlo con cualquier fondo o detalle).</p>
         <label>Detalle de fondo</label>
         <select id="f-patron"></select>
         <label>Marco</label>
@@ -185,7 +188,7 @@
     import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { FUENTES, buscarFuente, cargarFuente } from "./js/fuentes.js?v=4";
-    import { ESTILOS_FONDO, PATRONES, MARCOS, DECOS, DIVISORES, EFECTOS } from "./js/opciones-plantillas.js?v=4";
+    import { ESTILOS_FONDO, PATRONES, MARCOS, DECOS, DIVISORES, EFECTOS, MARCOS_FOTO } from "./js/opciones-plantillas.js?v=5";
 
     const $ = (id) => document.getElementById(id);
     const ADMIN_UID = "Ivb1LtWt6Eb8GkanORvC3C0Qx943";
@@ -255,6 +258,7 @@
       llenarSelect($(id), PESOS);
     });
     llenarSelect($("f-fondo"), ESTILOS_FONDO);
+    llenarSelect($("f-marco-foto"), MARCOS_FOTO);
     llenarSelect($("f-patron"), PATRONES);
     llenarSelect($("f-marco"), MARCOS);
     llenarSelect($("f-deco"), DECOS);
@@ -633,6 +637,7 @@
       $("c-acento").value = c.acento || "#c9a24b"; $("c-suave").value = c.suave || "#f6dde2";
 
       fijarSelect("f-fondo", x.fondo);
+      fijarSelect("f-marco-foto", x.marcoFoto);
       fijarSelect("f-patron", x.patron);
       fijarSelect("f-marco", x.marco);
       fijarSelect("f-deco", x.deco);
@@ -690,6 +695,7 @@
           acento: $("c-acento").value, suave: $("c-suave").value
         },
         fondo: $("f-fondo").value,
+        marcoFoto: $("f-marco-foto").value,
         patron: $("f-patron").value,
         marco: $("f-marco").value,
         deco: $("f-deco").value,
