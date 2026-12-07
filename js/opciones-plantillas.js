@@ -132,3 +132,18 @@ export const EFECTOS = [
   ["botones", "Destello en los botones"],
   ["cuenta", "Cuenta regresiva que late"]
 ];
+export const MARCOS_FOTO = [
+  ["", "Automático (según el estilo de fondo)"],
+  ["arco-doble", "Arco doble fino (bodas, 15 años, bautismos)"],
+  ["arco-boho", "Arco tricolor boho (boho, rústico, verano)"],
+  ["arco-org", "Arco suave con marco (minimalista, civil)"],
+  ["capsula", "Cápsula elegante (15 años, glam, moderno)"],
+  ["ovalo", "Óvalo clásico (15 años, bautismo, romántico)"],
+  ["circulo", "Círculo medallón (baby shower, bautismo, infantil)"],
+  ["polaroid", "Polaroid inclinada (cumpleaños, fiesta, 15 años)"],
+  ["editorial", "Editorial recto doble filete (bodas, gala)"],
+  ["esquinas", "Esquinas decoradas (noche, art déco, gala)"],
+  ["sombra-bloque", "Tarjetón moderno con sombra sólida (retro, pop)"],
+  ["ventana-punteada", "Ventana redondeada punteada (infantil, dulce)"],
+  ["brillo-suave", "Halo luminoso difuminado (noche, romántico)"]
+];
