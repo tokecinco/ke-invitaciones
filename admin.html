@@ -451,24 +451,163 @@
         g.clip();
         if (im) dibujarCover(g, im, fx, fy, fw, fh);
         else { g.fillStyle = suave; g.fillRect(fx, fy, fw, fh); }
+const mf = tpl.marcoFoto || "";
+      const conMarco = !!mf || ["boda-salvia", "boda-terracota", "arco-fino", "botanico", "boho", "lila", "marco-oval", "glam"].includes(estiloFondo);
+      const esOval = ["ovalo", "circulo"].includes(mf) || (!mf && ["lila", "marco-oval"].includes(estiloFondo));
+      const esPill = mf === "capsula" || (!mf && estiloFondo === "glam");
+      const esRect = ["polaroid", "editorial", "esquinas", "sombra-bloque", "ventana-punteada", "brillo-suave"].includes(mf);
+
+      const mezclarHex = (h1, h2, p) => {
+        const a = parseInt((h1 || "#c9a24b").slice(1), 16);
+        const b = parseInt((h2 || "#fffaf3").slice(1), 16);
+        const m = (s) => Math.round(((a >> s) & 255) * p + ((b >> s) & 255) * (1 - p));
+        return "rgb(" + m(16) + "," + m(8) + "," + m(0) + ")";
+      };
+
+      g.fillStyle = fondo;
+      g.fillRect(0, 0, W, H);
+
+      const honoree = $("f-honoree").value.trim() || tpl.name || "Invitación";
+      const tipo = $("f-tipo").value.trim();
+      const welcome = $("f-bienvenida").value.trim();
+
+      let textColor = texto;
+      let titleColor = acento;
+      let lineColor = acento;
+      let yStart = 350;
+
+      if (conMarco) {
+        const fx = 135;
+        const fy = mf === "circulo" ? 68 : 56;
+        const fw = 330;
+        const fh = mf === "circulo" ? 330 : (mf === "polaroid" ? 340 : 370);
+
+        if (mf === "arco-boho" || (!mf && estiloFondo === "boho")) {
+          const cols = mf === "arco-boho"
+            ? [mezclarHex(acento, fondo, 0.82), mezclarHex(acento, fondo, 0.42), mezclarHex(suave, fondo, 0.85)]
+            : ["#c07a58", "#deb496", "#ecdcc8"];
+          cols.forEach((clr, idx) => {
+            const p = (3 - idx) * 14;
+            g.fillStyle = clr;
+            g.beginPath();
+            g.arc(fx + fw / 2, fy + (fw / 2) - p * 0.2, (fw / 2) + p, Math.PI, 0);
+            g.lineTo(fx + fw + p, fy + fh);
+            g.lineTo(fx - p, fy + fh);
+            g.closePath();
+            g.fill();
+          });
+        }
+        if (mf === "arco-org" || mf === "circulo") {
+          g.fillStyle = suave;
+          g.beginPath();
+          if (mf === "circulo") {
+            g.ellipse(fx + fw / 2, fy + fh / 2, fw / 2 + 16, fh / 2 + 16, 0, 0, Math.PI * 2);
+          } else {
+            g.roundRect(fx - 14, fy - 14, fw + 28, fh + 28, [179, 179, 26, 26]);
+          }
+          g.fill();
+          g.fillStyle = fondo;
+          g.beginPath();
+          if (mf === "circulo") {
+            g.ellipse(fx + fw / 2, fy + fh / 2, fw / 2 + 7, fh / 2 + 7, 0, 0, Math.PI * 2);
+          } else {
+            g.roundRect(fx - 7, fy - 7, fw + 14, fh + 14, [172, 172, 22, 22]);
+          }
+          g.fill();
+        }
+        if (mf === "sombra-bloque") {
+          g.fillStyle = mezclarHex(acento, fondo, 0.44);
+          g.beginPath();
+          g.roundRect(fx + 16, fy + 16, fw, fh, 26);
+          g.fill();
+        }
+        if (!mf && esPill) {
+          g.fillStyle = "rgba(183,110,121,.35)";
+          g.beginPath();
+          g.roundRect(fx + 14, fy + 14, fw, fh, 165);
+          g.fill();
+        }
+
+        g.save();
+        if (mf === "polaroid") {
+          g.translate(fx + fw / 2, fy + fh / 2);
+          g.rotate(-0.032);
+          g.translate(-(fx + fw / 2), -(fy + fh / 2));
+          g.save();
+          g.shadowColor = "rgba(0,0,0,.18)";
+          g.shadowBlur = 22;
+          g.shadowOffsetY = 10;
+          g.fillStyle = "#ffffff";
+          g.beginPath();
+          g.roundRect(fx - 14, fy - 14, fw + 28, fh + 60, 6);
+          g.fill();
+          g.restore();
+        }
+        if (mf === "brillo-suave") {
+          g.save();
+          g.shadowColor = acento;
+          g.shadowBlur = 32;
+          g.fillStyle = fondo;
+          g.beginPath();
+          g.roundRect(fx, fy, fw, fh, 26);
+          g.fill();
+          g.restore();
+        }
+
+        g.beginPath();
+        if (esOval) {
+          g.ellipse(fx + fw / 2, fy + fh / 2, fw / 2, fh / 2, 0, 0, Math.PI * 2);
+        } else if (esPill) {
+          g.roundRect(fx, fy, fw, fh, 165);
+        } else if (esRect) {
+          const rad = mf === "polaroid" ? 2 : (mf === "editorial" || mf === "esquinas" ? 4 : (mf === "ventana-punteada" ? 36 : 24));
+          g.roundRect(fx, fy, fw, fh, rad);
+        } else {
+          const r = fw / 2;
+          g.arc(fx + r, fy + r, r, Math.PI, 0);
+          g.lineTo(fx + fw, fy + fh);
+          g.lineTo(fx, fy + fh);
+          g.closePath();
+        }
+        g.clip();
+        if (im) dibujarCover(g, im, fx, fy, fw, fh);
+        else { g.fillStyle = suave; g.fillRect(fx, fy, fw, fh); }
         g.restore();
 
-        if (!["boho", "glam"].includes(estiloFondo)) {
+        if (mf === "esquinas") {
+          const p = 12, l = 38;
+          g.strokeStyle = acento; g.lineWidth = 3;
+          g.beginPath();
+          g.moveTo(fx - p, fy - p + l); g.lineTo(fx - p, fy - p); g.lineTo(fx - p + l, fy - p);
+          g.moveTo(fx + fw + p - l, fy - p); g.lineTo(fx + fw + p, fy - p); g.lineTo(fx + fw + p, fy - p + l);
+          g.moveTo(fx - p, fy + fh + p - l); g.lineTo(fx - p, fy + fh + p); g.lineTo(fx - p + l, fy + fh + p);
+          g.moveTo(fx + fw + p - l, fy + fh + p); g.lineTo(fx + fw + p, fy + fh + p); g.lineTo(fx + fw + p, fy + fh + p - l);
+          g.stroke();
+        } else if (mf ? !["arco-boho", "polaroid", "sombra-bloque", "brillo-suave"].includes(mf) : !["boho", "glam"].includes(estiloFondo)) {
+          g.save();
           g.strokeStyle = acento;
           g.lineWidth = 2;
+          if (mf === "ovalo" || mf === "ventana-punteada") g.setLineDash([7, 7]);
           g.beginPath();
           if (esOval) {
             g.ellipse(fx + fw / 2, fy + fh / 2, fw / 2 + 12, fh / 2 + 12, 0, 0, Math.PI * 2);
+          } else if (esPill) {
+            g.roundRect(fx - 12, fy - 12, fw + 24, fh + 24, 177);
+          } else if (mf === "editorial" || mf === "ventana-punteada") {
+            const p = 12;
+            g.roundRect(fx - p, fy - p, fw + p * 2, fh + p * 2, mf === "ventana-punteada" ? 44 : 4);
           } else {
-            const r = fw / 2 + 12;
+            const p = mf === "arco-org" ? 14 : 12;
+            const r = fw / 2 + p;
             g.arc(fx + fw / 2, fy + fw / 2, r, Math.PI, 0);
-            g.lineTo(fx + fw + 12, fy + fh + 12);
-            g.lineTo(fx - 12, fy + fh + 12);
+            g.lineTo(fx + fw + p, fy + fh + p);
+            g.lineTo(fx - p, fy + fh + p);
             g.closePath();
           }
           g.stroke();
+          g.restore();
         }
-        if (estiloFondo.startsWith("boda-")) titleColor = texto;
+        if (!mf && estiloFondo.startsWith("boda-")) titleColor = texto;
         yStart = 490;
       } else if (im) {
         dibujarCover(g, im, 0, 0, W, H);
