@@ -146,4 +146,13 @@ export const MARCOS_FOTO = [
   ["sombra-bloque", "Tarjetón moderno con sombra sólida (retro, pop)"],
   ["ventana-punteada", "Ventana redondeada punteada (infantil, dulce)"],
   ["brillo-suave", "Halo luminoso difuminado (noche, romántico)"]
+  ,
+  ["corona-floral", "Corona botánica de gala (bodas, 15 años, jardín)"],
+  ["barroco-real", "Real / Filigrana barroca (gala, princesa, clásico)"],
+  ["arco-sunburst", "Arco radiante con rayos de sol (boho, retro, noche)"],
+  ["sello-postal", "Estampilla / Sello postal vintage (bodas, vintage)"],
+  ["artdeco-diamante", "Art Déco octogonal diamante (gala, años 20, noche)"],
+  ["vidrio-lujo", "Cristal flotante esmerilado (moderno, glass)"],
+  ["passepartout", "Museo Passe-Partout de gala (editorial, aniversario)"],
+  ["tira-cine", "Cuadro de película retro (cumpleaños, retro, fiesta)"]
 ];
