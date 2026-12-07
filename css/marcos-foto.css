@@ -1,0 +1,216 @@
+/* ===== Marcos profesionales para la foto de portada (se eligen en Plantillas > Fondos y efectos) ===== */
+body.con-mf #portada {
+  --mf-w:min(76vw, 310px);
+  --mf-h:clamp(285px, 44vh, 395px);
+  --mf-top:max(5.5vh, 42px);
+  --mf-gap:30px;
+  justify-content:flex-start;
+  padding-top:calc(var(--mf-top) + var(--mf-h) + var(--mf-gap));
+  padding-bottom:90px;
+}
+body.con-mf #portada > *:not(.rama):not(.brillo) { z-index:3; }
+
+body.con-mf #portada::before {
+  inset:auto; top:var(--mf-top); left:0; right:0; margin:0 auto; z-index:1;
+  width:var(--mf-w); height:var(--mf-h);
+  background-color:var(--suave);
+  background-position:center 22%;
+  border:0; outline:0; clip-path:none; transform:none; box-shadow:none;
+  animation:none;
+}
+body.con-mf #portada::after,
+body.con-mf #portada.con-foto::after {
+  inset:auto; left:0; right:0; margin:0 auto; z-index:2; pointer-events:none;
+  background:none; border:0; outline:0; clip-path:none; box-shadow:none; opacity:1;
+}
+body.con-mf #portada.con-foto { color:var(--texto); text-shadow:none; }
+body.con-mf #portada.con-foto h1,
+body.con-mf #portada.con-foto .para b { color:var(--acento); }
+
+/* 1. Arco doble fino */
+body.con-mf.mf-arco-doble #portada::before {
+  border-radius:999px 999px 0 0;
+  box-shadow:0 12px 28px rgba(0,0,0,.09);
+}
+body.con-mf.mf-arco-doble #portada::after,
+body.con-mf.mf-arco-doble #portada.con-foto::after {
+  top:calc(var(--mf-top) - 10px);
+  width:calc(var(--mf-w) + 20px); height:calc(var(--mf-h) + 20px);
+  border:1.5px solid var(--acento);
+  outline:1px solid color-mix(in srgb, var(--acento) 45%, transparent);
+  outline-offset:5px;
+  border-radius:999px 999px 0 0;
+}
+
+/* 2. Arco tricolor boho (se adapta a los colores de la plantilla) */
+body.con-mf.mf-arco-boho #portada {
+  --mf-w:min(64vw, 270px);
+  --mf-h:clamp(270px, 42vh, 370px);
+  --mf-top:max(6vh, 48px);
+  --mf-gap:28px;
+}
+body.con-mf.mf-arco-boho #portada::before {
+  border-radius:999px 999px 0 0;
+  box-shadow:
+    0 0 0 11px color-mix(in srgb, var(--suave) 85%, var(--fondo)),
+    0 0 0 22px color-mix(in srgb, var(--acento) 42%, var(--fondo)),
+    0 0 0 33px color-mix(in srgb, var(--acento) 82%, var(--fondo));
+  clip-path:inset(-40px -40px 0 -40px);
+}
+body.con-mf.mf-arco-boho #portada::after,
+body.con-mf.mf-arco-boho #portada.con-foto::after {
+  top:calc(var(--mf-top) - 33px); z-index:0;
+  width:calc(var(--mf-w) + 66px); height:calc(var(--mf-h) + 33px);
+  border-radius:999px 999px 0 0;
+  box-shadow:0 16px 34px rgba(0,0,0,.14);
+}
+
+/* 3. Arco suave con marco */
+body.con-mf.mf-arco-org #portada::before {
+  border-radius:999px 999px 18px 18px;
+  box-shadow:0 0 0 6px var(--fondo), 0 0 0 13px var(--suave), 0 16px 32px rgba(0,0,0,.1);
+}
+body.con-mf.mf-arco-org #portada::after,
+body.con-mf.mf-arco-org #portada.con-foto::after {
+  top:calc(var(--mf-top) - 13px);
+  width:calc(var(--mf-w) + 26px); height:calc(var(--mf-h) + 26px);
+  border:1.5px solid color-mix(in srgb, var(--acento) 75%, transparent);
+  border-radius:999px 999px 24px 24px;
+}
+
+/* 4. Cápsula elegante */
+body.con-mf.mf-capsula #portada {
+  --mf-w:min(66vw, 270px);
+  --mf-h:clamp(300px, 45vh, 405px);
+}
+body.con-mf.mf-capsula #portada::before {
+  border-radius:999px;
+  box-shadow:0 0 0 7px var(--fondo), 0 16px 34px rgba(0,0,0,.14);
+}
+body.con-mf.mf-capsula #portada::after,
+body.con-mf.mf-capsula #portada.con-foto::after {
+  top:calc(var(--mf-top) - 10px);
+  width:calc(var(--mf-w) + 20px); height:calc(var(--mf-h) + 20px);
+  border:1.5px solid var(--acento);
+  border-radius:999px;
+}
+
+/* 5. Óvalo clásico */
+body.con-mf.mf-ovalo #portada {
+  --mf-w:min(66vw, 275px);
+  --mf-h:clamp(295px, 44vh, 395px);
+}
+body.con-mf.mf-ovalo #portada::before {
+  border-radius:50%;
+  box-shadow:0 0 0 7px var(--fondo), 0 0 0 16px color-mix(in srgb, var(--suave) 85%, transparent), 0 14px 30px rgba(0,0,0,.1);
+}
+body.con-mf.mf-ovalo #portada::after,
+body.con-mf.mf-ovalo #portada.con-foto::after {
+  top:calc(var(--mf-top) - 12px);
+  width:calc(var(--mf-w) + 24px); height:calc(var(--mf-h) + 24px);
+  border:1.5px dashed var(--acento);
+  border-radius:50%;
+}
+
+/* 6. Círculo medallón */
+body.con-mf.mf-circulo #portada {
+  --mf-w:min(72vw, 285px);
+  --mf-h:min(72vw, 285px);
+}
+body.con-mf.mf-circulo #portada::before {
+  border-radius:50%;
+  box-shadow:0 0 0 6px var(--fondo), 0 0 0 14px var(--suave), 0 14px 30px rgba(0,0,0,.12);
+}
+body.con-mf.mf-circulo #portada::after,
+body.con-mf.mf-circulo #portada.con-foto::after {
+  top:calc(var(--mf-top) - 10px);
+  width:calc(var(--mf-w) + 20px); height:calc(var(--mf-h) + 20px);
+  border:1.5px solid var(--acento);
+  border-radius:50%;
+}
+
+/* 7. Polaroid inclinada */
+body.con-mf.mf-polaroid #portada {
+  --mf-w:min(74vw, 290px);
+  --mf-h:clamp(275px, 40vh, 360px);
+  --mf-gap:42px;
+}
+body.con-mf.mf-polaroid #portada::before {
+  border:10px solid #ffffff;
+  border-bottom-width:34px;
+  border-radius:5px;
+  box-shadow:0 16px 34px rgba(0,0,0,.18);
+  transform:rotate(-1.8deg);
+}
+body.con-mf.mf-polaroid #portada::after,
+body.con-mf.mf-polaroid #portada.con-foto::after { display:none; }
+
+/* 8. Editorial recto doble filete */
+body.con-mf.mf-editorial #portada::before {
+  border-radius:3px;
+  border:5px solid var(--fondo);
+  box-shadow:0 14px 32px rgba(0,0,0,.14);
+}
+body.con-mf.mf-editorial #portada::after,
+body.con-mf.mf-editorial #portada.con-foto::after {
+  top:calc(var(--mf-top) - 9px);
+  width:calc(var(--mf-w) + 18px); height:calc(var(--mf-h) + 18px);
+  border:1px solid var(--acento);
+  outline:1px solid color-mix(in srgb, var(--acento) 40%, transparent);
+  outline-offset:4px;
+  border-radius:4px;
+}
+
+/* 9. Esquinas decoradas */
+body.con-mf.mf-esquinas #portada::before {
+  border-radius:4px;
+  box-shadow:0 14px 32px rgba(0,0,0,.16);
+}
+body.con-mf.mf-esquinas #portada::after,
+body.con-mf.mf-esquinas #portada.con-foto::after {
+  top:calc(var(--mf-top) - 10px);
+  width:calc(var(--mf-w) + 20px); height:calc(var(--mf-h) + 20px);
+  background:
+    linear-gradient(var(--acento), var(--acento)) top left / 34px 2.5px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) top left / 2.5px 34px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) top right / 34px 2.5px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) top right / 2.5px 34px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) bottom left / 34px 2.5px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) bottom left / 2.5px 34px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) bottom right / 34px 2.5px no-repeat,
+    linear-gradient(var(--acento), var(--acento)) bottom right / 2.5px 34px no-repeat;
+}
+
+/* 10. Tarjetón moderno con sombra sólida */
+body.con-mf.mf-sombra-bloque #portada::before {
+  border-radius:22px;
+  border:4px solid var(--fondo);
+  box-shadow:13px 13px 0 color-mix(in srgb, var(--acento) 44%, transparent), 0 14px 28px rgba(0,0,0,.12);
+}
+body.con-mf.mf-sombra-bloque #portada::after,
+body.con-mf.mf-sombra-bloque #portada.con-foto::after { display:none; }
+
+/* 11. Ventana redondeada punteada */
+body.con-mf.mf-ventana-punteada #portada::before {
+  border-radius:34px;
+  box-shadow:0 0 0 6px var(--fondo), 0 12px 28px rgba(0,0,0,.1);
+}
+body.con-mf.mf-ventana-punteada #portada::after,
+body.con-mf.mf-ventana-punteada #portada.con-foto::after {
+  top:calc(var(--mf-top) - 11px);
+  width:calc(var(--mf-w) + 22px); height:calc(var(--mf-h) + 22px);
+  border:2px dashed var(--acento);
+  border-radius:42px;
+}
+
+/* 12. Halo luminoso difuminado */
+body.con-mf.mf-brillo-suave #portada::before {
+  border-radius:24px;
+  border:2px solid color-mix(in srgb, var(--acento) 70%, transparent);
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--acento) 16%, transparent),
+    0 0 38px color-mix(in srgb, var(--acento) 34%, transparent),
+    0 16px 32px rgba(0,0,0,.2);
+}
+body.con-mf.mf-brillo-suave #portada::after,
+body.con-mf.mf-brillo-suave #portada.con-foto::after { display:none; }
