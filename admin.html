@@ -83,6 +83,11 @@
           <input id="f-dir2" placeholder="Dirección" maxlength="120">
           <input id="f-maps2" placeholder="Enlace de Google Maps (https://...)">
         </div>
+        <label>O reutilizar texto de bienvenida de otra invitación</label>
+        <div class="fila-copia">
+          <select id="f-bienvenida-origen"></select>
+          <button id="btn-copiar-bienvenida" class="sec" type="button">Usar bienvenida</button>
+        </div>
         <input id="f-bienvenida" placeholder="Texto de bienvenida" maxlength="120">
         <label>O reutilizar mensaje personalizado de otra invitación</label>
         <div class="fila-copia">
@@ -602,7 +607,41 @@
         $("vista-fotos").appendChild(i);
       });
     }
+function llenarOrigenBienvenidas() {
+      const sel = $("f-bienvenida-origen");
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = "";
+      const conB = todas.filter(({ id, x }) =>
+        id !== editId && typeof x.welcome === "string" && x.welcome.trim()
+      );
+      if (!conB.length) {
+        const o = document.createElement("option");
+        o.value = ""; o.textContent = "Todavía no hay invitaciones con bienvenida";
+        sel.appendChild(o);
+        return;
+      }
+      conB.forEach(({ id, x }) => {
+        const o = document.createElement("option");
+        o.value = id;
+        const txt = x.welcome.trim();
+        o.textContent = (x.honoree || id) + " — \"" + txt.slice(0, 28) + (txt.length > 28 ? "…" : "") + "\"";
+        sel.appendChild(o);
+      });
+      if (prev && conB.some((it) => it.id === prev)) sel.value = prev;
+    }
 
+    $("btn-copiar-bienvenida").addEventListener("click", () => {
+      const origenId = $("f-bienvenida-origen").value;
+      if (!origenId) { $("f-msg").textContent = "Elegí una invitación con texto de bienvenida."; return; }
+      const orig = todas.find((it) => it.id === origenId);
+      const txt = orig && typeof orig.x.welcome === "string" ? orig.x.welcome.trim() : "";
+      if (!txt) { $("f-msg").textContent = "Esa invitación no tiene texto de bienvenida."; return; }
+      if ($("f-bienvenida").value.trim() && !confirm("¿Reemplazar la bienvenida actual por la de \"" + (orig.x.honoree || origenId) + "\"?")) return;
+      $("f-bienvenida").value = txt;
+      if ($("f-guardar-muestra").checked) actualizarPreviewMuestra();
+      $("f-msg").textContent = "Bienvenida copiada de \"" + (orig.x.honoree || origenId) + "\".";
+    });
     function llenarOrigenMensajes() {
       const sel = $("f-mensaje-origen");
       if (!sel) return;
@@ -640,6 +679,7 @@
 
     function llenarOrigenFotos() {
       llenarOrigenMensajes();
+      llenarOrigenBienvenidas();
       const sel = $("f-fotos-origen");
       if (!sel) return;
       const prev = sel.value;
