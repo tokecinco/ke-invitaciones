@@ -399,69 +399,28 @@
       c.width = W; c.height = H;
       const g = c.getContext("2d");
 
-      const conMarco = ["boda-salvia", "boda-terracota", "arco-fino", "botanico", "boho", "lila", "marco-oval", "glam"].includes(estiloFondo);
-      const esOval = ["lila", "marco-oval"].includes(estiloFondo);
-      const esPill = estiloFondo === "glam";
-
-      g.fillStyle = fondo;
-      g.fillRect(0, 0, W, H);
-
-      const honoree = $("f-honoree").value.trim() || tpl.name || "Invitación";
-      const tipo = $("f-tipo").value.trim();
-      const welcome = $("f-bienvenida").value.trim();
-
-      let textColor = texto;
-      let titleColor = acento;
-      let lineColor = acento;
-      let yStart = 350;
-
-      if (conMarco) {
-        const fx = 135, fy = 56, fw = 330, fh = 370;
-        if (estiloFondo === "boho") {
-          ["#c07a58", "#deb496", "#ecdcc8"].forEach((clr, idx) => {
-            const p = (3 - idx) * 14;
-            g.fillStyle = clr;
-            g.beginPath();
-            g.arc(fx + fw / 2, fy + (fw / 2) - p * 0.2, (fw / 2) + p, Math.PI, 0);
-            g.lineTo(fx + fw + p, fy + fh);
-            g.lineTo(fx - p, fy + fh);
-            g.closePath();
-            g.fill();
-          });
-        }
-        if (esPill) {
-          g.fillStyle = "rgba(183,110,121,.35)";
-          g.beginPath();
-          g.roundRect(fx + 14, fy + 14, fw, fh, 165);
-          g.fill();
-        }
-        g.save();
-        g.beginPath();
-        if (esOval) {
-          g.ellipse(fx + fw / 2, fy + fh / 2, fw / 2, fh / 2, 0, 0, Math.PI * 2);
-        } else if (esPill) {
-          g.roundRect(fx, fy, fw, fh, 165);
-        } else {
-          const r = fw / 2;
-          g.arc(fx + r, fy + r, r, Math.PI, 0);
-          g.lineTo(fx + fw, fy + fh);
-          g.lineTo(fx, fy + fh);
-          g.closePath();
-        }
-        g.clip();
-        if (im) dibujarCover(g, im, fx, fy, fw, fh);
-        else { g.fillStyle = suave; g.fillRect(fx, fy, fw, fh); }
-const mf = tpl.marcoFoto || "";
+      const mf = tpl.marcoFoto || "";
       const conMarco = !!mf || ["boda-salvia", "boda-terracota", "arco-fino", "botanico", "boho", "lila", "marco-oval", "glam"].includes(estiloFondo);
-      const esOval = ["ovalo", "circulo"].includes(mf) || (!mf && ["lila", "marco-oval"].includes(estiloFondo));
+      const esOval = ["ovalo", "circulo", "corona-floral"].includes(mf) || (!mf && ["lila", "marco-oval"].includes(estiloFondo));
       const esPill = mf === "capsula" || (!mf && estiloFondo === "glam");
-      const esRect = ["polaroid", "editorial", "esquinas", "sombra-bloque", "ventana-punteada", "brillo-suave"].includes(mf);
+      const esOct = mf === "artdeco-diamante";
+      const esRect = ["polaroid", "editorial", "esquinas", "sombra-bloque", "ventana-punteada", "brillo-suave", "sello-postal", "vidrio-lujo", "passepartout", "tira-cine"].includes(mf);
 
       const mezclarHex = (h1, h2, p) => {
         const a = parseInt((h1 || "#c9a24b").slice(1), 16);
         const b = parseInt((h2 || "#fffaf3").slice(1), 16);
         const m = (s) => Math.round(((a >> s) & 255) * p + ((b >> s) & 255) * (1 - p));
         return "rgb(" + m(16) + "," + m(8) + "," + m(0) + ")";
+      };
+
+      const trazarOct = (x, y, w, h) => {
+        const dx = w * 0.13, dy = h * 0.10;
+        g.beginPath();
+        g.moveTo(x + dx, y); g.lineTo(x + w - dx, y);
+        g.lineTo(x + w, y + dy); g.lineTo(x + w, y + h - dy);
+        g.lineTo(x + w - dx, y + h); g.lineTo(x + dx, y + h);
+        g.lineTo(x, y + h - dy); g.lineTo(x, y + dy);
+        g.closePath();
       };
 
       g.fillStyle = fondo;
@@ -482,6 +441,22 @@ const mf = tpl.marcoFoto || "";
         const fw = 330;
         const fh = mf === "circulo" ? 330 : (mf === "polaroid" ? 340 : 370);
 
+        if (mf === "arco-sunburst") {
+          const cx = fx + fw / 2, cy = fy + fh * 0.45;
+          for (let i = 0; i < 24; i++) {
+            const a1 = (i / 24) * Math.PI * 2;
+            const a2 = a1 + 0.085;
+            const gr = g.createRadialGradient(cx, cy, fw * 0.35, cx, cy, fw * 0.72);
+            gr.addColorStop(0, mezclarHex(acento, fondo, 0.55));
+            gr.addColorStop(1, "rgba(255,255,255,0)");
+            g.fillStyle = gr;
+            g.beginPath();
+            g.moveTo(cx, cy);
+            g.arc(cx, cy, fw * 0.72, a1, a2);
+            g.closePath();
+            g.fill();
+          }
+        }
         if (mf === "arco-boho" || (!mf && estiloFondo === "boho")) {
           const cols = mf === "arco-boho"
             ? [mezclarHex(acento, fondo, 0.82), mezclarHex(acento, fondo, 0.42), mezclarHex(suave, fondo, 0.85)]
@@ -521,6 +496,56 @@ const mf = tpl.marcoFoto || "";
           g.roundRect(fx + 16, fy + 16, fw, fh, 26);
           g.fill();
         }
+        if (mf === "sello-postal") {
+          g.save();
+          g.shadowColor = "rgba(0,0,0,.18)"; g.shadowBlur = 22; g.shadowOffsetY = 10;
+          g.fillStyle = "#ffffff";
+          g.fillRect(fx - 16, fy - 16, fw + 32, fh + 32);
+          g.restore();
+          g.fillStyle = fondo;
+          for (let x = fx - 4; x <= fx + fw + 6; x += 24) {
+            g.beginPath(); g.arc(x, fy - 16, 6, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(x, fy + fh + 16, 6, 0, Math.PI * 2); g.fill();
+          }
+          for (let y0 = fy - 4; y0 <= fy + fh + 6; y0 += 24) {
+            g.beginPath(); g.arc(fx - 16, y0, 6, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(fx + fw + 16, y0, 6, 0, Math.PI * 2); g.fill();
+          }
+        }
+        if (mf === "vidrio-lujo") {
+          g.save();
+          g.shadowColor = "rgba(0,0,0,.16)"; g.shadowBlur = 28; g.shadowOffsetY = 12;
+          g.fillStyle = "rgba(255,255,255,.52)";
+          g.beginPath(); g.roundRect(fx - 16, fy - 16, fw + 32, fh + 32, 26); g.fill();
+          g.restore();
+          g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 2;
+          g.beginPath(); g.roundRect(fx - 16, fy - 16, fw + 32, fh + 32, 26); g.stroke();
+        }
+        if (mf === "passepartout") {
+          g.save();
+          g.shadowColor = "rgba(0,0,0,.18)"; g.shadowBlur = 26; g.shadowOffsetY = 10;
+          g.fillStyle = fondo;
+          g.fillRect(fx - 22, fy - 22, fw + 44, fh + 44);
+          g.restore();
+          g.strokeStyle = acento; g.lineWidth = 8;
+          g.strokeRect(fx - 22, fy - 22, fw + 44, fh + 44);
+          g.strokeStyle = mezclarHex(texto, fondo, 0.25); g.lineWidth = 1;
+          g.strokeRect(fx - 12, fy - 12, fw + 24, fh + 24);
+          g.strokeStyle = acento; g.lineWidth = 2;
+          g.strokeRect(fx - 1, fy - 1, fw + 2, fh + 2);
+        }
+        if (mf === "tira-cine") {
+          g.save();
+          g.shadowColor = "rgba(0,0,0,.26)"; g.shadowBlur = 24; g.shadowOffsetY = 10;
+          g.fillStyle = "#161616";
+          g.beginPath(); g.roundRect(fx - 12, fy - 24, fw + 24, fh + 48, 10); g.fill();
+          g.restore();
+          g.fillStyle = "#e9e4d8";
+          for (let x = fx - 2; x < fx + fw - 4; x += 24) {
+            g.fillRect(x, fy - 17, 12, 11);
+            g.fillRect(x, fy + fh + 6, 12, 11);
+          }
+        }
         if (!mf && esPill) {
           g.fillStyle = "rgba(183,110,121,.35)";
           g.beginPath();
@@ -554,20 +579,26 @@ const mf = tpl.marcoFoto || "";
           g.restore();
         }
 
-        g.beginPath();
-        if (esOval) {
-          g.ellipse(fx + fw / 2, fy + fh / 2, fw / 2, fh / 2, 0, 0, Math.PI * 2);
-        } else if (esPill) {
-          g.roundRect(fx, fy, fw, fh, 165);
-        } else if (esRect) {
-          const rad = mf === "polaroid" ? 2 : (mf === "editorial" || mf === "esquinas" ? 4 : (mf === "ventana-punteada" ? 36 : 24));
-          g.roundRect(fx, fy, fw, fh, rad);
+        if (esOct) {
+          trazarOct(fx, fy, fw, fh);
         } else {
-          const r = fw / 2;
-          g.arc(fx + r, fy + r, r, Math.PI, 0);
-          g.lineTo(fx + fw, fy + fh);
-          g.lineTo(fx, fy + fh);
-          g.closePath();
+          g.beginPath();
+          if (esOval) {
+            g.ellipse(fx + fw / 2, fy + fh / 2, fw / 2, fh / 2, 0, 0, Math.PI * 2);
+          } else if (esPill) {
+            g.roundRect(fx, fy, fw, fh, 165);
+          } else if (esRect) {
+            const rad = ["polaroid", "sello-postal", "passepartout", "tira-cine"].includes(mf)
+              ? 2
+              : (mf === "editorial" || mf === "esquinas" ? 4 : (mf === "ventana-punteada" ? 36 : (mf === "vidrio-lujo" ? 16 : 24)));
+            g.roundRect(fx, fy, fw, fh, rad);
+          } else {
+            const r = fw / 2;
+            g.arc(fx + r, fy + r, r, Math.PI, 0);
+            g.lineTo(fx + fw, fy + fh);
+            g.lineTo(fx, fy + fh);
+            g.closePath();
+          }
         }
         g.clip();
         if (im) dibujarCover(g, im, fx, fy, fw, fh);
@@ -583,7 +614,45 @@ const mf = tpl.marcoFoto || "";
           g.moveTo(fx - p, fy + fh + p - l); g.lineTo(fx - p, fy + fh + p); g.lineTo(fx - p + l, fy + fh + p);
           g.moveTo(fx + fw + p - l, fy + fh + p); g.lineTo(fx + fw + p, fy + fh + p); g.lineTo(fx + fw + p, fy + fh + p - l);
           g.stroke();
-        } else if (mf ? !["arco-boho", "polaroid", "sombra-bloque", "brillo-suave"].includes(mf) : !["boho", "glam"].includes(estiloFondo)) {
+        } else if (mf === "artdeco-diamante") {
+          g.strokeStyle = acento; g.lineWidth = 4;
+          trazarOct(fx - 10, fy - 10, fw + 20, fh + 20);
+          g.stroke();
+        } else if (mf === "corona-floral") {
+          const cx = fx + fw / 2, cy = fy + fh / 2;
+          g.strokeStyle = acento; g.lineWidth = 2;
+          g.beginPath(); g.ellipse(cx, cy, fw / 2 + 12, fh / 2 + 12, 0, 0, Math.PI * 2); g.stroke();
+          g.fillStyle = acento;
+          for (let a = -1.15; a <= 1.16; a += 0.38) {
+            [-1, 1].forEach((lado) => {
+              const ang = lado === 1 ? a : Math.PI - a;
+              const lx = cx + Math.cos(ang) * (fw / 2 + 18);
+              const ly = cy + Math.sin(ang) * (fh / 2 + 18);
+              g.save(); g.translate(lx, ly); g.rotate(ang + Math.PI / 2);
+              g.beginPath(); g.ellipse(0, 0, 6, 14, 0, 0, Math.PI * 2); g.fill();
+              g.restore();
+            });
+          }
+          [fy - 14, fy + fh + 14].forEach((by) => {
+            for (let k = 0; k < 5; k++) {
+              const pa = (k / 5) * Math.PI * 2;
+              g.beginPath(); g.arc(cx + Math.cos(pa) * 7, by + Math.sin(pa) * 7, 4.5, 0, Math.PI * 2); g.fill();
+            }
+          });
+        } else if (mf === "barroco-real") {
+          g.strokeStyle = acento; g.lineWidth = 2.5;
+          const r = fw / 2 + 8;
+          g.beginPath();
+          g.arc(fx + fw / 2, fy + fw / 2, r, Math.PI, 0);
+          g.lineTo(fx + fw + 8, fy + fh + 8);
+          g.lineTo(fx - 8, fy + fh + 8);
+          g.closePath();
+          g.stroke();
+          const cx = fx + fw / 2;
+          g.fillStyle = acento;
+          g.beginPath(); g.moveTo(cx, fy - 30); g.lineTo(cx + 9, fy - 18); g.lineTo(cx, fy - 6); g.lineTo(cx - 9, fy - 18); g.closePath(); g.fill();
+          g.beginPath(); g.moveTo(cx, fy + fh + 26); g.lineTo(cx + 8, fy + fh + 16); g.lineTo(cx, fy + fh + 6); g.lineTo(cx - 8, fy + fh + 16); g.closePath(); g.fill();
+        } else if (mf ? !["arco-boho", "polaroid", "sombra-bloque", "brillo-suave", "sello-postal", "vidrio-lujo", "passepartout", "tira-cine", "arco-sunburst"].includes(mf) : !["boho", "glam"].includes(estiloFondo)) {
           g.save();
           g.strokeStyle = acento;
           g.lineWidth = 2;
@@ -746,7 +815,8 @@ const mf = tpl.marcoFoto || "";
         $("vista-fotos").appendChild(i);
       });
     }
-function llenarOrigenBienvenidas() {
+
+    function llenarOrigenBienvenidas() {
       const sel = $("f-bienvenida-origen");
       if (!sel) return;
       const prev = sel.value;
@@ -781,6 +851,7 @@ function llenarOrigenBienvenidas() {
       if ($("f-guardar-muestra").checked) actualizarPreviewMuestra();
       $("f-msg").textContent = "Bienvenida copiada de \"" + (orig.x.honoree || origenId) + "\".";
     });
+
     function llenarOrigenMensajes() {
       const sel = $("f-mensaje-origen");
       if (!sel) return;
@@ -817,8 +888,8 @@ function llenarOrigenBienvenidas() {
     });
 
     function llenarOrigenFotos() {
-      llenarOrigenMensajes();
       llenarOrigenBienvenidas();
+      llenarOrigenMensajes();
       const sel = $("f-fotos-origen");
       if (!sel) return;
       const prev = sel.value;
