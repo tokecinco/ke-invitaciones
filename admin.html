@@ -84,6 +84,11 @@
           <input id="f-maps2" placeholder="Enlace de Google Maps (https://...)">
         </div>
         <input id="f-bienvenida" placeholder="Texto de bienvenida" maxlength="120">
+        <label>O reutilizar mensaje personalizado de otra invitación</label>
+        <div class="fila-copia">
+          <select id="f-mensaje-origen"></select>
+          <button id="btn-copiar-mensaje" class="sec" type="button">Usar mensaje</button>
+        </div>
         <textarea id="f-mensaje" placeholder="Mensaje personalizado" maxlength="400"></textarea>
         <textarea id="f-info" placeholder="Información adicional" maxlength="400"></textarea>
         <input id="f-dress" placeholder="Dress code (ej: Elegante sport)" maxlength="120">
@@ -598,7 +603,43 @@
       });
     }
 
+    function llenarOrigenMensajes() {
+      const sel = $("f-mensaje-origen");
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = "";
+      const conMsj = todas.filter(({ id, x }) =>
+        id !== editId && typeof x.message === "string" && x.message.trim()
+      );
+      if (!conMsj.length) {
+        const o = document.createElement("option");
+        o.value = ""; o.textContent = "Todavía no hay invitaciones con mensaje";
+        sel.appendChild(o);
+        return;
+      }
+      conMsj.forEach(({ id, x }) => {
+        const o = document.createElement("option");
+        o.value = id;
+        const txt = x.message.trim();
+        o.textContent = (x.honoree || id) + " — \"" + txt.slice(0, 28) + (txt.length > 28 ? "…" : "") + "\"";
+        sel.appendChild(o);
+      });
+      if (prev && conMsj.some((it) => it.id === prev)) sel.value = prev;
+    }
+
+    $("btn-copiar-mensaje").addEventListener("click", () => {
+      const origenId = $("f-mensaje-origen").value;
+      if (!origenId) { $("f-msg").textContent = "Elegí una invitación con mensaje."; return; }
+      const orig = todas.find((it) => it.id === origenId);
+      const txt = orig && typeof orig.x.message === "string" ? orig.x.message.trim() : "";
+      if (!txt) { $("f-msg").textContent = "Esa invitación no tiene mensaje personalizado."; return; }
+      if ($("f-mensaje").value.trim() && !confirm("¿Reemplazar el mensaje actual por el de \"" + (orig.x.honoree || origenId) + "\"?")) return;
+      $("f-mensaje").value = txt;
+      $("f-msg").textContent = "Mensaje copiado de \"" + (orig.x.honoree || origenId) + "\".";
+    });
+
     function llenarOrigenFotos() {
+      llenarOrigenMensajes();
       const sel = $("f-fotos-origen");
       if (!sel) return;
       const prev = sel.value;
