@@ -130,6 +130,7 @@
 
         <div id="vista" class="vista">
           <p id="v-tipo" style="margin:0 0 4px;font-size:.78rem;letter-spacing:3px;text-transform:uppercase">Mis 15 años</p>
+          <div id="v-icono" style="width:44px;height:34px;margin:6px auto;display:none"></div>
           <h3 id="v-titulo" style="margin:0">Sofía</h3>
           <p id="v-bienvenida" style="margin:4px 0 8px;font-style:italic">Te invito a compartir una noche mágica</p>
           <p id="v-mensaje" style="margin:6px 0 10px;font-style:italic;font-size:1.1rem">“Hay momentos inolvidables que se atesoran para siempre”</p>
@@ -148,6 +149,9 @@
         <label>Marco de foto en la portada</label>
         <select id="f-marco-foto"></select>
         <p class="nota">Pone la foto de portada dentro de un marco profesional (podés combinarlo con cualquier fondo o detalle).</p>
+        <label>Ícono arriba del título (portada)</label>
+        <select id="f-icono-portada"></select>
+        <p class="nota">Agrega un detalle elegante arriba del nombre (ej: anillos de boda, corona, torta).</p>
         <label>Detalle de fondo</label>
         <select id="f-patron"></select>
         <label>Marco</label>
@@ -188,7 +192,7 @@
     import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { FUENTES, buscarFuente, cargarFuente } from "./js/fuentes.js?v=4";
-    import { ESTILOS_FONDO, PATRONES, MARCOS, DECOS, DIVISORES, EFECTOS, MARCOS_FOTO } from "./js/opciones-plantillas.js?v=6";
+    import { ESTILOS_FONDO, PATRONES, MARCOS, DECOS, DIVISORES, EFECTOS, MARCOS_FOTO, ICONOS_PORTADA, ICONOS_PORTADA_SVG } from "./js/opciones-plantillas.js?v=7";
 
     const $ = (id) => document.getElementById(id);
     const ADMIN_UID = "Ivb1LtWt6Eb8GkanORvC3C0Qx943";
@@ -259,6 +263,7 @@
     });
     llenarSelect($("f-fondo"), ESTILOS_FONDO);
     llenarSelect($("f-marco-foto"), MARCOS_FOTO);
+    llenarSelect($("f-icono-portada"), ICONOS_PORTADA);
     llenarSelect($("f-patron"), PATRONES);
     llenarSelect($("f-marco"), MARCOS);
     llenarSelect($("f-deco"), DECOS);
@@ -352,6 +357,17 @@
 
       setVista($("v-tipo"), $("f-f-texto").value, $("f-w-texto").value);
       setVista($("v-titulo"), $("f-f-titulo").value, $("f-w-titulo").value);
+      const ipVal = $("f-icono-portada").value;
+      const ipEl = $("v-icono");
+      if (ipVal && ipVal !== "ninguno" && ICONOS_PORTADA_SVG[ipVal]) {
+        ipEl.style.display = "block";
+        ipEl.style.background = $("c-acento").value;
+        const mSvg = 'url("data:image/svg+xml,' + encodeURIComponent(ICONOS_PORTADA_SVG[ipVal]) + '") center / contain no-repeat';
+        ipEl.style.webkitMask = mSvg;
+        ipEl.style.mask = mSvg;
+      } else {
+        ipEl.style.display = "none";
+    }
       $("v-titulo").style.color = $("c-acento").value;
       $("v-divisor").style.background = $("c-acento").value;
       setVista($("v-bienvenida"), $("f-f-texto").value, $("f-w-texto").value);
@@ -381,7 +397,7 @@
     [
       "c-fondo", "c-texto", "c-acento", "c-suave",
       "f-f-titulo", "f-f-secciones", "f-f-texto", "f-f-boton", "f-f-cuenta",
-      "f-w-titulo", "f-w-secciones", "f-w-texto", "f-w-boton", "f-w-cuenta"
+      "f-w-titulo", "f-w-secciones", "f-w-texto", "f-w-boton", "f-w-cuenta", "f-icono-portada"
     ].forEach((id) => {
       $(id).addEventListener("input", previsualizar);
       $(id).addEventListener("change", previsualizar);
@@ -638,6 +654,7 @@
 
       fijarSelect("f-fondo", x.fondo);
       fijarSelect("f-marco-foto", x.marcoFoto);
+      fijarSelect("f-icono-portada", x.iconoPortada);
       fijarSelect("f-patron", x.patron);
       fijarSelect("f-marco", x.marco);
       fijarSelect("f-deco", x.deco);
@@ -696,6 +713,7 @@
         },
         fondo: $("f-fondo").value,
         marcoFoto: $("f-marco-foto").value,
+        iconoPortada: $("f-icono-portada").value,
         patron: $("f-patron").value,
         marco: $("f-marco").value,
         deco: $("f-deco").value,
