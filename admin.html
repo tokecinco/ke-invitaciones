@@ -145,6 +145,7 @@
     import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, orderBy, where, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { buscarFuente, cargarFuente } from "./js/fuentes.js?v=4";
+    import { ICONOS_PORTADA_SVG } from "./js/opciones-plantillas.js?v=7";
 
     const $ = (id) => document.getElementById(id);
     const ADMIN_UID = "Ivb1LtWt6Eb8GkanORvC3C0Qx943";
@@ -719,6 +720,16 @@
         g.fillText(tipo.toUpperCase().split("").join(" "), W / 2, y);
         y += 66;
       }
+      const ip = tpl.iconoPortada || (estiloFondo === "princesa" ? "corona-princesa" : "");
+      if (ip && ip !== "ninguno" && ICONOS_PORTADA_SVG[ip]) {
+        const svgStr = ICONOS_PORTADA_SVG[ip].replace(/black/g, acento);
+        const imIp = await cargarImg("data:image/svg+xml," + encodeURIComponent(svgStr));
+        if (imIp) {
+          const iy = tipo ? y - 48 : y - 34;
+          g.drawImage(imIp, W / 2 - 32, iy, 64, 48);
+          y = iy + 48 + 56;
+        }
+    }
 
       const honoreeLines = $("f-nombre-lineas").value;
       let tam = 72;
