@@ -1,0 +1,15 @@
+/* Ícono decorativo arriba del título de portada (se elige en Plantillas > Fondos y efectos) */
+body.con-ip #invitacion #nombre::before {
+  content:"";
+  display:block;
+  width:60px;
+  height:45px;
+  margin:0 auto 10px;
+  background:var(--acento);
+  -webkit-mask:var(--ip-svg) center / contain no-repeat;
+  mask:var(--ip-svg) center / contain no-repeat;
+}
+body.con-ip.ip-ninguno #invitacion #nombre::before {
+  content:none;
+  display:none;
+}
