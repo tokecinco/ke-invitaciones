@@ -4,7 +4,7 @@ import { doc, getDoc }
 import { buscarFuente, cargarFuente } from "./fuentes.js?v=4";
 import { PATRONES, MARCOS, DECOS, DIVISORES, MARCOS_FOTO, ICONOS_PORTADA_SVG } from "./opciones-plantillas.js?v=7";
 
-["css/efectos.css?v=5", "css/efectos-2.css", "css/efectos-3.css?v=9", "css/tamanos.css?v=6", "css/divisores.css?v=2", "css/marcos-foto.css?v=2"].forEach((href) => {
+["css/efectos.css?v=5", "css/efectos-2.css", "css/efectos-3.css?v=9", "css/tamanos.css?v=6", "css/divisores.css?v=2", "css/marcos-foto.css?v=2", "css/iconos-portada.css?v=1"].forEach((href) => {
   const l = document.createElement("link");
   l.rel = "stylesheet";
   l.href = href;
@@ -117,6 +117,12 @@ async function aplicar() {
     if (PATRONES_OK.includes(x.patron)) document.body.classList.add("patron-" + x.patron);
     if (MARCOS_OK.includes(x.marco)) document.body.classList.add("marco-" + x.marco);
     if (MARCOS_FOTO_OK.includes(x.marcoFoto)) document.body.classList.add("con-mf", "mf-" + x.marcoFoto);
+    if (x.iconoPortada === "ninguno") {
+      document.body.classList.add("con-ip", "ip-ninguno");
+    } else if (x.iconoPortada && ICONOS_PORTADA_SVG[x.iconoPortada]) {
+      estilo.setProperty("--ip-svg", 'url("data:image/svg+xml,' + encodeURIComponent(ICONOS_PORTADA_SVG[x.iconoPortada]) + '")');
+      document.body.classList.add("con-ip");
+    }
     if (DECOS_OK.includes(x.deco)) document.body.classList.add("deco-" + x.deco);
     if (DIVISORES_OK.includes(x.divisor)) document.body.classList.add("con-divisor", "div-" + x.divisor);
     if (Array.isArray(x.efectos)) {
