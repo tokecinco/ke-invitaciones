@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Espejo Selfie Virtual - KE Invitaciones</title>
-  <link rel="stylesheet" href="css/efectos.css?v=4">
+  <link rel="stylesheet" href="css/efectos.css?v=5">
   <link rel="stylesheet" href="css/efectos-2.css">
-  <link rel="stylesheet" href="css/efectos-3.css">
-  <link rel="stylesheet" href="css/espejo.css?v=1">
+  <link rel="stylesheet" href="css/efectos-3.css?v=9">
+  <link rel="stylesheet" href="css/espejo.css?v=2">
 </head>
 <body>
   <div id="cargando" class="pantalla">Cargando espejo...</div>
@@ -21,10 +21,21 @@
       <a id="link-inv" class="es-volver" href="#">Volver a la invitación</a>
     </header>
 
-    <div class="es-espejo">
+    <div class="es-top-bar">
+      <div class="es-seg" id="seg-formato" aria-label="Formato">
+        <button type="button" data-fmt="34" class="on">Retrato 3:4</button>
+        <button type="button" data-fmt="916">Historia 9:16</button>
+      </div>
+      <div class="es-seg" id="seg-modo" aria-label="Modo de captura">
+        <button type="button" data-modo="1" class="on">1 Foto</button>
+        <button type="button" data-modo="tira">Tira de 3</button>
+      </div>
+    </div>
+
+    <div id="espejo-box" class="es-espejo">
       <div class="es-visor">
-        <video id="video" class="fil-normal" playsinline muted hidden></video>
-        <img id="foto-subida" class="fil-normal" alt="Tu foto" hidden>
+        <video id="video" class="fil-normal espejar" playsinline muted hidden></video>
+        <canvas id="editor-canvas" hidden></canvas>
         <img id="resultado-img" alt="Tu selfie terminada" hidden>
 
         <div id="placeholder" class="es-placeholder">
@@ -32,7 +43,7 @@
             <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
             <circle cx="12" cy="13" r="3.5"/>
           </svg>
-          <p>Activá la cámara frontal o elegí una foto de tu galería para probar los marcos.</p>
+          <p>Activá la cámara o elegí una foto para probar marcos, filtros y stickers.</p>
         </div>
 
         <div id="overlay" class="es-overlay marco-clasico">
@@ -43,23 +54,28 @@
           </div>
         </div>
 
-        <div id="cuenta-foto" hidden>3</div>
+        <div id="capa-stickers" hidden></div>
+
+        <button id="btn-girar" class="es-cam-btn" type="button" hidden>🔄 Cambiar cámara</button>
+        <div id="pose-badge" class="es-pose-badge" hidden>Foto 1 / 3</div>
+        <div id="msg-magico" class="es-magico-msg" hidden></div>
+        <div id="cuenta-foto" hidden><span id="cuenta-num">3</span><small id="cuenta-sub"></small></div>
         <div id="flash"></div>
       </div>
     </div>
 
-    <div id="controles-edicion">
-      <p class="es-etiqueta">Elegí un marco</p>
-      <div id="chips-marcos" class="es-chips"></div>
+    <!-- Paso 1: Captura en vivo o galería -->
+    <div id="controles-captura">
+      <p class="es-etiqueta">Marco</p>
+      <div id="chips-marcos-1" class="es-chips"></div>
 
-      <p class="es-etiqueta">Elegí un filtro</p>
-      <div id="chips-filtros" class="es-chips"></div>
+      <p class="es-etiqueta">Filtro</p>
+      <div id="chips-filtros-1" class="es-chips"></div>
 
       <div class="es-acciones">
         <button id="btn-camara" class="es-btn" type="button">Activar cámara</button>
         <button id="btn-disparar" class="es-btn" type="button" hidden>Sacar selfie (3s)</button>
         <button id="btn-rapido" class="es-btn sec" type="button" hidden>Sacar ya</button>
-        <button id="btn-aplicar" class="es-btn" type="button" hidden>Crear selfie con marco</button>
         <label class="es-btn borde es-file-btn">
           <span>Elegir de galería</span>
           <input id="f-foto" type="file" accept="image/*">
@@ -67,10 +83,41 @@
       </div>
     </div>
 
+    <!-- Paso 2: Edición con stickers, cambio de marco/filtro y hashtag -->
+    <div id="controles-editor" hidden>
+      <p class="es-etiqueta">Stickers y carteles (tocá para agregar y arrastrá)</p>
+      <div id="barra-stickers" class="es-sticker-bar"></div>
+      <div id="sticker-tools" class="es-sticker-tools" hidden>
+        <button id="st-menos" type="button">− Achicar</button>
+        <button id="st-mas" type="button">+ Agrandar</button>
+        <button id="st-izq" type="button">↺ Girar</button>
+        <button id="st-der" type="button">↻ Girar</button>
+        <button id="st-del" class="del" type="button">Quitar</button>
+      </div>
+
+      <p class="es-etiqueta">Marco</p>
+      <div id="chips-marcos-2" class="es-chips"></div>
+
+      <p class="es-etiqueta">Filtro</p>
+      <div id="chips-filtros-2" class="es-chips"></div>
+
+      <label id="wrap-hashtag" class="es-check" hidden>
+        <input id="chk-hashtag" type="checkbox" checked>
+        <span id="lbl-hashtag">Mostrar hashtag en el marco</span>
+      </label>
+
+      <div class="es-acciones">
+        <button id="btn-finalizar" class="es-btn" type="button">¡Listo! Guardar y descargar</button>
+        <button id="btn-retomar" class="es-btn borde" type="button">Volver a sacar</button>
+      </div>
+    </div>
+
+    <!-- Paso 3: Resultado listo -->
     <div id="controles-resultado" hidden>
       <div class="es-acciones">
         <a id="btn-descargar" class="es-btn" href="#" download="selfie.png">Descargar selfie</a>
         <button id="btn-compartir" class="es-btn sec" type="button">Compartir</button>
+        <button id="btn-seguir-edit" class="es-btn borde" type="button">Seguir editando</button>
         <button id="btn-otra" class="es-btn borde" type="button">Sacar otra</button>
       </div>
     </div>
@@ -83,7 +130,7 @@
     import { doc, getDoc }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { buscarFuente, cargarFuente } from "./js/fuentes.js?v=4";
-    import { PATRONES, MARCOS } from "./js/opciones-plantillas.js?v=4";
+    import { PATRONES, MARCOS } from "./js/opciones-plantillas.js?v=7";
 
     const $ = (id) => document.getElementById(id);
     const params = new URLSearchParams(location.search);
@@ -99,7 +146,9 @@
       ["magico", "Espejo Mágico"],
       ["revista", "Revista"],
       ["polaroid", "Fiesta Polaroid"],
-      ["botanico", "Botánico"]
+      ["botanico", "Botánico"],
+      ["neon", "Neón"],
+      ["romantico", "Romántico"]
     ];
     const LIST_FILTROS = [
       ["normal", "Natural"],
@@ -107,26 +156,53 @@
       ["calido", "Cálido"],
       ["vintage", "Vintage"]
     ];
+    const LIST_STICKERS = [
+      { id: "lentes", tipo: "emoji", txt: "😎", label: "😎 Lentes" },
+      { id: "corona", tipo: "emoji", txt: "👑", label: "👑 Corona" },
+      { id: "copas", tipo: "emoji", txt: "🥂", label: "🥂 Brindis" },
+      { id: "corazon", tipo: "emoji", txt: "💖", label: "💖 Corazón" },
+      { id: "brillos", tipo: "emoji", txt: "✨", label: "✨ Brillos" },
+      { id: "mono", tipo: "emoji", txt: "🎀", label: "🎀 Moño" },
+      { id: "fiesta", tipo: "emoji", txt: "🥳", label: "🥳 Fiesta" },
+      { id: "fieston", tipo: "cartel", txt: "¡QUÉ FIESTÓN!", label: "💬 ¡Qué fiestón!" },
+      { id: "modofiesta", tipo: "cartel", txt: "MODO FIESTA", label: "💬 Modo Fiesta" },
+      { id: "salud", tipo: "cartel", txt: "¡SALUD! 🥂", label: "💬 ¡Salud!" },
+      { id: "team", tipo: "cartel", txt: "TEAM FIESTA", label: "💬 Team Fiesta" },
+      { id: "inolvidable", tipo: "cartel", txt: "INOLVIDABLE ✨", label: "💬 Inolvidable" }
+    ];
+    const FRASES_MAGICAS = [
+      "¡Hacé tu mejor pose! ✨",
+      "¡Sonreí para el espejo!",
+      "¡Luz, cámara y fiesta! 🥂",
+      "¡Recuerdo para siempre!"
+    ];
 
     let datosInv = {};
     let diseno = {
       fondo: "#fffaf3", texto: "#1a1a1a", acento: "#c9a24b", suave: "#f6dde2",
-      fTit: "Georgia, serif", pesoTit: "", fTxt: "Georgia, serif"
+      fTit: "Georgia, serif", pesoTit: "", fTxt: "Georgia, serif", fBot: "Georgia, serif"
     };
     let fechaTexto = "";
+    let hashtagTexto = "";
+    let formatoActual = "34";
+    let modoActual = "1";
     let marcoActual = "clasico";
     let filtroActual = "normal";
+    let facing = "user";
     let stream = null;
-    let imagenGaleria = null;
+    let capturasRaw = [];
+    let stickers = [];
+    let stickerSel = null;
+    let stickerSeq = 1;
     let dataUrlFinal = "";
     let tomando = false;
+    let msgTimer = null;
 
     function error(txt) {
       $("cargando").hidden = true;
       $("error").textContent = txt;
       $("error").hidden = false;
     }
-
     function esOscuro(hex) {
       if (!esColor(hex)) return false;
       const n = parseInt(hex.slice(1), 16);
@@ -152,10 +228,7 @@
       const w = tpl.fontWeights || {};
       const setF = (varName, val, rol, pesoElegido) => {
         const fn = buscarFuente(val);
-        if (fn) {
-          st.setProperty(varName, fn.css);
-          cargarFuente(fn);
-        }
+        if (fn) { st.setProperty(varName, fn.css); cargarFuente(fn); }
         const pVal = ["400", "500", "700"].includes(String(pesoElegido)) ? String(pesoElegido) : "";
         const pFinal = pVal || (fn && fn.peso ? String(fn.peso) : "");
         if (rol && pFinal) {
@@ -167,10 +240,11 @@
       setF("--fuente", tpl.font, null, null);
       const rTit = setF("--f-titulo", f.titulo || tpl.font, "titulo", w.titulo);
       const rTxt = setF("--f-texto", f.texto || tpl.font, "texto", w.texto);
-      setF("--f-boton", f.boton || tpl.font, "boton", w.boton);
+      const rBot = setF("--f-boton", f.boton || tpl.font, "boton", w.boton);
       diseno.fTit = rTit.css;
       diseno.pesoTit = rTit.peso ? rTit.peso + " " : "";
       diseno.fTxt = rTxt.css;
+      diseno.fBot = rBot.css;
 
       if (PATRONES_OK.includes(tpl.patron)) document.body.classList.add("patron-" + tpl.patron);
       if (MARCOS_OK.includes(tpl.marco)) document.body.classList.add("marco-" + tpl.marco);
@@ -192,53 +266,113 @@
       } catch (e) {}
     }
 
+    function mostrarMensajeMagico(txt) {
+      const m = $("msg-magico");
+      if (!txt) { m.hidden = true; return; }
+      m.textContent = txt;
+      m.hidden = false;
+    }
+
+    function iniciarMensajesCamara() {
+      clearInterval(msgTimer);
+      let idx = 0;
+      mostrarMensajeMagico(FRASES_MAGICAS[0]);
+      msgTimer = setInterval(() => {
+        idx = (idx + 1) % FRASES_MAGICAS.length;
+        if (!$("video").hidden && !tomando) mostrarMensajeMagico(FRASES_MAGICAS[idx]);
+      }, 3200);
+    }
+
     function pintarChips() {
-      const cm = $("chips-marcos");
-      cm.textContent = "";
-      LIST_MARCOS.forEach(([id, nom]) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = nom;
-        if (id === marcoActual) b.className = "on";
-        b.addEventListener("click", () => {
-          marcoActual = id;
-          $("overlay").className = "es-overlay marco-" + id;
-          pintarChips();
+      ["chips-marcos-1", "chips-marcos-2"].forEach((cid) => {
+        const cont = $(cid);
+        cont.textContent = "";
+        LIST_MARCOS.forEach(([id, nom]) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.textContent = nom;
+          if (id === marcoActual) b.className = "on";
+          b.addEventListener("click", () => {
+            marcoActual = id;
+            $("overlay").className = "es-overlay marco-" + id;
+            pintarChips();
+            if (!$("editor-canvas").hidden) renderizarPreviewEditor();
+          });
+          cont.appendChild(b);
         });
-        cm.appendChild(b);
       });
 
-      const cf = $("chips-filtros");
-      cf.textContent = "";
-      LIST_FILTROS.forEach(([id, nom]) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = nom;
-        if (id === filtroActual) b.className = "on";
-        b.addEventListener("click", () => {
-          filtroActual = id;
-          $("video").className = "fil-" + id;
-          $("foto-subida").className = "fil-" + id;
-          pintarChips();
+      ["chips-filtros-1", "chips-filtros-2"].forEach((cid) => {
+        const cont = $(cid);
+        cont.textContent = "";
+        LIST_FILTROS.forEach(([id, nom]) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.textContent = nom;
+          if (id === filtroActual) b.className = "on";
+          b.addEventListener("click", () => {
+            filtroActual = id;
+            $("video").className = "fil-" + id + (facing === "user" ? " espejar" : "");
+            pintarChips();
+            if (!$("editor-canvas").hidden) renderizarPreviewEditor();
+          });
+          cont.appendChild(b);
         });
-        cf.appendChild(b);
       });
     }
 
+    function pintarBarraStickers() {
+      const bar = $("barra-stickers");
+      bar.textContent = "";
+      LIST_STICKERS.forEach((def) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = def.label;
+        b.addEventListener("click", () => agregarSticker(def));
+        bar.appendChild(b);
+      });
+    }
+
+    /* Cambio de formato (3:4 / 9:16) y modo (1 Foto / Tira de 3) */
+    $("seg-formato").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-fmt]");
+      if (!b || tomando) return;
+      formatoActual = b.dataset.fmt;
+      $("seg-formato").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      $("espejo-box").classList.toggle("fmt-historia", formatoActual === "916");
+      if (!$("editor-canvas").hidden) renderizarPreviewEditor();
+    });
+
+    $("seg-modo").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-modo]");
+      if (!b || tomando) return;
+      modoActual = b.dataset.modo;
+      $("seg-modo").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      actualizarBotonesCamara();
+    });
+
+    function actualizarBotonesCamara() {
+      const camActiva = !$("video").hidden;
+      $("btn-camara").hidden = camActiva;
+      $("btn-disparar").hidden = !camActiva;
+      $("btn-disparar").textContent = modoActual === "tira" ? "Sacar tira de 3 fotos" : "Sacar selfie (3s)";
+      $("btn-rapido").hidden = !camActiva || modoActual === "tira";
+    }
+
     function detenerCamara() {
+      clearInterval(msgTimer);
       if (stream) {
         stream.getTracks().forEach((t) => t.stop());
         stream = null;
       }
       $("video").hidden = true;
+      $("btn-girar").hidden = true;
     }
 
     async function iniciarCamara() {
       if (tomando) return;
+      detenerCamara();
       $("estado").textContent = "";
-      imagenGaleria = null;
-      $("foto-subida").hidden = true;
       $("resultado-img").hidden = true;
+      $("editor-canvas").hidden = true;
+      $("capa-stickers").hidden = true;
       $("overlay").hidden = false;
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -247,48 +381,41 @@
       }
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: { ideal: 1080 }, height: { ideal: 1440 } },
+          video: { facingMode: facing, width: { ideal: 1080 }, height: { ideal: 1440 } },
           audio: false
         });
         const v = $("video");
         v.srcObject = stream;
         await v.play();
+        v.className = "fil-" + filtroActual + (facing === "user" ? " espejar" : "");
         v.hidden = false;
         $("placeholder").hidden = true;
-        $("btn-camara").hidden = true;
-        $("btn-aplicar").hidden = true;
-        $("btn-disparar").hidden = false;
-        $("btn-rapido").hidden = false;
+        $("btn-girar").hidden = false;
+        actualizarBotonesCamara();
+        iniciarMensajesCamara();
       } catch (e) {
         console.error(e);
-        $("estado").textContent = "No se pudo abrir la cámara. Revisá el permiso o usá \"Elegir de galería\".";
+        $("estado").textContent = "No se pudo abrir esa cámara. Revisá el permiso o usá \"Elegir de galería\".";
       }
     }
 
     $("btn-camara").addEventListener("click", iniciarCamara);
+    $("btn-girar").addEventListener("click", () => {
+      if (tomando) return;
+      facing = facing === "user" ? "environment" : "user";
+      iniciarCamara();
+    });
 
+    /* Captura de galería (1 foto directa al editor) */
     $("f-foto").addEventListener("change", (e) => {
       const a = e.target.files[0];
       if (!a) return;
-      detenerCamara();
       const url = URL.createObjectURL(a);
       const im = new Image();
       im.onload = () => {
         URL.revokeObjectURL(url);
-        imagenGaleria = im;
-        $("foto-subida").src = im.src;
-        const r = new FileReader();
-        r.onload = () => { $("foto-subida").src = r.result; };
-        r.readAsDataURL(a);
-        $("foto-subida").hidden = false;
-        $("placeholder").hidden = true;
-        $("resultado-img").hidden = true;
-        $("overlay").hidden = false;
-        $("btn-camara").hidden = false;
-        $("btn-disparar").hidden = true;
-        $("btn-rapido").hidden = true;
-        $("btn-aplicar").hidden = false;
-        $("estado").textContent = "Foto cargada. Elegí el marco y filtro que más te guste.";
+        capturasRaw = [{ el: im, w: im.width, h: im.height }];
+        entrarEditor();
       };
       im.onerror = () => {
         URL.revokeObjectURL(url);
@@ -297,7 +424,205 @@
       im.src = url;
     });
 
-    function dibujarCover(g, fuente, sw, sh, dx, dy, dw, dh, espejar) {
+    function capturarRawDeVideo() {
+      const v = $("video");
+      const c = document.createElement("canvas");
+      c.width = v.videoWidth;
+      c.height = v.videoHeight;
+      const g = c.getContext("2d");
+      if (facing === "user") {
+        g.translate(c.width, 0);
+        g.scale(-1, 1);
+      }
+      g.drawImage(v, 0, 0, c.width, c.height);
+      return { el: c, w: c.width, h: c.height };
+    }
+
+    function efectoFlash() {
+      const f = $("flash");
+      f.classList.remove("activo");
+      void f.offsetWidth;
+      f.classList.add("activo");
+    }
+
+    function esperar(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+    async function cuentaRegresiva(sub) {
+      const box = $("cuenta-foto");
+      $("cuenta-sub").textContent = sub || "";
+      box.hidden = false;
+      for (let n = 3; n >= 1; n--) {
+        $("cuenta-num").textContent = String(n);
+        tono(660, 0.1);
+        await esperar(900);
+      }
+      box.hidden = true;
+    }
+
+    async function disparar(conCuenta) {
+      if (tomando) return;
+      const v = $("video");
+      if (v.hidden || !v.videoWidth) return;
+      tomando = true;
+      capturasRaw = [];
+      clearInterval(msgTimer);
+
+      const total = modoActual === "tira" ? 3 : 1;
+      const frasesPose = ["¡Sonreí! ✨", "¡Cambiá de pose! 🥳", "¡La última y más divertida! 🔥"];
+
+      for (let i = 0; i < total; i++) {
+        if (total > 1) {
+          $("pose-badge").textContent = "Pose " + (i + 1) + " / 3";
+          $("pose-badge").hidden = false;
+          mostrarMensajeMagico(frasesPose[i]);
+          if (i > 0) await esperar(650);
+        } else {
+          mostrarMensajeMagico("¡Sonreí! ✨");
+        }
+        if (conCuenta) await cuentaRegresiva(total > 1 ? "Foto " + (i + 1) + " de 3" : "");
+        efectoFlash();
+        tono(1180, 0.12);
+        capturasRaw.push(capturarRawDeVideo());
+      }
+
+      $("pose-badge").hidden = true;
+      tomando = false;
+      entrarEditor();
+    }
+
+    $("btn-disparar").addEventListener("click", () => disparar(true));
+    $("btn-rapido").addEventListener("click", () => disparar(false));
+
+    /* ================= PASO 2: EDITOR + STICKERS ================= */
+    function entrarEditor() {
+      detenerCamara();
+      $("placeholder").hidden = true;
+      $("overlay").hidden = true;
+      $("resultado-img").hidden = true;
+      $("controles-captura").hidden = true;
+      $("controles-resultado").hidden = true;
+      $("seg-modo").hidden = true;
+      $("editor-canvas").hidden = false;
+      $("capa-stickers").hidden = false;
+      $("controles-editor").hidden = false;
+      mostrarMensajeMagico("¡Saliste increíble! ✨ Tocá stickers para decorar");
+      setTimeout(() => { if (!$("editor-canvas").hidden) mostrarMensajeMagico(""); }, 2800);
+      renderizarPreviewEditor();
+      pintarStickersDOM();
+    }
+
+    function agregarSticker(def) {
+      const st = {
+        id: stickerSeq++,
+        def: def,
+        x: 0.5 + (Math.random() - 0.5) * 0.16,
+        y: 0.42 + (Math.random() - 0.5) * 0.16,
+        size: def.tipo === "cartel" ? 0.34 : 0.18,
+        rot: 0
+      };
+      stickers.push(st);
+      stickerSel = st.id;
+      pintarStickersDOM();
+    }
+
+    function pintarStickersDOM() {
+      const capa = $("capa-stickers");
+      capa.textContent = "";
+      const wRef = capa.clientWidth || 320;
+
+      stickers.forEach((st) => {
+        const el = document.createElement("div");
+        el.className = "st-item" + (st.id === stickerSel ? " sel" : "");
+        el.style.left = (st.x * 100) + "%";
+        el.style.top = (st.y * 100) + "%";
+        el.style.transform = "translate(-50%, -50%) rotate(" + st.rot + "deg)";
+
+        if (st.def.tipo === "emoji") {
+          el.style.fontSize = Math.round(st.size * wRef) + "px";
+          el.textContent = st.def.txt;
+        } else {
+          const pill = document.createElement("div");
+          pill.className = "st-cartel";
+          pill.style.fontSize = Math.max(11, Math.round(st.size * wRef * 0.13)) + "px";
+          pill.textContent = st.def.txt;
+          el.appendChild(pill);
+        }
+
+        el.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (stickerSel !== st.id) {
+            stickerSel = st.id;
+            capa.querySelectorAll(".st-item").forEach((n) => n.classList.remove("sel"));
+            el.classList.add("sel");
+            $("sticker-tools").hidden = false;
+          }
+          el.setPointerCapture(e.pointerId);
+          const x0 = e.clientX, y0 = e.clientY, ox = st.x, oy = st.y;
+          const mover = (ev) => {
+            const r = capa.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            st.x = Math.min(0.95, Math.max(0.05, ox + (ev.clientX - x0) / r.width));
+            st.y = Math.min(0.95, Math.max(0.05, oy + (ev.clientY - y0) / r.height));
+            el.style.left = (st.x * 100) + "%";
+            el.style.top = (st.y * 100) + "%";
+          };
+          const soltar = () => {
+            el.removeEventListener("pointermove", mover);
+            el.removeEventListener("pointerup", soltar);
+            el.removeEventListener("pointercancel", soltar);
+          };
+          el.addEventListener("pointermove", mover);
+          el.addEventListener("pointerup", soltar);
+          el.addEventListener("pointercancel", soltar);
+        });
+
+        capa.appendChild(el);
+      });
+
+      $("sticker-tools").hidden = !stickers.some((s) => s.id === stickerSel);
+    }
+
+    $("capa-stickers").addEventListener("pointerdown", (e) => {
+      if (e.target === $("capa-stickers")) {
+        stickerSel = null;
+        pintarStickersDOM();
+      }
+    });
+
+    function selActual() { return stickers.find((s) => s.id === stickerSel) || null; }
+    $("st-menos").addEventListener("click", () => {
+      const s = selActual(); if (!s) return;
+      s.size = Math.max(0.10, s.size - 0.03);
+      pintarStickersDOM();
+    });
+    $("st-mas").addEventListener("click", () => {
+      const s = selActual(); if (!s) return;
+      s.size = Math.min(0.65, s.size + 0.03);
+      pintarStickersDOM();
+    });
+    $("st-izq").addEventListener("click", () => {
+      const s = selActual(); if (!s) return;
+      s.rot = Math.max(-60, s.rot - 15);
+      pintarStickersDOM();
+    });
+    $("st-der").addEventListener("click", () => {
+      const s = selActual(); if (!s) return;
+      s.rot = Math.min(60, s.rot + 15);
+      pintarStickersDOM();
+    });
+    $("st-del").addEventListener("click", () => {
+      if (!stickerSel) return;
+      stickers = stickers.filter((s) => s.id !== stickerSel);
+      stickerSel = null;
+      pintarStickersDOM();
+    });
+    $("chk-hashtag").addEventListener("change", () => {
+      if (!$("editor-canvas").hidden) renderizarPreviewEditor();
+    });
+
+    /* ================= RENDER CANVAS (3:4 / 9:16, 1 FOTO / TIRA DE 3, STICKERS) ================= */
+    function dibujarCover(g, fuente, sw, sh, dx, dy, dw, dh) {
       const rSrc = sw / sh;
       const rBox = dw / dh;
       let sx = 0, sy = 0, cw = sw, ch = sh;
@@ -308,15 +633,7 @@
         ch = sw / rBox;
         sy = (sh - ch) / 2;
       }
-      g.save();
-      if (espejar) {
-        g.translate(dx + dw, dy);
-        g.scale(-1, 1);
-        g.drawImage(fuente, sx, sy, cw, ch, 0, 0, dw, dh);
-      } else {
-        g.drawImage(fuente, sx, sy, cw, ch, dx, dy, dw, dh);
-      }
-      g.restore();
+      g.drawImage(fuente, sx, sy, cw, ch, dx, dy, dw, dh);
     }
 
     function aplicarFiltroCanvas(g, x, y, w, h, filtro) {
@@ -369,6 +686,18 @@
       g.restore();
     }
 
+    function dibujarCorazon(g, cx, cy, s, color) {
+      g.save();
+      g.translate(cx, cy);
+      g.fillStyle = color;
+      g.beginPath();
+      g.moveTo(0, s * 0.35);
+      g.bezierCurveTo(-s, -s * 0.3, -s * 0.55, -s * 0.9, 0, -s * 0.3);
+      g.bezierCurveTo(s * 0.55, -s * 0.9, s, -s * 0.3, 0, s * 0.35);
+      g.fill();
+      g.restore();
+    }
+
     function dibujarHoja(g, x, y, ang, esc, color) {
       g.save();
       g.translate(x, y);
@@ -381,7 +710,52 @@
       g.restore();
     }
 
-    async function renderizarSelfie(fuente, sw, sh, espejar) {
+    function dibujarStickers(g, W, H) {
+      stickers.forEach((st) => {
+        const cx = st.x * W;
+        const cy = st.y * H;
+        const tam = st.size * W;
+        g.save();
+        g.translate(cx, cy);
+        g.rotate((st.rot * Math.PI) / 180);
+
+        if (st.def.tipo === "emoji") {
+          g.font = Math.round(tam) + "px sans-serif";
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          g.fillText(st.def.txt, 0, 0);
+        } else {
+          const fs = Math.max(24, Math.round(tam * 0.13));
+          g.font = "700 " + fs + "px " + diseno.fBot;
+          const tw = g.measureText(st.def.txt).width;
+          const px = Math.round(fs * 1.15);
+          const py = Math.round(fs * 0.58);
+          const pw = tw + px * 2;
+          const ph = fs + py * 2;
+
+          g.shadowColor = "rgba(0,0,0,.35)";
+          g.shadowBlur = 18;
+          g.shadowOffsetY = 6;
+          g.fillStyle = "#1a1a1a";
+          g.beginPath();
+          g.roundRect(-pw / 2, -ph / 2, pw, ph, ph / 2);
+          g.fill();
+
+          g.shadowBlur = 0;
+          g.strokeStyle = diseno.acento;
+          g.lineWidth = 4;
+          g.stroke();
+
+          g.fillStyle = "#ffffff";
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          g.fillText(st.def.txt, 0, 1);
+        }
+        g.restore();
+      });
+    }
+
+    async function renderizarEnCanvas(c, incluirStickers) {
       if (document.fonts) {
         await Promise.race([
           Promise.all([
@@ -389,217 +763,270 @@
             document.fonts.load(diseno.pesoTit + "72px " + diseno.fTit).catch(() => {}),
             document.fonts.load("26px " + diseno.fTxt).catch(() => {})
           ]),
-          new Promise((r) => setTimeout(r, 900))
+          new Promise((r) => setTimeout(r, 700))
         ]);
       }
 
-      const W = 900, H = 1200;
-      const c = document.createElement("canvas");
+      const W = 900;
+      const H = formatoActual === "916" ? 1600 : 1200;
       c.width = W; c.height = H;
       const g = c.getContext("2d");
 
       const titulo = datosInv.honoree || "Nuestro Evento";
       const tipo = datosInv.eventType || "Espejo Selfie";
+      const tag = (hashtagTexto && $("chk-hashtag").checked) ? hashtagTexto : "";
+      const pieInfo = [fechaTexto, tag].filter(Boolean).join("  ·  ");
 
-      if (marcoActual === "polaroid") {
-        g.fillStyle = "#ffffff";
+      if (capturasRaw.length >= 3) {
+        const esClaro = marcoActual === "polaroid";
+        const esOsc = marcoActual === "neon";
+        const bg = esClaro ? "#ffffff" : (esOsc ? "#100c18" : diseno.fondo);
+        const txtCol = esClaro ? "#1a1a1a" : (esOsc ? "#ffffff" : diseno.texto);
+        const titCol = esClaro ? diseno.acento : (esOsc ? "#ffffff" : diseno.acento);
+
+        g.fillStyle = bg;
         g.fillRect(0, 0, W, H);
-        const px = 46, py = 46, pw = W - 92, ph = H - 250;
-        dibujarCover(g, fuente, sw, sh, px, py, pw, ph, espejar);
-        aplicarFiltroCanvas(g, px, py, pw, ph, filtroActual);
-        g.strokeStyle = "rgba(0,0,0,.08)";
-        g.lineWidth = 2;
-        g.strokeRect(px, py, pw, ph);
+
+        g.strokeStyle = diseno.acento;
+        g.lineWidth = esOsc ? 5 : 3;
+        if (esOsc) { g.shadowColor = diseno.acento; g.shadowBlur = 24; }
+        g.strokeRect(26, 26, W - 52, H - 52);
+        g.shadowBlur = 0;
+
+        const topH = formatoActual === "916" ? 130 : 95;
+        const botH = formatoActual === "916" ? 210 : 170;
+        const padX = 76;
+        const gap = 22;
+        const slotW = W - padX * 2;
+        const slotH = Math.floor((H - topH - botH - gap * 2) / 3);
 
         g.textAlign = "center";
-        g.fillStyle = diseno.acento;
-        ajustarTexto(g, titulo, diseno.pesoTit + "% " + diseno.fTit, W - 120, 68, 34);
-        g.fillText(titulo, W / 2, H - 115);
+        g.fillStyle = txtCol;
+        g.globalAlpha = 0.85;
+        ajustarTexto(g, tipo.toUpperCase().split("").join(" "), "% " + diseno.fTxt, W - 160, 22, 14);
+        g.fillText(tipo.toUpperCase().split("").join(" "), W / 2, topH - 28);
+        g.globalAlpha = 1;
 
-        const pie = [tipo, fechaTexto].filter(Boolean).join("  ·  ");
-        if (pie) {
-          g.fillStyle = "#666666";
-          ajustarTexto(g, pie, "% " + diseno.fTxt, W - 120, 26, 18);
-          g.fillText(pie, W / 2, H - 62);
+        for (let i = 0; i < 3; i++) {
+          const cap = capturasRaw[i];
+          const sy = topH + i * (slotH + gap);
+          g.save();
+          g.beginPath();
+          g.roundRect(padX, sy, slotW, slotH, 12);
+          g.clip();
+          dibujarCover(g, cap.el, cap.w, cap.h, padX, sy, slotW, slotH);
+          aplicarFiltroCanvas(g, padX, sy, slotW, slotH, filtroActual);
+          g.restore();
+
+          g.strokeStyle = esOsc ? "#ffffff" : diseno.acento;
+          g.lineWidth = 2.5;
+          g.beginPath();
+          g.roundRect(padX, sy, slotW, slotH, 12);
+          g.stroke();
         }
-      } else {
-        dibujarCover(g, fuente, sw, sh, 0, 0, W, H, espejar);
-        aplicarFiltroCanvas(g, 0, 0, W, H, filtroActual);
 
-        const gradTop = g.createLinearGradient(0, 0, 0, 240);
-        gradTop.addColorStop(0, "rgba(0,0,0,.48)");
-        gradTop.addColorStop(1, "rgba(0,0,0,0)");
-        g.fillStyle = gradTop;
-        g.fillRect(0, 0, W, 240);
+        g.textAlign = "center";
+        g.fillStyle = titCol;
+        ajustarTexto(g, titulo, diseno.pesoTit + "% " + diseno.fTit, W - 140, 62, 30);
+        g.fillText(titulo, W / 2, H - botH + 78);
 
-        const gradBot = g.createLinearGradient(0, H - 360, 0, H);
-        gradBot.addColorStop(0, "rgba(0,0,0,0)");
-        gradBot.addColorStop(1, "rgba(0,0,0,.78)");
-        g.fillStyle = gradBot;
-        g.fillRect(0, H - 360, W, 360);
-
-        if (marcoActual === "clasico") {
-          g.strokeStyle = "rgba(255,255,255,.72)";
-          g.lineWidth = 3;
-          g.strokeRect(32, 32, W - 64, H - 64);
-          g.strokeStyle = diseno.acento;
-          g.lineWidth = 1.5;
-          g.strokeRect(44, 44, W - 88, H - 88);
-        } else if (marcoActual === "magico") {
-          g.strokeStyle = diseno.acento;
-          g.lineWidth = 6;
-          g.beginPath(); g.roundRect(30, 30, W - 60, H - 60, 38); g.stroke();
-          g.strokeStyle = "rgba(255,255,255,.75)";
-          g.lineWidth = 2;
-          g.beginPath(); g.roundRect(44, 44, W - 88, H - 88, 28); g.stroke();
-          dibujarEstrella4(g, 82, 82, 22, "#ffffff");
-          dibujarEstrella4(g, W - 82, 82, 22, "#ffffff");
-          dibujarEstrella4(g, 82, H - 82, 18, diseno.acento);
-          dibujarEstrella4(g, W - 82, H - 82, 18, diseno.acento);
-          dibujarEstrella4(g, 130, 120, 11, diseno.acento);
-          dibujarEstrella4(g, W - 130, 120, 11, diseno.acento);
-        } else if (marcoActual === "revista") {
-          g.strokeStyle = "rgba(255,255,255,.65)";
-          g.lineWidth = 2;
-          g.strokeRect(28, 28, W - 56, H - 56);
-          g.beginPath();
-          g.moveTo(56, 98); g.lineTo(W - 56, 98);
-          g.stroke();
-        } else if (marcoActual === "botanico") {
-          g.strokeStyle = diseno.acento;
-          g.lineWidth = 3;
-          g.beginPath();
-          g.roundRect(32, 32, W - 64, H - 64, [420, 420, 26, 26]);
-          g.stroke();
-          const colH = diseno.acento;
-          g.globalAlpha = 0.85;
-          dibujarHoja(g, 82, 190, -0.5, 0.9, colH);
-          dibujarHoja(g, 108, 145, -0.2, 0.75, "#ffffff");
-          dibujarHoja(g, 64, 240, -0.8, 0.7, colH);
-          dibujarHoja(g, W - 82, 190, 0.5, 0.9, colH);
-          dibujarHoja(g, W - 108, 145, 0.2, 0.75, "#ffffff");
-          dibujarHoja(g, W - 64, 240, 0.8, 0.7, colH);
+        if (pieInfo) {
+          g.fillStyle = txtCol;
+          g.globalAlpha = 0.82;
+          ajustarTexto(g, pieInfo, "% " + diseno.fTxt, W - 140, 26, 16);
+          g.fillText(pieInfo, W / 2, H - botH + 126);
           g.globalAlpha = 1;
         }
+      } else if (capturasRaw.length === 1) {
+        const cap = capturasRaw[0];
 
-        g.textAlign = "center";
-        g.shadowColor = "rgba(0,0,0,.6)";
-        g.shadowBlur = 12;
+        if (marcoActual === "polaroid") {
+          g.fillStyle = "#ffffff";
+          g.fillRect(0, 0, W, H);
+          const px = 46, py = 46, pw = W - 92, ph = H - (formatoActual === "916" ? 290 : 250);
+          dibujarCover(g, cap.el, cap.w, cap.h, px, py, pw, ph);
+          aplicarFiltroCanvas(g, px, py, pw, ph, filtroActual);
+          g.strokeStyle = "rgba(0,0,0,.08)"; g.lineWidth = 2;
+          g.strokeRect(px, py, pw, ph);
 
-        g.fillStyle = "#ffffff";
-        const topTexto = (marcoActual === "revista" ? "EDICIÓN ESPECIAL  ·  " : "") + tipo.toUpperCase();
-        ajustarTexto(g, topTexto.split("").join(" "), "% " + diseno.fTxt, W - 140, 22, 14);
-        g.fillText(topTexto.split("").join(" "), W / 2, marcoActual === "revista" ? 76 : 86);
+          g.textAlign = "center";
+          g.fillStyle = diseno.acento;
+          ajustarTexto(g, titulo, diseno.pesoTit + "% " + diseno.fTit, W - 120, 68, 34);
+          g.fillText(titulo, W / 2, H - 128);
 
-        g.fillStyle = "#ffffff";
-        const nomTxt = marcoActual === "magico" ? "✦  " + titulo + "  ✦" : titulo;
-        ajustarTexto(g, nomTxt, diseno.pesoTit + "% " + diseno.fTit, W - 120, 74, 34);
-        g.fillText(nomTxt, W / 2, H - 124);
+          const piePol = [tipo, pieInfo].filter(Boolean).join("  ·  ");
+          if (piePol) {
+            g.fillStyle = "#555555";
+            ajustarTexto(g, piePol, "% " + diseno.fTxt, W - 120, 26, 16);
+            g.fillText(piePol, W / 2, H - 70);
+          }
+        } else {
+          dibujarCover(g, cap.el, cap.w, cap.h, 0, 0, W, H);
+          aplicarFiltroCanvas(g, 0, 0, W, H, filtroActual);
 
-        g.shadowBlur = 0;
-        g.strokeStyle = diseno.acento;
-        g.lineWidth = 2.5;
-        g.beginPath();
-        g.moveTo(W / 2 - 70, H - 96);
-        g.lineTo(W / 2 + 70, H - 96);
-        g.stroke();
+          const gradTop = g.createLinearGradient(0, 0, 0, 240);
+          gradTop.addColorStop(0, "rgba(0,0,0,.5)");
+          gradTop.addColorStop(1, "rgba(0,0,0,0)");
+          g.fillStyle = gradTop;
+          g.fillRect(0, 0, W, 240);
 
-        if (fechaTexto) {
-          g.fillStyle = "rgba(255,255,255,.92)";
-          g.shadowColor = "rgba(0,0,0,.55)";
-          g.shadowBlur = 8;
-          ajustarTexto(g, fechaTexto, "% " + diseno.fTxt, W - 140, 26, 16);
-          g.fillText(fechaTexto, W / 2, H - 60);
+          const gradBot = g.createLinearGradient(0, H - 380, 0, H);
+          gradBot.addColorStop(0, "rgba(0,0,0,0)");
+          gradBot.addColorStop(1, "rgba(0,0,0,.8)");
+          g.fillStyle = gradBot;
+          g.fillRect(0, H - 380, W, 380);
+
+          if (marcoActual === "clasico") {
+            g.strokeStyle = "rgba(255,255,255,.72)"; g.lineWidth = 3;
+            g.strokeRect(32, 32, W - 64, H - 64);
+            g.strokeStyle = diseno.acento; g.lineWidth = 1.5;
+            g.strokeRect(44, 44, W - 88, H - 88);
+          } else if (marcoActual === "magico") {
+            g.strokeStyle = diseno.acento; g.lineWidth = 6;
+            g.beginPath(); g.roundRect(30, 30, W - 60, H - 60, 38); g.stroke();
+            g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 2;
+            g.beginPath(); g.roundRect(44, 44, W - 88, H - 88, 28); g.stroke();
+            dibujarEstrella4(g, 82, 82, 22, "#ffffff");
+            dibujarEstrella4(g, W - 82, 82, 22, "#ffffff");
+            dibujarEstrella4(g, 82, H - 82, 18, diseno.acento);
+            dibujarEstrella4(g, W - 82, H - 82, 18, diseno.acento);
+          } else if (marcoActual === "revista") {
+            g.strokeStyle = "rgba(255,255,255,.65)"; g.lineWidth = 2;
+            g.strokeRect(28, 28, W - 56, H - 56);
+            g.beginPath(); g.moveTo(56, 98); g.lineTo(W - 56, 98); g.stroke();
+          } else if (marcoActual === "botanico") {
+            g.strokeStyle = diseno.acento; g.lineWidth = 3;
+            g.beginPath(); g.roundRect(32, 32, W - 64, H - 64, [420, 420, 26, 26]); g.stroke();
+            g.globalAlpha = 0.85;
+            dibujarHoja(g, 82, 190, -0.5, 0.9, diseno.acento);
+            dibujarHoja(g, 108, 145, -0.2, 0.75, "#ffffff");
+            dibujarHoja(g, W - 82, 190, 0.5, 0.9, diseno.acento);
+            dibujarHoja(g, W - 108, 145, 0.2, 0.75, "#ffffff");
+            g.globalAlpha = 1;
+          } else if (marcoActual === "neon") {
+            g.save();
+            g.shadowColor = diseno.acento; g.shadowBlur = 28;
+            g.strokeStyle = "#ffffff"; g.lineWidth = 4;
+            g.beginPath(); g.roundRect(32, 32, W - 64, H - 64, 24); g.stroke();
+            g.strokeStyle = diseno.acento; g.lineWidth = 2;
+            g.beginPath(); g.roundRect(44, 44, W - 88, H - 88, 18); g.stroke();
+            g.restore();
+          } else if (marcoActual === "romantico") {
+            g.save();
+            g.setLineDash([12, 10]);
+            g.strokeStyle = "rgba(255,255,255,.82)"; g.lineWidth = 2.5;
+            g.beginPath(); g.roundRect(34, 34, W - 68, H - 68, 42); g.stroke();
+            g.setLineDash([]);
+            dibujarCorazon(g, 76, 82, 22, diseno.acento);
+            dibujarCorazon(g, W - 76, 82, 22, diseno.acento);
+            dibujarCorazon(g, 76, H - 72, 20, "#ffffff");
+            dibujarCorazon(g, W - 76, H - 72, 20, "#ffffff");
+            g.restore();
+          }
+
+          g.textAlign = "center";
+          g.shadowColor = "rgba(0,0,0,.6)";
+          g.shadowBlur = 12;
+
+          g.fillStyle = "#ffffff";
+          const topTexto = (marcoActual === "revista" ? "EDICIÓN ESPECIAL  ·  " : "") + tipo.toUpperCase();
+          ajustarTexto(g, topTexto.split("").join(" "), "% " + diseno.fTxt, W - 140, 22, 14);
+          g.fillText(topTexto.split("").join(" "), W / 2, marcoActual === "revista" ? 76 : 86);
+
+          g.fillStyle = "#ffffff";
+          const nomTxt = marcoActual === "magico" ? "✦  " + titulo + "  ✦" : titulo;
+          ajustarTexto(g, nomTxt, diseno.pesoTit + "% " + diseno.fTit, W - 120, 74, 34);
+          g.fillText(nomTxt, W / 2, H - 132);
+
           g.shadowBlur = 0;
+          g.strokeStyle = diseno.acento;
+          g.lineWidth = 2.5;
+          g.beginPath();
+          g.moveTo(W / 2 - 70, H - 102);
+          g.lineTo(W / 2 + 70, H - 102);
+          g.stroke();
+
+          if (pieInfo) {
+            g.fillStyle = "rgba(255,255,255,.94)";
+            g.shadowColor = "rgba(0,0,0,.55)";
+            g.shadowBlur = 8;
+            ajustarTexto(g, pieInfo, "% " + diseno.fTxt, W - 140, 26, 15);
+            g.fillText(pieInfo, W / 2, H - 62);
+            g.shadowBlur = 0;
+          }
         }
       }
 
-      return c.toDataURL("image/png");
+      if (incluirStickers && stickers.length) dibujarStickers(g, W, H);
     }
 
-    function efectoFlash() {
-      const f = $("flash");
-      f.classList.remove("activo");
-      void f.offsetWidth;
-      f.classList.add("activo");
+    let previewBusy = false;
+    async function renderizarPreviewEditor() {
+      if (previewBusy || !capturasRaw.length) return;
+      previewBusy = true;
+      try { await renderizarEnCanvas($("editor-canvas"), false); }
+      catch (e) { console.error(e); }
+      previewBusy = false;
     }
 
-    async function finalizarCaptura(fuente, sw, sh, espejar) {
-      $("estado").textContent = "Preparando tu selfie...";
-      efectoFlash();
-      tono(1180, 0.12);
+    $("btn-finalizar").addEventListener("click", async () => {
+      if (!capturasRaw.length) return;
+      $("btn-finalizar").disabled = true;
+      $("estado").textContent = "Generando imagen en alta calidad...";
       try {
-        dataUrlFinal = await renderizarSelfie(fuente, sw, sh, espejar);
-        detenerCamara();
-        $("foto-subida").hidden = true;
-        $("overlay").hidden = true;
+        const finalC = document.createElement("canvas");
+        await renderizarEnCanvas(finalC, true);
+        dataUrlFinal = finalC.toDataURL("image/png");
+        $("editor-canvas").hidden = true;
+        $("capa-stickers").hidden = true;
         $("resultado-img").src = dataUrlFinal;
         $("resultado-img").hidden = false;
         $("btn-descargar").href = dataUrlFinal;
         $("btn-descargar").download = "selfie-" + idInv + ".png";
-        $("controles-edicion").hidden = true;
+        $("controles-editor").hidden = true;
         $("controles-resultado").hidden = false;
-        $("estado").textContent = "¡Lista! Descargala o compartila en tus redes.";
+        mostrarMensajeMagico("");
+        $("estado").textContent = "¡Lista! Descargala o compartila directo en tus historias.";
       } catch (e) {
         console.error(e);
         $("estado").textContent = "No se pudo generar la imagen. Intentá de nuevo.";
       }
-      tomando = false;
-    }
-
-    function dispararCamara(conCuenta) {
-      if (tomando) return;
-      const v = $("video");
-      if (v.hidden || !v.videoWidth) return;
-      tomando = true;
-
-      if (!conCuenta) {
-        finalizarCaptura(v, v.videoWidth, v.videoHeight, true);
-        return;
-      }
-
-      const c = $("cuenta-foto");
-      let n = 3;
-      c.textContent = String(n);
-      c.hidden = false;
-      tono(660, 0.1);
-      const t = setInterval(() => {
-        n--;
-        if (n > 0) {
-          c.textContent = String(n);
-          tono(660, 0.1);
-        } else {
-          clearInterval(t);
-          c.hidden = true;
-          finalizarCaptura(v, v.videoWidth, v.videoHeight, true);
-        }
-      }, 950);
-    }
-
-    $("btn-disparar").addEventListener("click", () => dispararCamara(true));
-    $("btn-rapido").addEventListener("click", () => dispararCamara(false));
-    $("btn-aplicar").addEventListener("click", () => {
-      if (!imagenGaleria || tomando) return;
-      tomando = true;
-      finalizarCaptura(imagenGaleria, imagenGaleria.width, imagenGaleria.height, false);
+      $("btn-finalizar").disabled = false;
     });
 
-    $("btn-otra").addEventListener("click", () => {
+    $("btn-seguir-edit").addEventListener("click", () => {
+      $("resultado-img").hidden = true;
+      $("controles-resultado").hidden = true;
+      $("editor-canvas").hidden = false;
+      $("capa-stickers").hidden = false;
+      $("controles-editor").hidden = false;
+      $("estado").textContent = "";
+      renderizarPreviewEditor();
+      pintarStickersDOM();
+    });
+
+    function reiniciarACamara() {
+      capturasRaw = [];
+      stickers = [];
+      stickerSel = null;
       dataUrlFinal = "";
-      imagenGaleria = null;
       $("f-foto").value = "";
       $("resultado-img").hidden = true;
-      $("overlay").hidden = false;
+      $("editor-canvas").hidden = true;
+      $("capa-stickers").hidden = true;
+      $("controles-editor").hidden = true;
       $("controles-resultado").hidden = true;
-      $("controles-edicion").hidden = false;
-      $("btn-aplicar").hidden = true;
-      $("btn-disparar").hidden = true;
-      $("btn-rapido").hidden = true;
-      $("btn-camara").hidden = false;
+      $("controles-captura").hidden = false;
+      $("seg-modo").hidden = false;
+      $("overlay").hidden = false;
       $("placeholder").hidden = false;
       $("estado").textContent = "";
+      actualizarBotonesCamara();
       iniciarCamara();
-    });
+    }
+
+    $("btn-retomar").addEventListener("click", reiniciarACamara);
+    $("btn-otra").addEventListener("click", reiniciarACamara);
 
     $("btn-compartir").addEventListener("click", async () => {
       if (!dataUrlFinal) return;
@@ -652,17 +1079,24 @@
           fechaTexto = f.toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" });
         }
       }
+      const tag = String(d.hashtag || "").replace(/^#+/, "").replace(/[^\p{L}\p{N}_]/gu, "").slice(0, 40);
+      if (tag) {
+        hashtagTexto = "#" + tag;
+        $("lbl-hashtag").textContent = "Mostrar " + hashtagTexto + " en la foto";
+        $("wrap-hashtag").hidden = false;
+      }
 
       document.title = (d.honoree ? d.honoree + " - " : "") + "Espejo Selfie Virtual";
       $("titulo").textContent = d.honoree || "Espejo Selfie";
       $("sub").textContent = d.eventType || "";
       $("ov-top").textContent = d.eventType || "Espejo Selfie";
       $("ov-nom").textContent = d.honoree || "Nuestro Evento";
-      $("ov-fecha").textContent = fechaTexto;
+      $("ov-fecha").textContent = [fechaTexto, hashtagTexto].filter(Boolean).join(" · ");
       $("link-inv").href = base + "invitacion.html?i=" + encodeURIComponent(idInv) +
         (idGuest ? "&g=" + encodeURIComponent(idGuest) : "") + "#sec-espejo";
 
       pintarChips();
+      pintarBarraStickers();
       $("cargando").hidden = true;
       $("app").hidden = false;
     }
@@ -670,4 +1104,4 @@
     iniciar();
   </script>
 </body>
-  </html>
+          </html>
