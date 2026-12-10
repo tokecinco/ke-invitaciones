@@ -47,40 +47,7 @@ h1, h2 {
   padding-bottom:2px;
 }
 
-/* Selector superior rápido (Formato y Modo) */
-.es-top-bar {
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  gap:8px;
-  margin:6px 0 10px;
-}
-.es-seg {
-  display:inline-flex;
-  background:var(--suave);
-  border:1px solid color-mix(in srgb, var(--acento) 35%, transparent);
-  border-radius:999px;
-  padding:3px;
-  gap:3px;
-}
-.es-seg button {
-  border:0;
-  background:transparent;
-  color:var(--texto);
-  border-radius:999px;
-  padding:6px 12px;
-  font-size:.82rem;
-  font-family:inherit;
-  cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
-}
-.es-seg button.on {
-  background:var(--acento);
-  color:#fff;
-  box-shadow:0 3px 10px rgba(0,0,0,.14);
-}
-
-/* Escenario del Espejo Mágico Iluminado */
+/* Escenario del Espejo Mágico Iluminado (9:16) */
 .es-espejo {
   position:relative;
   width:min(76vw, 320px);
@@ -167,7 +134,7 @@ h1, h2 {
 }
 .es-placeholder p { margin:0; font-size:.92rem; opacity:.92; max-width:240px; }
 
-/* Botón girar cámara + insignia de poses + mensajes mágicos */
+/* Botón girar cámara, botones dentro del espejo, insignia de poses y mensajes mágicos */
 .es-cam-btn {
   position:absolute;
   top:12px;
@@ -269,7 +236,6 @@ h1, h2 {
   text-transform:uppercase;
   opacity:.92;
 }
-.es-ov-bot {
 .es-ov-bot {
   position:relative;
   background:linear-gradient(180deg, transparent, rgba(0,0,0,.72));
@@ -442,15 +408,6 @@ h1, h2 {
 }
 .es-sticker-tools button.del { background:#c0392b; color:#fff; border-color:#c0392b; }
 
-.es-check {
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  font-size:.88rem;
-  margin:8px 0;
-  cursor:pointer;
-}
-
 .es-acciones {
   display:flex;
   flex-wrap:wrap;
@@ -487,4 +444,4 @@ h1, h2 {
 
 @media (prefers-reduced-motion: reduce) {
   .es-espejo, .es-placeholder::after { animation:none; }
-}
+    }
