@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Plantillas 18 Años - KE Invitaciones</title>
+  <style>
+    [hidden]{display:none!important}
+    *{box-sizing:border-box}
+    body{margin:0 auto;background:#fffaf3;color:#1a1a1a;font-family:Georgia,serif;padding:16px;max-width:580px}
+    h1,h2{color:#c9a24b}
+    input,select,button{width:100%;padding:12px;margin:5px 0;border:1px solid #d8cbb0;border-radius:10px;font-size:1rem;font-family:inherit;background:#fff}
+    input[type=checkbox]{width:auto;margin:0 8px 0 0}
+    button{background:#c9a24b;color:#fff;border:0;cursor:pointer}
+    button.sec{background:#1a1a1a}
+    label{font-size:.9rem;display:block;margin-top:8px}
+    .check{display:flex;align-items:center;margin:10px 0;font-size:.95rem}
+    a{color:#c9a24b}
+    .caja{background:#fff;border:1px solid #eadfc8;border-radius:12px;padding:14px;margin:12px 0}
+    .preview{border-radius:12px;padding:20px 14px;margin:8px 0;text-align:center;border:1px solid rgba(0,0,0,.12)}
+    .preview small{display:block;letter-spacing:3px;text-transform:uppercase;font-size:.72rem;opacity:.85;margin-bottom:6px}
+    .preview h3{margin:4px 0 6px;font-size:1.75rem;line-height:1.15}
+    .preview .raya{width:64px;height:2px;margin:10px auto}
+    .preview .btn{display:inline-block;padding:8px 20px;border-radius:999px;font-size:.82rem;margin-top:10px}
+    .desc{font-size:.9rem;color:#555;margin:6px 0}
+    .muestra{display:flex;gap:6px;margin-top:8px}
+    .muestra span{flex:1;height:22px;border-radius:6px;border:1px solid #ddd}
+    .aviso{background:#f6dde2;border-radius:10px;padding:10px 12px;margin:8px 0}
+    .msg{min-height:1.4em}
+  </style>
+</head>
+<body>
+  <h1>Plantillas 18 Años</h1>
+  <p><a href="plantillas.html">Plantillas</a> - <a href="admin.html">Invitaciones</a> - <a href="dashboard.html">Menú</a></p>
+
+  <section id="login">
+    <input id="email" type="email" placeholder="Email de administrador" autocomplete="username">
+    <input id="clave" type="password" placeholder="Contraseña" autocomplete="current-password">
+    <button id="btn-login" type="button">Entrar</button>
+    <p id="login-msg" class="msg"></p>
+  </section>
+
+  <section id="panel" hidden>
+    <p>Sesión: <b id="sesion-email"></b></p>
+    <button id="btn-salir" class="sec" type="button">Cerrar sesión</button>
+    <p id="admin-aviso" class="aviso" hidden></p>
+
+    <div id="contenido">
+      <div class="caja">
+        <label>Categoría donde guardarlas</label>
+        <select id="f-cat"></select>
+        <label class="check"><input id="f-home" type="checkbox" checked>Mostrar en la página principal (Nuestros Diseños)</label>
+        <button id="btn-cargar" type="button">Cargar las 3 plantillas de 18 años</button>
+        <p id="msg" class="msg"></p>
+      </div>
+      <div id="lista"></div>
+    </div>
+  </section>
+
+  <script type="module">
+    import { db, auth } from "./js/firebase.js";
+    import { signInWithEmailAndPassword, onAuthStateChanged, signOut }
+      from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { doc, getDoc, setDoc, updateDoc, serverTimestamp }
+      from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { buscarFuente, cargarFuente } from "./js/fuentes.js?v=4";
+
+    const $ = (id) => document.getElementById(id);
+    const ADMIN_UID = "Ivb1LtWt6Eb8GkanORvC3C0Qx943";
+    const TODAS = ["portada", "mensaje", "cuenta", "lugar", "info", "galeria", "rsvp", "compartir"];
+    const CATEGORIAS_BASE = [
+      ["cumpleanos", "Cumpleaños infantiles"], ["quince", "15 años"], ["boda", "Casamientos"],
+      ["bautismo", "Bautismos"], ["babyshower", "Baby shower"], ["aniversario", "Aniversarios"],
+      ["especial", "Eventos especiales"]
+    ];
+
+    const PLANTILLAS = [
+      {
+        id: "18-gala-artdeco",
+        name: "18 Años Gala Art Déco (Negro & Oro)",
+        desc: "Negro noche y oro champagne con estilo Art Déco, marco octogonal diamante, copas de brindis, destellos de 4 puntas y brillo en títulos.",
+        fonts: {
+          titulo: "'Bodoni Moda', serif",
+          secciones: "'Montserrat', sans-serif",
+          texto: "'Plus Jakarta Sans', sans-serif",
+          boton: "'Montserrat', sans-serif",
+          cuenta: "'Cinzel', serif"
+        },
+        fontWeights: { titulo: "700", secciones: "500", texto: "400", boton: "700", cuenta: "700" },
+        tamanos: { titulo: 100, secciones: 100, tipo: 100, bienvenida: 100, mensaje: 100, cuenta: 100, info: 100, boton: 100, divisor: 100 },
+        colors: { fondo: "#0f1014", texto: "#f5efe2", acento: "#d4af37", suave: "#1c1e26" },
+        fondo: "artdeco", patron: "", marco: "", deco: "brillos-4", divisor: "rombo",
+        marcoFoto: "artdeco-diamante", iconoPortada: "copas", efectos: ["titulos"]
+      },
+      {
+        id: "18-editorial-cherry",
+        name: "18 Años Editorial Chic (Marfil & Cherry)",
+        desc: "Estética tapa de revista en marfil, negro tinta y vino cherry con grilla arquitectónica, marco doble filete y estrella de gala.",
+        fonts: {
+          titulo: "'Playfair Display', serif",
+          secciones: "'Montserrat', sans-serif",
+          texto: "'DM Sans', sans-serif",
+          boton: "'DM Sans', sans-serif",
+          cuenta: "'Bodoni Moda', serif"
+        },
+        fontWeights: { titulo: "700", secciones: "500", texto: "400", boton: "700", cuenta: "700" },
+        tamanos: { titulo: 100, secciones: 100, tipo: 100, bienvenida: 100, mensaje: 100, cuenta: 100, info: 100, boton: 100, divisor: 100 },
+        colors: { fondo: "#faf7f2", texto: "#181615", acento: "#8b2635", suave: "#f1e6e1" },
+        fondo: "revista-pro", patron: "grilla-editorial", marco: "", deco: "", divisor: "barra",
+        marcoFoto: "editorial", iconoPortada: "estrella", efectos: []
+      },
+      {
+        id: "18-party-glow",
+        name: "18 Años Glow & Disco (Neón Party)",
+        desc: "Noche vibrante con marco de halo luminoso, notas musicales, constelación minimalista y destellos en títulos y botones.",
+        fonts: {
+          titulo: "'Unbounded', sans-serif",
+          secciones: "'Outfit', sans-serif",
+          texto: "'Plus Jakarta Sans', sans-serif",
+          boton: "'Outfit', sans-serif",
+          cuenta: "'Unbounded', sans-serif"
+        },
+        fontWeights: { titulo: "700", secciones: "500", texto: "400", boton: "700", cuenta: "500" },
+        tamanos: { titulo: 85, secciones: 100, tipo: 100, bienvenida: 100, mensaje: 100, cuenta: 100, info: 100, boton: 100, divisor: 100 },
+        colors: { fondo: "#0e0b1a", texto: "#f5f3ff", acento: "#d96bff", suave: "#1c1633" },
+        fondo: "neon-fiesta", patron: "estrellas-finas", marco: "", deco: "destellos", divisor: "degrade-ancho",
+        marcoFoto: "brillo-suave", iconoPortada: "nota-musical", efectos: ["titulos", "botones"]
+      }
+    ];
+
+    $("btn-login").addEventListener("click", async () => {
+      $("login-msg").textContent = "Entrando...";
+      try {
+        await signInWithEmailAndPassword(auth, $("email").value.trim(), $("clave").value);
+        $("login-msg").textContent = "";
+      } catch (e) { $("login-msg").textContent = "Email o contraseña incorrectos."; }
+    });
+    $("btn-salir").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, (u) => {
+      if (!u || u.isAnonymous) {
+        $("login").hidden = false;
+        $("panel").hidden = true;
+        return;
+      }
+      $("login").hidden = true;
+      $("panel").hidden = false;
+      $("sesion-email").textContent = u.email || u.uid;
+      if (u.uid !== ADMIN_UID) {
+        $("admin-aviso").textContent = "Iniciaste sesión con otra cuenta (" + (u.email || u.uid) + "), no con la cuenta administradora. Tocá \"Cerrar sesión\" y entrá como administrador.";
+        $("admin-aviso").hidden = false;
+        $("contenido").hidden = true;
+        return;
+      }
+      $("admin-aviso").hidden = true;
+      $("contenido").hidden = false;
+      cargarCategorias();
+      dibujar();
+    });
+
+    async function cargarCategorias() {
+      let lista = CATEGORIAS_BASE;
+      try {
+        const s = await getDoc(doc(db, "settings", "categories"));
+        if (s.exists() && Array.isArray(s.data().items) && s.data().items.length) {
+          lista = s.data().items
+            .filter((c) => c && typeof c.id === "string" && typeof c.name === "string" && c.id !== "pase")
+            .map((c) => [c.id, c.name]);
+        }
+      } catch (e) { console.error(e); }
+
+      const sel = $("f-cat");
+      sel.innerHTML = "";
+      if (!lista.some(([id]) => id === "dieciocho")) {
+        const opNew = document.createElement("option");
+        opNew.value = "_crear_18";
+        opNew.textContent = "Crear categoría nueva: 18 años";
+        sel.appendChild(opNew);
+      }
+      lista.forEach(([id, nom]) => {
+        const o = document.createElement("option");
+        o.value = id; o.textContent = nom;
+        sel.appendChild(o);
+      });
+      if (lista.some(([id]) => id === "dieciocho")) sel.value = "dieciocho";
+    }
+
+    async function asegurarCategoria18() {
+      const ref = doc(db, "settings", "categories");
+      const s = await getDoc(ref);
+      const items = (s.exists() && Array.isArray(s.data().items))
+        ? s.data().items.slice()
+        : CATEGORIAS_BASE.map(([id, name]) => ({ id, name }));
+      if (!items.some((c) => c && c.id === "dieciocho")) {
+        items.push({ id: "dieciocho", name: "18 años" });
+        await setDoc(ref, { items: items, updatedAt: serverTimestamp() });
+      }
+      return "dieciocho";
+    }
+
+    function dibujar() {
+      const cont = $("lista");
+      cont.textContent = "";
+      PLANTILLAS.forEach((p) => {
+        Object.values(p.fonts).forEach((css) => cargarFuente(buscarFuente(css)));
+        const c = document.createElement("div"); c.className = "caja";
+
+        const pv = document.createElement("div"); pv.className = "preview";
+        pv.style.background = p.colors.fondo;
+        pv.style.color = p.colors.texto;
+        pv.style.fontFamily = p.fonts.texto;
+
+        const pre = document.createElement("small");
+        pre.textContent = "MIS 18 AÑOS";
+        const h = document.createElement("h3");
+        h.textContent = p.name;
+        h.style.color = p.colors.acento;
+        h.style.fontFamily = p.fonts.titulo;
+        h.style.fontWeight = p.fontWeights.titulo;
+
+        const raya = document.createElement("div"); raya.className = "raya";
+        raya.style.background = p.colors.acento;
+
+        const sub = document.createElement("div");
+        sub.textContent = "Muestra de diseño profesional para 18 años";
+
+        const btn = document.createElement("span"); btn.className = "btn";
+        btn.textContent = "Confirmar asistencia";
+        btn.style.background = p.colors.acento;
+        btn.style.color = "#ffffff";
+        btn.style.fontFamily = p.fonts.boton;
+        btn.style.fontWeight = p.fontWeights.boton;
+
+        pv.append(pre, h, raya, sub, btn);
+
+        const d = document.createElement("div"); d.className = "desc"; d.textContent = p.desc;
+        const m = document.createElement("div"); m.className = "muestra";
+        ["fondo", "suave", "acento", "texto"].forEach((x) => {
+          const s = document.createElement("span"); s.style.background = p.colors[x]; m.appendChild(s);
+        });
+        c.append(pv, d, m);
+        cont.appendChild(c);
+      });
+    }
+
+    $("btn-cargar").addEventListener("click", async () => {
+      const btn = $("btn-cargar");
+      btn.disabled = true;
+      $("msg").textContent = "Guardando plantillas...";
+      try {
+        let cat = $("f-cat").value;
+        let creoCat = false;
+        if (cat === "_crear_18") {
+          cat = await asegurarCategoria18();
+          creoCat = true;
+        }
+        const mostrarHome = $("f-home").checked;
+        let nuevas = 0, actualizadas = 0;
+
+        for (const p of PLANTILLAS) {
+          const diseno = {
+            name: p.name,
+            category: cat,
+            showHome: mostrarHome,
+            font: p.fonts.texto,
+            fonts: p.fonts,
+            fontWeights: p.fontWeights,
+            tamanos: p.tamanos,
+            colors: p.colors,
+            fondo: p.fondo,
+            patron: p.patron,
+            marco: p.marco,
+            deco: p.deco,
+            divisor: p.divisor,
+            marcoFoto: p.marcoFoto,
+            iconoPortada: p.iconoPortada,
+            efectos: p.efectos,
+            sections: TODAS
+          };
+          const ref = doc(db, "templates", p.id);
+          const ex = await getDoc(ref);
+          if (ex.exists()) {
+            diseno.updatedAt = serverTimestamp();
+            await updateDoc(ref, diseno);
+            actualizadas++;
+          } else {
+            diseno.sampleImage = "";
+            diseno.sampleHasText = false;
+            diseno.sampleAsCover = false;
+            diseno.active = true;
+            diseno.createdAt = serverTimestamp();
+            await setDoc(ref, diseno);
+            nuevas++;
+          }
+        }
+        if (creoCat) await cargarCategorias();
+        $("msg").textContent = "Listo: " + nuevas + " creada(s) y " + actualizadas + " actualizada(s)." +
+          (creoCat ? " Se creó la categoría \"18 años\"." : "");
+      } catch (e) {
+        console.error(e);
+        $("msg").textContent = "No se pudieron guardar. Revisá que hayas iniciado sesión como administrador.";
+      }
+      btn.disabled = false;
+    });
+  </script>
+</body>
+      </html>
