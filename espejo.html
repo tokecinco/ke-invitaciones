@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="css/efectos.css?v=5">
   <link rel="stylesheet" href="css/efectos-2.css">
   <link rel="stylesheet" href="css/efectos-3.css?v=9">
-  <link rel="stylesheet" href="css/espejo.css?v=2">
+  <link rel="stylesheet" href="css/espejo.css?v=3">
 </head>
 <body>
   <div id="cargando" class="pantalla">Cargando espejo...</div>
@@ -21,13 +21,6 @@
       <a id="link-inv" class="es-volver" href="#">Volver a la invitación</a>
     </header>
 
-    <div class="es-top-bar">
-      <div class="es-seg" id="seg-formato" aria-label="Formato">
-        <button type="button" data-fmt="34" class="on">Retrato 3:4</button>
-        <button type="button" data-fmt="916">Historia 9:16</button>
-      </div>
-    </div>
-
     <div id="espejo-box" class="es-espejo">
       <div class="es-visor">
         <video id="video" class="fil-normal espejar" playsinline muted hidden></video>
@@ -39,7 +32,7 @@
             <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
             <circle cx="12" cy="13" r="3.5"/>
           </svg>
-          <p>Activá la cámara para sacar tus 3 poses seguidas o elegí hasta 3 fotos de tu galería.</p>
+          <p>Activá la cámara para sacar tus 3 poses o elegí hasta 3 fotos de tu galería.</p>
         </div>
 
         <div id="overlay" class="es-overlay marco-clasico">
@@ -57,29 +50,30 @@
         <div id="msg-magico" class="es-magico-msg" hidden></div>
         <div id="cuenta-foto" hidden><span id="cuenta-num">3</span><small id="cuenta-sub"></small></div>
         <div id="flash"></div>
+
+        <!-- Botones de captura directo dentro del espejo -->
+        <div id="barra-camara" class="es-cam-acciones">
+          <button id="btn-camara" class="es-btn" type="button">📷 Activar cámara</button>
+          <button id="btn-disparar" class="es-btn" type="button" hidden>📸 Sacar 3 fotos (3s)</button>
+          <button id="btn-rapido" class="es-btn sec" type="button" hidden>⚡ 1s</button>
+          <label class="es-btn borde es-file-btn">
+            <span>🖼️ Galería</span>
+            <input id="f-foto" type="file" accept="image/*" multiple>
+          </label>
+        </div>
       </div>
     </div>
 
-    <!-- Paso 1: Captura en vivo o galería -->
+    <!-- Paso 1: Elegir marco y filtro en vivo -->
     <div id="controles-captura">
       <p class="es-etiqueta">Marco</p>
       <div id="chips-marcos-1" class="es-chips"></div>
 
       <p class="es-etiqueta">Filtro</p>
       <div id="chips-filtros-1" class="es-chips"></div>
-
-      <div class="es-acciones">
-        <button id="btn-camara" class="es-btn" type="button">Activar cámara</button>
-        <button id="btn-disparar" class="es-btn" type="button" hidden>Sacar 3 fotos (3s)</button>
-        <button id="btn-rapido" class="es-btn sec" type="button" hidden>Modo rápido (1s)</button>
-        <label class="es-btn borde es-file-btn">
-          <span>Elegir fotos de galería</span>
-          <input id="f-foto" type="file" accept="image/*" multiple>
-        </label>
-      </div>
     </div>
 
-    <!-- Paso 2: Edición con stickers, cambio de marco/filtro y hashtag -->
+    <!-- Paso 2: Edición con stickers y cambio de marco/filtro -->
     <div id="controles-editor" hidden>
       <p class="es-etiqueta">Stickers y carteles (tocá para agregar y arrastrá)</p>
       <div id="barra-stickers" class="es-sticker-bar"></div>
@@ -97,11 +91,6 @@
       <p class="es-etiqueta">Filtro</p>
       <div id="chips-filtros-2" class="es-chips"></div>
 
-      <label id="wrap-hashtag" class="es-check" hidden>
-        <input id="chk-hashtag" type="checkbox" checked>
-        <span id="lbl-hashtag">Mostrar hashtag en el marco</span>
-      </label>
-
       <div class="es-acciones">
         <button id="btn-finalizar" class="es-btn" type="button">¡Listo! Guardar y descargar</button>
         <button id="btn-retomar" class="es-btn borde" type="button">Volver a sacar</button>
@@ -111,7 +100,7 @@
     <!-- Paso 3: Resultado listo -->
     <div id="controles-resultado" hidden>
       <div class="es-acciones">
-        <a id="btn-descargar" class="es-btn" href="#" download="selfie.png">Descargar collage</a>
+        <a id="btn-descargar" class="es-btn" href="#" download="collage.png">Descargar historia</a>
         <button id="btn-compartir" class="es-btn sec" type="button">Compartir</button>
         <button id="btn-seguir-edit" class="es-btn borde" type="button">Seguir editando</button>
         <button id="btn-otra" class="es-btn borde" type="button">Sacar otras 3</button>
@@ -179,8 +168,6 @@
       fTit: "Georgia, serif", pesoTit: "", fTxt: "Georgia, serif", fBot: "Georgia, serif"
     };
     let fechaTexto = "";
-    let hashtagTexto = "";
-    let formatoActual = "34";
     let marcoActual = "clasico";
     let filtroActual = "normal";
     let facing = "user";
@@ -325,15 +312,6 @@
       });
     }
 
-    $("seg-formato").addEventListener("click", (e) => {
-      const b = e.target.closest("button[data-fmt]");
-      if (!b || tomando) return;
-      formatoActual = b.dataset.fmt;
-      $("seg-formato").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
-      $("espejo-box").classList.toggle("fmt-historia", formatoActual === "916");
-      if (!$("editor-canvas").hidden) renderizarPreviewEditor();
-    });
-
     function actualizarBotonesCamara() {
       const camActiva = !$("video").hidden;
       $("btn-camara").hidden = camActiva;
@@ -359,14 +337,15 @@
       $("editor-canvas").hidden = true;
       $("capa-stickers").hidden = true;
       $("overlay").hidden = false;
+      $("barra-camara").hidden = false;
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        $("estado").textContent = "Este navegador no permite cámara en vivo. Usá \"Elegir fotos de galería\".";
+        $("estado").textContent = "Este navegador no permite cámara en vivo. Tocá \"Galería\".";
         return;
       }
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: facing, width: { ideal: 1080 }, height: { ideal: 1440 } },
+          video: { facingMode: facing, width: { ideal: 1080 }, height: { ideal: 1920 } },
           audio: false
         });
         const v = $("video");
@@ -380,7 +359,7 @@
         iniciarMensajesCamara();
       } catch (e) {
         console.error(e);
-        $("estado").textContent = "No se pudo abrir esa cámara. Revisá el permiso o usá \"Elegir fotos de galería\".";
+        $("estado").textContent = "No se pudo abrir esa cámara. Revisá el permiso o tocá \"Galería\".";
       }
     }
 
@@ -460,6 +439,7 @@
       tomando = true;
       capturasRaw = [];
       clearInterval(msgTimer);
+      $("barra-camara").hidden = true;
 
       const frasesPose = [
         "¡Pose 1 (arriba grande)! ✨",
@@ -491,6 +471,7 @@
       detenerCamara();
       $("placeholder").hidden = true;
       $("overlay").hidden = true;
+      $("barra-camara").hidden = true;
       $("resultado-img").hidden = true;
       $("controles-captura").hidden = true;
       $("controles-resultado").hidden = true;
@@ -609,11 +590,8 @@
       stickerSel = null;
       pintarStickersDOM();
     });
-    $("chk-hashtag").addEventListener("change", () => {
-      if (!$("editor-canvas").hidden) renderizarPreviewEditor();
-    });
 
-    /* ================= RENDER COLLAGE 3 FOTOS (1 GRANDE ARRIBA + 2 ABAJO) ================= */
+    /* ================= RENDER COLLAGE 9:16 (1 GRANDE ARRIBA + 2 ABAJO) ================= */
     function dibujarCover(g, fuente, sw, sh, dx, dy, dw, dh) {
       const rSrc = sw / sh;
       const rBox = dw / dh;
@@ -759,14 +737,12 @@
         ]);
       }
 
-      const W = 900;
-      const H = formatoActual === "916" ? 1600 : 1200;
+      const W = 900, H = 1600;
       c.width = W; c.height = H;
       const g = c.getContext("2d");
 
       const titulo = datosInv.honoree || "Nuestro Evento";
       const tipo = datosInv.eventType || "";
-      const tag = (hashtagTexto && $("chk-hashtag").checked) ? hashtagTexto : "";
 
       const esBlanco = marcoActual === "clasico";
       const esCrema = marcoActual === "polaroid";
@@ -780,19 +756,18 @@
       g.fillStyle = bg;
       g.fillRect(0, 0, W, H);
 
-      /* Geometría del collage: 1 foto grande arriba + 2 fotos chicas abajo */
+      /* Collage 9:16: 1 foto grande arriba + 2 fotos chicas abajo */
       const padX = 36;
       const gap = 16;
       const ancho = W - padX * 2;
       const conCab = ["revista", "magico", "romantico", "botanico"].includes(marcoActual) || !!tipo;
-      const topY = conCab ? (formatoActual === "916" ? 96 : 78) : 36;
-      const botArea = formatoActual === "916" ? 280 : 210;
+      const topY = conCab ? 96 : 36;
+      const botArea = 280;
       const areaFotosH = H - topY - botArea;
       const h1 = Math.round(areaFotosH * 0.59);
       const h2 = areaFotosH - h1 - gap;
       const w2 = Math.floor((ancho - gap) / 2);
 
-      /* Marcos exteriores del tarjetón */
       if (marcoActual === "magico") {
         g.strokeStyle = diseno.acento; g.lineWidth = 4;
         g.beginPath(); g.roundRect(18, 18, W - 36, H - 36, 26); g.stroke();
@@ -826,7 +801,6 @@
         g.globalAlpha = 1;
       }
 
-      /* Cabecera superior opcional */
       if (conCab) {
         const cabTxt = marcoActual === "revista"
           ? ("EDICIÓN ESPECIAL" + (tipo ? "  ·  " + tipo.toUpperCase() : ""))
@@ -837,7 +811,6 @@
         g.fillText(cabTxt.split("").join(" "), W / 2, topY - 24);
       }
 
-      /* Dibujar las 3 fotos (Foto 1 grande arriba, Fotos 2 y 3 abajo) */
       const slots = [
         { x: padX, y: topY, w: ancho, h: h1, rad: marcoActual === "botanico" ? [140, 140, 8, 8] : (marcoActual === "clasico" || marcoActual === "revista" ? 4 : 14) },
         { x: padX, y: topY + h1 + gap, w: w2, h: h2, rad: marcoActual === "clasico" || marcoActual === "revista" ? 4 : 12 },
@@ -876,23 +849,21 @@
         }
       });
 
-      /* Pie con Nombre del homenajeado + Fecha + Hashtag */
       const botInicio = topY + h1 + gap + h2;
       const centroPie = botInicio + (H - botInicio) / 2;
 
       g.textAlign = "center";
       g.fillStyle = titCol;
       if (esOsc) { g.shadowColor = diseno.acento; g.shadowBlur = 16; }
-      ajustarTexto(g, titulo, diseno.pesoTit + "% " + diseno.fTit, W - 110, formatoActual === "916" ? 78 : 66, 30);
-      g.fillText(titulo, W / 2, centroPie - (fechaTexto || tag ? 8 : -16));
+      ajustarTexto(g, titulo, diseno.pesoTit + "% " + diseno.fTit, W - 110, 78, 30);
+      g.fillText(titulo, W / 2, centroPie - (fechaTexto ? 8 : -16));
       g.shadowBlur = 0;
 
-      const subPie = [fechaTexto.toUpperCase(), tag].filter(Boolean).join("   ·   ");
-      if (subPie) {
+      if (fechaTexto) {
         g.fillStyle = txtCol;
         g.globalAlpha = 0.78;
-        ajustarTexto(g, subPie, "% " + diseno.fTxt, W - 120, 24, 14);
-        g.fillText(subPie, W / 2, centroPie + (formatoActual === "916" ? 48 : 38));
+        ajustarTexto(g, fechaTexto.toUpperCase(), "% " + diseno.fTxt, W - 120, 24, 14);
+        g.fillText(fechaTexto.toUpperCase(), W / 2, centroPie + 48);
         g.globalAlpha = 1;
       }
 
@@ -911,7 +882,7 @@
     $("btn-finalizar").addEventListener("click", async () => {
       if (!capturasRaw.length) return;
       $("btn-finalizar").disabled = true;
-      $("estado").textContent = "Generando collage en alta calidad...";
+      $("estado").textContent = "Generando historia en alta calidad...";
       try {
         const finalC = document.createElement("canvas");
         await renderizarEnCanvas(finalC, true);
@@ -921,7 +892,7 @@
         $("resultado-img").src = dataUrlFinal;
         $("resultado-img").hidden = false;
         $("btn-descargar").href = dataUrlFinal;
-        $("btn-descargar").download = "collage-" + idInv + ".png";
+        $("btn-descargar").download = "historia-" + idInv + ".png";
         $("controles-editor").hidden = true;
         $("controles-resultado").hidden = false;
         mostrarMensajeMagico("");
@@ -956,6 +927,7 @@
       $("controles-editor").hidden = true;
       $("controles-resultado").hidden = true;
       $("controles-captura").hidden = false;
+      $("barra-camara").hidden = false;
       $("overlay").hidden = false;
       $("placeholder").hidden = false;
       $("estado").textContent = "";
@@ -971,7 +943,7 @@
       try {
         const res = await fetch(dataUrlFinal);
         const blob = await res.blob();
-        const file = new File([blob], "collage-" + idInv + ".png", { type: "image/png" });
+        const file = new File([blob], "historia-" + idInv + ".png", { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
             files: [file],
@@ -983,7 +955,7 @@
       } catch (e) {
         if (e && e.name === "AbortError") return;
       }
-      $("estado").textContent = "Tocá \"Descargar collage\" y después compartilo desde tu galería o WhatsApp.";
+      $("estado").textContent = "Tocá \"Descargar historia\" y después compartila desde tu galería o WhatsApp.";
     });
 
     async function iniciar() {
@@ -1017,19 +989,13 @@
           fechaTexto = f.toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" });
         }
       }
-      const tag = String(d.hashtag || "").replace(/^#+/, "").replace(/[^\p{L}\p{N}_]/gu, "").slice(0, 40);
-      if (tag) {
-        hashtagTexto = "#" + tag;
-        $("lbl-hashtag").textContent = "Mostrar " + hashtagTexto + " en la foto";
-        $("wrap-hashtag").hidden = false;
-      }
 
       document.title = (d.honoree ? d.honoree + " - " : "") + "Espejo Selfie Virtual";
       $("titulo").textContent = d.honoree || "Espejo Selfie";
       $("sub").textContent = d.eventType || "";
       $("ov-top").textContent = d.eventType || "Espejo Selfie";
       $("ov-nom").textContent = d.honoree || "Nuestro Evento";
-      $("ov-fecha").textContent = [fechaTexto, hashtagTexto].filter(Boolean).join(" · ");
+      $("ov-fecha").textContent = fechaTexto;
       $("link-inv").href = base + "invitacion.html?i=" + encodeURIComponent(idInv) +
         (idGuest ? "&g=" + encodeURIComponent(idGuest) : "") + "#sec-espejo";
 
@@ -1042,4 +1008,4 @@
     iniciar();
   </script>
 </body>
-  </html>
+        </html>
