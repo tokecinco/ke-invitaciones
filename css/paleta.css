@@ -101,6 +101,33 @@ body.ef-titulos #invitacion > section.sec-cierre .cuenta b {
   background-clip:text;
 }
 
+/* Imagen de fondo opcional para el cierre ("Nos vemos en") */
+body.con-cierre-bg #invitacion > section.sec-cierre {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+body.con-cierre-bg #invitacion > section.sec-cierre::before,
+body.con-cierre-bg #invitacion > section.sec-cierre > * {
+  position: relative;
+  z-index: 1;
+}
+body.con-cierre-bg #invitacion > section.sec-cierre::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: var(--cierre-bg-img) center / cover no-repeat;
+  opacity: var(--cierre-bg-op, .35);
+  filter: grayscale(1) brightness(.58) contrast(2.6);
+  mix-blend-mode: screen;
+}
+body.con-cierre-bg.cierre-bg-normal #invitacion > section.sec-cierre::after {
+  filter: none;
+  mix-blend-mode: normal;
+}
+
 /* Mantiene integrados los detalles de línea de tiempo y cortes del pase QR */
 #sec-itinerario .it-punto { box-shadow:0 0 0 3px var(--sec-bg, var(--fondo)); }
 .pase-corte::before, .pase-corte::after { background:var(--sec-bg, var(--fondo)); }
