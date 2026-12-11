@@ -34,6 +34,7 @@ const TAMANOS = ["titulo", "secciones", "tipo", "bienvenida", "mensaje", "cuenta
 const SUBTITULO_GRUPOS = ["secciones", "tipo", "bienvenida", "cuenta"];
 
 const esColor = (c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
+const imgSegura = (u) => typeof u === "string" && (/^data:image\//i.test(u) || /^https:\/\//i.test(u));
 const idInvitacion = new URLSearchParams(location.search).get("i");
 
 function esOscuro(hex) {
@@ -79,6 +80,23 @@ async function aplicar() {
     if (esColor(c.texto)) estilo.setProperty("--texto", c.texto);
     if (esColor(c.acento)) estilo.setProperty("--acento", c.acento);
     if (esColor(c.suave)) estilo.setProperty("--suave", c.suave);
+
+    if (imgSegura(x.sobreBgImage)) {
+      const opSobre = x.sobreBgOpacity != null && x.sobreBgOpacity !== "" ? Number(x.sobreBgOpacity) : 55;
+      const opVal = Number.isFinite(opSobre) ? Math.min(100, Math.max(0, opSobre)) : 55;
+      estilo.setProperty("--sobre-bg-img", 'url("' + x.sobreBgImage + '")');
+      estilo.setProperty("--sobre-bg-op", String(opVal / 100));
+      document.body.classList.add("con-sobre-bg");
+      if (x.sobreBgMode === "normal") document.body.classList.add("sobre-bg-normal");
+    }
+    if (imgSegura(x.cierreBgImage)) {
+      const opCierre = x.cierreBgOpacity != null && x.cierreBgOpacity !== "" ? Number(x.cierreBgOpacity) : 35;
+      const opVal = Number.isFinite(opCierre) ? Math.min(100, Math.max(0, opCierre)) : 35;
+      estilo.setProperty("--cierre-bg-img", 'url("' + x.cierreBgImage + '")');
+      estilo.setProperty("--cierre-bg-op", String(opVal / 100));
+      document.body.classList.add("con-cierre-bg");
+      if (x.cierreBgMode === "normal") document.body.classList.add("cierre-bg-normal");
+    }
 
     // Tipografías y pesos: título principal, títulos de sección, textos, botones y cuenta regresiva
     const f = x.fonts || {};
