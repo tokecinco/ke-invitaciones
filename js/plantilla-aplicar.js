@@ -59,12 +59,30 @@ function fuente(estilo, variable, valor, rol, pesoElegido) {
   }
 }
 
+function aplicarCierreFondo(estilo, img, opRaw, modo) {
+  const opNum = opRaw != null && opRaw !== "" ? Number(opRaw) : 35;
+  const opVal = Number.isFinite(opNum) ? Math.min(100, Math.max(0, opNum)) : 35;
+  estilo.setProperty("--cierre-bg-img", 'url("' + img + '")');
+  estilo.setProperty("--cierre-bg-op", String(opVal / 100));
+  document.body.classList.add("con-cierre-bg");
+  if (modo === "normal") document.body.classList.add("cierre-bg-normal");
+}
+
 async function aplicar() {
   if (!idInvitacion) return;
   try {
     const inv = await getDoc(doc(db, "invitations", idInvitacion));
     if (!inv.exists()) return;
-    const plantillaId = inv.data().template;
+    const invData = inv.data();
+    const estilo = document.body.style;
+    const fotosInv = Array.isArray(invData.photos) ? invData.photos.filter(imgSegura) : [];
+    const usaPortadaEnCierre = invData.cierreUseCover === true;
+
+    if (usaPortadaEnCierre && fotosInv[0]) {
+      aplicarCierreFondo(estilo, fotosInv[0], invData.cierreCoverOpacity, "normal");
+    }
+
+    const plantillaId = invData.template;
     if (!plantillaId) return;
 
     const t = await getDoc(doc(db, "templates", plantillaId));
@@ -72,7 +90,6 @@ async function aplicar() {
     const x = t.data();
 
     const c = x.colors || {};
-    const estilo = document.body.style;
     if (esColor(c.fondo)) {
       estilo.setProperty("--fondo", c.fondo);
       if (esOscuro(c.fondo)) document.body.classList.add("tema-oscuro");
@@ -89,13 +106,16 @@ async function aplicar() {
       document.body.classList.add("con-sobre-bg");
       if (x.sobreBgMode === "normal") document.body.classList.add("sobre-bg-normal");
     }
-    if (imgSegura(x.cierreBgImage)) {
-      const opCierre = x.cierreBgOpacity != null && x.cierreBgOpacity !== "" ? Number(x.cierreBgOpacity) : 35;
-      const opVal = Number.isFinite(opCierre) ? Math.min(100, Math.max(0, opCierre)) : 35;
-      estilo.setProperty("--cierre-bg-img", 'url("' + x.cierreBgImage + '")');
-      estilo.setProperty("--cierre-bg-op", String(opVal / 100));
-      document.body.classList.add("con-cierre-bg");
-      if (x.cierreBgMode === "normal") document.body.classList.add("cierre-bg-normal");
+
+    const usaMuestraPortada = !fotosInv.length &&
+      imgSegura(x.sampleImage) &&
+      x.sampleHasText !== true &&
+      (invData.useTemplateCover === true || x.sampleAsCover === true);
+
+    if (usaPortadaEnCierre && !fotosInv[0] && usaMuestraPortada) {
+      aplicarCierreFondo(estilo, x.sampleImage, invData.cierreCoverOpacity, "normal");
+    } else if (!(usaPortadaEnCierre && fotosInv[0]) && imgSegura(x.cierreBgImage)) {
+      aplicarCierreFondo(estilo, x.cierreBgImage, x.cierreBgOpacity, x.cierreBgMode);
     }
 
     // Tipografías y pesos: título principal, títulos de sección, textos, botones y cuenta regresiva
