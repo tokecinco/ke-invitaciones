@@ -12,6 +12,7 @@
     h1,h2{color:#c9a24b}
     input,select,textarea,button{width:100%;padding:12px;margin:5px 0;border:1px solid #d8cbb0;border-radius:10px;font-size:1rem;font-family:inherit;background:#fff}
     input[type=checkbox]{width:auto;margin:0 8px 0 0}
+    input[type=range]{padding:0;height:36px;accent-color:#c9a24b;border:0;background:transparent}
     input:disabled,textarea:disabled{background:#eee}
     textarea{min-height:70px}
     button{background:#c9a24b;color:#fff;border:0;cursor:pointer}
@@ -120,6 +121,11 @@
         <div id="vista-fotos" class="fotos"></div>
         <label class="check"><input id="f-guardar-muestra" type="checkbox">Usar la portada de esta invitación (con título) como muestra de la plantilla</label>
         <img id="vista-muestra-tpl" class="muestra-prev" alt="Vista previa de muestra" hidden>
+        <label class="check"><input id="f-cierre-portada" type="checkbox">Usar la foto de portada también como fondo en "Nos vemos en"</label>
+        <div id="bloque-cierre-op" hidden>
+          <label>Visibilidad de la foto en "Nos vemos en": <b id="v-cierre-portada-op">35%</b></label>
+          <input id="f-cierre-portada-op" type="range" min="5" max="95" step="5" value="35">
+        </div>
         <label class="check"><input id="f-firma" type="checkbox" checked>Mostrar firma de KE Invitaciones al final</label>
         <button id="btn-crear" type="submit">Crear invitación</button>
         <button id="btn-cancelar" class="sec" type="button" hidden>Cancelar edición</button>
@@ -276,6 +282,13 @@
       if (!l.music) $("f-musica").value = "";
     }
     $("f-paquete").addEventListener("change", aplicarLimites);
+
+    function actualizarCierrePortada() {
+      $("bloque-cierre-op").hidden = !$("f-cierre-portada").checked;
+      $("v-cierre-portada-op").textContent = $("f-cierre-portada-op").value + "%";
+    }
+    $("f-cierre-portada").addEventListener("change", actualizarCierrePortada);
+    $("f-cierre-portada-op").addEventListener("input", actualizarCierrePortada);
 
     function slug(t) {
       return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
@@ -729,7 +742,7 @@
           g.drawImage(imIp, W / 2 - 32, iy, 64, 48);
           y = iy + 48 + 56;
         }
-    }
+      }
 
       const honoreeLines = $("f-nombre-lineas").value;
       let tam = 72;
@@ -973,7 +986,7 @@
 
     function mostrarLugar2() { $("bloque-lugar2").hidden = !$("f-lugar2-on").checked; }
     $("f-lugar2-on").addEventListener("change", mostrarLugar2);
-    $("form").addEventListener("reset", () => setTimeout(mostrarLugar2, 0));
+    $("form").addEventListener("reset", () => setTimeout(() => { mostrarLugar2(); actualizarCierrePortada(); }, 0));
 
     function salirDeEdicion() {
       editId = null; pedidoId = null; fotos = []; fotosExistentes = []; muestraGenerada = "";
@@ -984,6 +997,7 @@
       $("btn-crear").textContent = "Crear invitación";
       $("btn-cancelar").hidden = true;
       $("aviso-edicion").hidden = true;
+      actualizarCierrePortada();
       aplicarLimites();
       llenarOrigenFotos();
     }
@@ -1020,6 +1034,10 @@
       $("f-musica").value = x.music || "";
       $("f-firma").checked = x.showBrand !== false;
       $("f-galeria").value = x.galleryType || "";
+      $("f-cierre-portada").checked = x.cierreUseCover === true;
+      const cop = parseInt(x.cierreCoverOpacity, 10);
+      $("f-cierre-portada-op").value = (Number.isFinite(cop) && cop >= 5 && cop <= 95) ? String(cop) : "35";
+      actualizarCierrePortada();
       aplicarLimites();
       llenarOrigenFotos();
       verFotos(fotosExistentes);
@@ -1093,6 +1111,8 @@
         photos: fotosFinal,
         useTemplateCover: false,
         galleryType: $("f-galeria").value,
+        cierreUseCover: $("f-cierre-portada").checked,
+        cierreCoverOpacity: parseInt($("f-cierre-portada-op").value, 10) || 35,
         showBrand: $("f-firma").checked
       };
 
