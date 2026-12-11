@@ -73,7 +73,7 @@ if (sobre && caja && btn && nombre) montar();
 function montar() {
   const link = document.createElement("link");
   link.rel = "stylesheet";
-  link.href = "css/sobre.css?v=2";
+  link.href = "css/sobre.css?v=3";
   document.head.appendChild(link);
 
   const pre = caja.querySelector("p");
