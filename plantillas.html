@@ -13,6 +13,7 @@
     input,select,button{width:100%;padding:12px;margin:5px 0;border:1px solid #d8cbb0;border-radius:10px;font-size:1rem;font-family:inherit;background:#fff}
     input[type=color]{height:48px;padding:4px}
     input[type=checkbox]{width:auto;margin:0 8px 0 0}
+    input[type=range]{padding:0;height:36px;accent-color:#c9a24b;border:0;background:transparent}
     button{background:#c9a24b;color:#fff;border:0;cursor:pointer}
     button.sec{background:#1a1a1a}
     button.rojo{background:#c0392b}
@@ -165,6 +166,32 @@
         <div id="efectos"></div>
         <p class="nota">Los fondos, marcos y efectos se ven en la invitación, no en la muestra de arriba. Guardá y abrí una invitación con esta plantilla para verlos.</p>
 
+        <h2>Fondos de Sobre y Cierre</h2>
+
+        <label>Imagen de fondo del sobre (opcional)</label>
+        <input id="f-sobre-img" type="file" accept="image/*">
+        <img id="v-sobre-img" class="miniatura" alt="" hidden>
+        <button id="btn-quitar-sobre-img" class="rojo" type="button" hidden>Quitar imagen del sobre</button>
+        <label>Visibilidad de imagen del sobre: <b id="v-sobre-op">55%</b></label>
+        <input id="f-sobre-op" type="range" min="0" max="100" step="5" value="55">
+        <label>Estilo de mezcla (sobre)</label>
+        <select id="f-sobre-modo">
+          <option value="adaptar">Adaptar al color de la plantilla (ideal para texturas claras)</option>
+          <option value="normal">Normal (solo transparencia, ideal para fotos)</option>
+        </select>
+
+        <label>Imagen de fondo en "Nos vemos en" (opcional)</label>
+        <input id="f-cierre-img" type="file" accept="image/*">
+        <img id="v-cierre-img" class="miniatura" alt="" hidden>
+        <button id="btn-quitar-cierre-img" class="rojo" type="button" hidden>Quitar imagen de cierre</button>
+        <label>Visibilidad de imagen de cierre: <b id="v-cierre-op">35%</b></label>
+        <input id="f-cierre-op" type="range" min="0" max="100" step="5" value="35">
+        <label>Estilo de mezcla (cierre)</label>
+        <select id="f-cierre-modo">
+          <option value="adaptar">Adaptar al color oscuro del cierre (ideal para texturas)</option>
+          <option value="normal">Normal (solo transparencia, ideal para fotos)</option>
+        </select>
+
         <h2>Secciones</h2>
         <label>Secciones que muestra</label>
         <div id="secciones"></div>
@@ -244,6 +271,10 @@
     let muestra = "";
     let muestraActual = "";
     let sampleHasTextActual = false;
+    let sobreImg = "";
+    let sobreImgActual = "";
+    let cierreImg = "";
+    let cierreImgActual = "";
 
     const esVisible = (x) => x.showHome !== false;
 
@@ -367,7 +398,7 @@
         ipEl.style.mask = mSvg;
       } else {
         ipEl.style.display = "none";
-    }
+      }
       $("v-titulo").style.color = $("c-acento").value;
       $("v-divisor").style.background = $("c-acento").value;
       setVista($("v-bienvenida"), $("f-f-texto").value, $("f-w-texto").value);
@@ -528,7 +559,7 @@
       }
     });
 
-    /* Imagen de muestra */
+    /* Imágenes (muestra, fondo de sobre y fondo de cierre) */
     function comprimir(archivo) {
       return new Promise((ok, mal) => {
         const img = new Image();
@@ -581,6 +612,59 @@
       $("f-msg").textContent = "Imagen de muestra quitada. Tocá Guardar plantilla para aplicar.";
     });
 
+    function actualizarOpSobre() {
+      const val = $("f-sobre-op").value;
+      $("v-sobre-op").textContent = val + "%";
+      $("v-sobre-img").style.opacity = String(Number(val) / 100);
+    }
+    function actualizarOpCierre() {
+      const val = $("f-cierre-op").value;
+      $("v-cierre-op").textContent = val + "%";
+      $("v-cierre-img").style.opacity = String(Number(val) / 100);
+    }
+    $("f-sobre-op").addEventListener("input", actualizarOpSobre);
+    $("f-cierre-op").addEventListener("input", actualizarOpCierre);
+
+    $("f-sobre-img").addEventListener("change", async (e) => {
+      const a = e.target.files[0];
+      if (!a) return;
+      try {
+        sobreImg = await comprimir(a);
+        $("v-sobre-img").src = sobreImg;
+        $("v-sobre-img").hidden = false;
+        $("btn-quitar-sobre-img").hidden = false;
+        actualizarOpSobre();
+      } catch (err) { $("f-msg").textContent = "No se pudo leer la imagen del sobre."; }
+    });
+    $("btn-quitar-sobre-img").addEventListener("click", () => {
+      sobreImg = ""; sobreImgActual = "";
+      $("f-sobre-img").value = "";
+      $("v-sobre-img").src = "";
+      $("v-sobre-img").hidden = true;
+      $("btn-quitar-sobre-img").hidden = true;
+      $("f-msg").textContent = "Imagen del sobre quitada. Tocá Guardar plantilla para aplicar.";
+    });
+
+    $("f-cierre-img").addEventListener("change", async (e) => {
+      const a = e.target.files[0];
+      if (!a) return;
+      try {
+        cierreImg = await comprimir(a);
+        $("v-cierre-img").src = cierreImg;
+        $("v-cierre-img").hidden = false;
+        $("btn-quitar-cierre-img").hidden = false;
+        actualizarOpCierre();
+      } catch (err) { $("f-msg").textContent = "No se pudo leer la imagen de cierre."; }
+    });
+    $("btn-quitar-cierre-img").addEventListener("click", () => {
+      cierreImg = ""; cierreImgActual = "";
+      $("f-cierre-img").value = "";
+      $("v-cierre-img").src = "";
+      $("v-cierre-img").hidden = true;
+      $("btn-quitar-cierre-img").hidden = true;
+      $("f-msg").textContent = "Imagen de cierre quitada. Tocá Guardar plantilla para aplicar.";
+    });
+
     function fijarSelect(id, valor) {
       const sel = $(id);
       const v = valor || "";
@@ -593,6 +677,7 @@
 
     function salirDeEdicion() {
       editId = null; muestra = ""; muestraActual = ""; sampleHasTextActual = false; ultimaCat = null;
+      sobreImg = ""; sobreImgActual = ""; cierreImg = ""; cierreImgActual = "";
       $("form").reset();
       ["f-w-titulo", "f-w-secciones", "f-w-texto", "f-w-boton", "f-w-cuenta"].forEach((id) => { $(id).value = ""; });
       SECCIONES.forEach(([k]) => { $("s-" + k).checked = true; });
@@ -604,6 +689,10 @@
       $("v-muestra").src = "";
       $("v-muestra").hidden = true;
       $("btn-quitar-muestra").hidden = true;
+      $("v-sobre-img").src = ""; $("v-sobre-img").hidden = true; $("btn-quitar-sobre-img").hidden = true;
+      $("f-sobre-op").value = "55"; $("f-sobre-modo").value = "adaptar"; actualizarOpSobre();
+      $("v-cierre-img").src = ""; $("v-cierre-img").hidden = true; $("btn-quitar-cierre-img").hidden = true;
+      $("f-cierre-op").value = "35"; $("f-cierre-modo").value = "adaptar"; actualizarOpCierre();
       $("det-tamanos").open = false;
       $("titulo-form").textContent = "Nueva plantilla";
       $("btn-cancelar").hidden = true;
@@ -672,6 +761,31 @@
         $("btn-quitar-muestra").hidden = false;
       }
       $("f-muestra-portada").checked = !!x.sampleAsCover && !sampleHasTextActual;
+
+      const opOk = (v, def) => {
+        const n = parseInt(v, 10);
+        return Number.isFinite(n) && n >= 0 && n <= 100 ? String(n) : String(def);
+      };
+      $("f-sobre-op").value = opOk(x.sobreBgOpacity, 55);
+      $("f-sobre-modo").value = x.sobreBgMode === "normal" ? "normal" : "adaptar";
+      sobreImgActual = x.sobreBgImage || "";
+      if (sobreImgActual) {
+        $("v-sobre-img").src = sobreImgActual;
+        $("v-sobre-img").hidden = false;
+        $("btn-quitar-sobre-img").hidden = false;
+      }
+      actualizarOpSobre();
+
+      $("f-cierre-op").value = opOk(x.cierreBgOpacity, 35);
+      $("f-cierre-modo").value = x.cierreBgMode === "normal" ? "normal" : "adaptar";
+      cierreImgActual = x.cierreBgImage || "";
+      if (cierreImgActual) {
+        $("v-cierre-img").src = cierreImgActual;
+        $("v-cierre-img").hidden = false;
+        $("btn-quitar-cierre-img").hidden = false;
+      }
+      actualizarOpCierre();
+
       $("titulo-form").textContent = "Editar plantilla: " + id;
       $("btn-cancelar").hidden = false;
       previsualizar();
@@ -722,8 +836,18 @@
         sections: SECCIONES.map(([k]) => k).filter((k) => $("s-" + k).checked),
         sampleImage: imagenMuestra,
         sampleHasText: esMuestraConTexto,
-        sampleAsCover: esMuestraConTexto ? false : $("f-muestra-portada").checked
+        sampleAsCover: esMuestraConTexto ? false : $("f-muestra-portada").checked,
+        sobreBgImage: sobreImg || sobreImgActual || "",
+        sobreBgOpacity: parseInt($("f-sobre-op").value, 10),
+        sobreBgMode: $("f-sobre-modo").value,
+        cierreBgImage: cierreImg || cierreImgActual || "",
+        cierreBgOpacity: parseInt($("f-cierre-op").value, 10),
+        cierreBgMode: $("f-cierre-modo").value
       };
+      if (JSON.stringify(datos).length > 950000) {
+        msg.textContent = "Las imágenes juntas superan el tamaño permitido. Probá con imágenes más livianas.";
+        return;
+      }
       $("btn-guardar").disabled = true;
       msg.textContent = "Guardando...";
       try {
@@ -851,4 +975,4 @@
     }
   </script>
 </body>
-            </html>
+          </html>
