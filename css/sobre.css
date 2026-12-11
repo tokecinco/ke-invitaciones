@@ -7,6 +7,29 @@
     radial-gradient(circle at 50% 42%, var(--suave) 0%, var(--fondo) 68%),
     var(--fondo);
 }
+body.con-sobre-bg #sobre {
+  isolation: isolate;
+}
+body.con-sobre-bg #sobre::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: var(--sobre-bg-img) center / cover no-repeat;
+  opacity: var(--sobre-bg-op, .55);
+  filter: grayscale(1) contrast(1.08);
+  mix-blend-mode: multiply;
+}
+body.con-sobre-bg.tema-oscuro #sobre::before {
+  filter: grayscale(1) brightness(.58) contrast(2.6);
+  mix-blend-mode: screen;
+}
+body.con-sobre-bg.sobre-bg-normal #sobre::before,
+body.con-sobre-bg.tema-oscuro.sobre-bg-normal #sobre::before {
+  filter: none;
+  mix-blend-mode: normal;
+}
 #sobre::after {
   content: "";
   position: absolute;
