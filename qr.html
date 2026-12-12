@@ -64,7 +64,7 @@
     });
 
     function linkDe(id) {
-      return location.origin + location.pathname.replace(/qr\.html$/, "") + "i/" + id;
+      return location.origin + location.pathname.replace(/[^/]*$/, "") + "i/" + encodeURIComponent(id);
     }
 
     async function cargar() {
