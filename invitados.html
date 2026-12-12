@@ -85,6 +85,7 @@
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { enviarPorWhatsapp } from "./js/compartir-wa.js";
 
     const $ = (id) => document.getElementById(id);
     const ADMIN_UID = "Ivb1LtWt6Eb8GkanORvC3C0Qx943";
@@ -168,7 +169,8 @@
       return Array.from(a, (b) => (b % 36).toString(36)).join("");
     }
     function linkDe(inv, gid) {
-      return location.origin + location.pathname.replace(/invitados\.html$/, "") + "i/" + inv + "/" + gid;
+      return location.origin + location.pathname.replace(/invitados\.html$/, "") +
+        "invitacion.html?i=" + encodeURIComponent(inv) + "&g=" + encodeURIComponent(gid);
     }
 
     $("form").addEventListener("submit", async (e) => {
@@ -267,9 +269,11 @@
           const copiar = b("Copiar enlace", "", () =>
             navigator.clipboard.writeText(link).then(() => { copiar.textContent = "Copiado"; }));
           const wa = b("Enviar por WhatsApp", "sec", () => {
-            const texto = "Hola " + x.name + "! Te invito a " + (invitaciones[inv].honoree || "mi evento") +
+            const datosInv = invitaciones[inv] || {};
+            const texto = "Hola " + x.name + "! Te invito a " + (datosInv.honoree || "mi evento") +
               ". Esta es tu invitación personal: " + link;
-            window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
+            const foto = Array.isArray(datosInv.photos) ? datosInv.photos[0] : "";
+            enviarPorWhatsapp({ foto: foto, texto: texto, titulo: datosInv.honoree || "Invitación" });
           });
           const del = b("Eliminar", "rojo", async () => {
             if (!confirm("¿Eliminar a " + x.name + " de la lista? Su enlace dejará de funcionar.")) return;
@@ -290,4 +294,4 @@
     }
   </script>
 </body>
-  </html>
+</html>
