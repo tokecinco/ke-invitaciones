@@ -71,6 +71,19 @@
       </div>
 
       <div class="caja">
+        <h2>Traslado, Alojamiento y Estacionamiento</h2>
+        <p class="nota">Dejá vacío lo que no necesites mostrar en esta invitación.</p>
+        <label>Estacionamiento (opcional)</label>
+        <textarea id="f-log-estacionamiento" style="min-height:70px" maxlength="300" placeholder="Ej: El salón cuenta con estacionamiento privado gratuito sobre calle..."></textarea>
+        <label>Traslado / Cómo llegar (opcional)</label>
+        <textarea id="f-log-traslado" style="min-height:70px" maxlength="300" placeholder="Ej: Combis desde Plaza Independencia a las 20:30 hs / Líneas de colectivo..."></textarea>
+        <label>Alojamiento recomendado (opcional)</label>
+        <textarea id="f-log-alojamiento" style="min-height:70px" maxlength="300" placeholder="Ej: Hotel Central (15% de descuento mencionando el evento)..."></textarea>
+        <label>Enlace de Waze (opcional)</label>
+        <input id="f-log-waze" placeholder="https://waze.com/ul/..." inputmode="url">
+      </div>
+
+      <div class="caja">
         <h2>Playlist de Spotify</h2>
         <label>Enlace de una playlist pública, álbum o canción</label>
         <input id="f-spotify" placeholder="https://open.spotify.com/playlist/...">
@@ -342,6 +355,13 @@
       $("f-it").value = (Array.isArray(x.itinerary) ? x.itinerary : [])
         .map((i) => (i.time ? i.time + "; " : "") + i.title).join("\n");
       $("it-msg").textContent = "";
+
+      const log = x.logistics || {};
+      $("f-log-estacionamiento").value = log.parking || "";
+      $("f-log-traslado").value = log.transport || "";
+      $("f-log-alojamiento").value = log.lodging || "";
+      $("f-log-waze").value = log.wazeUrl || "";
+
       $("f-spotify").value = x.spotify || "";
       $("f-hashtag").value = x.hashtag ? "#" + x.hashtag : "";
 
@@ -685,6 +705,18 @@
       const id = $("sel").value;
       if (!id) return;
 
+      const wazeUrl = $("f-log-waze").value.trim();
+      if (wazeUrl && !/^https:\/\//i.test(wazeUrl)) {
+        $("msg").textContent = "El enlace de Waze debe empezar con https://";
+        return;
+      }
+      const logistics = {
+        parking: $("f-log-estacionamiento").value.trim().slice(0, 300),
+        transport: $("f-log-traslado").value.trim().slice(0, 300),
+        lodging: $("f-log-alojamiento").value.trim().slice(0, 300),
+        wazeUrl: wazeUrl
+      };
+
       const spotify = $("f-spotify").value.trim();
       if (spotify && !/open\.spotify\.com\/(intl-[a-z]{2}\/)?(playlist|album|track|episode|show)\/[A-Za-z0-9]{10,30}/.test(spotify)) {
         $("msg").textContent = "Pegá el enlace de una playlist, álbum o canción de Spotify.";
@@ -731,6 +763,7 @@
       try {
         const datos = {
           itinerary: itinerary,
+          logistics: logistics,
           spotify: spotify,
           hashtag: hashtag,
           photobooth: $("f-fc-activa").checked,
@@ -758,4 +791,4 @@
     });
   </script>
 </body>
-        </html>
+  </html>
