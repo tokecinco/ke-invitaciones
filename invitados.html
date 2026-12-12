@@ -169,8 +169,8 @@
       return Array.from(a, (b) => (b % 36).toString(36)).join("");
     }
     function linkDe(inv, gid) {
-      return location.origin + location.pathname.replace(/invitados\.html$/, "") +
-        "invitacion.html?i=" + encodeURIComponent(inv) + "&g=" + encodeURIComponent(gid);
+      return location.origin + location.pathname.replace(/[^/]*$/, "") +
+        "i/" + encodeURIComponent(inv) + "/" + encodeURIComponent(gid);
     }
 
     $("form").addEventListener("submit", async (e) => {
