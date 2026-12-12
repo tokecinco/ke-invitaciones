@@ -8,7 +8,7 @@ const REDUCIR = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce
 
 const css = document.createElement("link");
 css.rel = "stylesheet";
-css.href = "css/novedades.css";
+css.href = "css/novedades.css?v=2";
 document.head.appendChild(css);
 
 function el(tag, clase, texto) {
@@ -59,6 +59,7 @@ function cuandoListo(fn) {
 function construir(d) {
   const fecha = d.date ? new Date(d.date + "T" + (d.time || "00:00") + ":00") : null;
   itinerario(d);
+  logistica(d);
   playlist(d);
   hashtag(d);
   cierre(d, fecha);
@@ -198,6 +199,61 @@ function itinerario(d) {
   if (sec) sec.insertAdjacentElement("afterend", s);
 
   revelarItinerario(s, items);
+}
+
+/* Traslado, Alojamiento y Estacionamiento (+ Waze) */
+function logistica(d) {
+  const l = d.logistics || {};
+  const parking = String(l.parking || "").trim();
+  const transport = String(l.transport || "").trim();
+  const lodging = String(l.lodging || "").trim();
+  const waze = /^https:\/\//i.test(String(l.wazeUrl || "").trim()) ? String(l.wazeUrl).trim() : "";
+  if (!parking && !transport && !lodging && !waze) return;
+
+  const s = el("section");
+  s.id = "sec-logistica";
+  s.appendChild(icono(
+    '<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3Z"/>' +
+    '<path d="M9 4v13"/><path d="M15 7v13"/>'
+  ));
+  s.appendChild(el("h2", null, "Cómo llegar y estadía"));
+
+  const bloques = [
+    ["Estacionamiento", parking, '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>'],
+    ["Traslado", transport, '<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>'],
+    ["Alojamiento", lodging, '<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>']
+  ].filter(([, txt]) => txt);
+
+  if (bloques.length) {
+    const lista = el("div", "log-lista");
+    bloques.forEach(([tit, txt, svg]) => {
+      const det = document.createElement("details");
+      det.className = "log-item";
+      if (bloques.length === 1) det.open = true;
+      const sum = document.createElement("summary");
+      sum.innerHTML =
+        '<span class="log-ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + svg + '</svg></span>' +
+        '<span class="log-tit"></span>';
+      sum.querySelector(".log-tit").textContent = tit;
+      det.append(sum, el("p", "log-body", txt));
+      lista.appendChild(det);
+    });
+    s.appendChild(lista);
+  }
+
+  if (waze) {
+    const a = el("a", "boton log-waze", "Abrir en Waze");
+    a.href = waze;
+    a.target = "_blank";
+    a.rel = "noopener";
+    s.appendChild(a);
+  }
+
+  const ref = $("fecha-hora");
+  const sec = ref ? ref.closest("section") : null;
+  if (sec) sec.insertAdjacentElement("afterend", s);
+
+  revelarItinerario(s, []);
 }
 
 /* Playlist de Spotify */
