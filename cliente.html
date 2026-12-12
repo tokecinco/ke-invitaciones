@@ -68,6 +68,7 @@
     import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { buscarFuente, cargarFuente } from "./js/fuentes.js?v=4";
+    import { enviarPorWhatsapp, descargarPortada } from "./js/compartir-wa.js";
 
     const $ = (id) => document.getElementById(id);
     const $$ = (n) => "$" + Number(n || 0).toLocaleString("es-AR");
@@ -89,7 +90,7 @@
       return e;
     }
     const base = () => location.origin + location.pathname.replace(/[^/]*$/, "");
-    const linkDe = (id) => base() + "i/" + id;
+    const linkDe = (id) => base() + "invitacion.html?i=" + encodeURIComponent(id);
     const hora = (ts) => ts && ts.toDate
       ? ts.toDate().toLocaleDateString("es-AR", { day: "numeric", month: "short" }) + " " +
         ts.toDate().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) : "";
@@ -211,6 +212,7 @@
       const esPremium = x.package === "premium";
       const conFotocabina = esPremium && x.photobooth !== false;
       const conEspejo = esPremium && x.selfieMirror !== false;
+      const fotoPortada = Array.isArray(x.photos) ? x.photos[0] : "";
 
       const t = h("div", "", "caja");
       t.appendChild(h("b", x.honoree || id));
@@ -224,8 +226,18 @@
           " - Saldo " + $$(Math.max((p.price || 0) - (p.received || 0), 0))
         : "Pago: todavía sin registrar"));
 
-      const bCopiar = h("button", "Copiar enlace");
+      const bWa = h("button", "Enviar por WhatsApp");
+      bWa.onclick = () => {
+        const texto = "¡Hola! Te invito a " + (x.honoree || "mi evento") + ": " + linkDe(id);
+        enviarPorWhatsapp({ foto: fotoPortada, texto: texto, titulo: x.honoree || "Invitación" });
+      };
+      const bCopiar = h("button", "Copiar enlace", "sec");
       bCopiar.onclick = () => navigator.clipboard.writeText(linkDe(id)).then(() => { bCopiar.textContent = "Copiado ✓"; });
+      const bPortada = fotoPortada ? h("button", "Descargar portada", "sec") : null;
+      if (bPortada) {
+        bPortada.onclick = () => descargarPortada(fotoPortada, "portada-" + id + ".jpg");
+      }
+
       const bInv = h("button", "Invitados y pases", "sec");
       const bConf = h("button", "Confirmaciones", "sec");
       const bFoto = h("button", "Fotocabina virtual", "sec");
@@ -233,7 +245,8 @@
       const bHash = h("button", "Hashtag de las fotos", "sec");
       const bLibro = h("button", "Libro de mensajes", "sec");
 
-      t.append(bCopiar);
+      t.append(bWa, bCopiar);
+      if (bPortada) t.append(bPortada);
       if (esPremium || esPase) t.append(bInv);
       t.append(bConf);
       if (conFotocabina) t.append(bFoto);
@@ -355,12 +368,13 @@
               } catch (e) { console.error(e); msg.textContent = "No se pudo guardar."; }
             };
 
-            const link = base() + "i/" + id + "/" + gid;
+            const link = base() + "invitacion.html?i=" + encodeURIComponent(id) + "&g=" + encodeURIComponent(gid);
             const wa = h("button", "Enviar por WhatsApp");
             wa.onclick = () => {
               const t = "Hola " + g.name + "! Te invito a " + (x.honoree || "mi evento") +
                 ". Esta es tu invitación personal con tu pase de acceso: " + link;
-              window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank");
+              const foto = Array.isArray(x.photos) ? x.photos[0] : "";
+              enviarPorWhatsapp({ foto: foto, texto: t, titulo: x.honoree || "Invitación" });
             };
             const cop = h("button", "Copiar enlace", "sec");
             cop.onclick = () => navigator.clipboard.writeText(link).then(() => { cop.textContent = "Copiado ✓"; });
