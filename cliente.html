@@ -90,7 +90,7 @@
       return e;
     }
     const base = () => location.origin + location.pathname.replace(/[^/]*$/, "");
-    const linkDe = (id) => base() + "invitacion.html?i=" + encodeURIComponent(id);
+    const linkDe = (id) => base() + "i/" + encodeURIComponent(id);
     const hora = (ts) => ts && ts.toDate
       ? ts.toDate().toLocaleDateString("es-AR", { day: "numeric", month: "short" }) + " " +
         ts.toDate().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) : "";
@@ -368,7 +368,7 @@
               } catch (e) { console.error(e); msg.textContent = "No se pudo guardar."; }
             };
 
-            const link = base() + "invitacion.html?i=" + encodeURIComponent(id) + "&g=" + encodeURIComponent(gid);
+            const link = base() + "i/" + encodeURIComponent(id) + "/" + encodeURIComponent(gid);
             const wa = h("button", "Enviar por WhatsApp");
             wa.onclick = () => {
               const t = "Hola " + g.name + "! Te invito a " + (x.honoree || "mi evento") +
