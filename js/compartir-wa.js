@@ -1,15 +1,9 @@
-const soportaArchivos = (() => {
-  try {
-    if (!navigator.share || !navigator.canShare) return false;
-    const test = new File([new Uint8Array([1])], "t.jpg", { type: "image/jpeg" });
-    return navigator.canShare({ files: [test] });
-  } catch (e) {
-    return false;
-  }
-})();
+export function enviarPorWhatsapp({ texto }) {
+  window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
+}
 
-function fotoAJpgFile(src, nombre = "invitacion.jpg") {
-  if (!src || !/^(data:image\/|https:\/\/)/i.test(src)) return Promise.resolve(null);
+export function descargarPortada(foto, nombreArchivo = "portada.jpg") {
+  if (!foto || !/^(data:image\/|https:\/\/)/i.test(foto)) return Promise.resolve(false);
   return new Promise((ok) => {
     const im = new Image();
     im.crossOrigin = "anonymous";
@@ -23,56 +17,18 @@ function fotoAJpgFile(src, nombre = "invitacion.jpg") {
         g.fillRect(0, 0, c.width, c.height);
         g.drawImage(im, 0, 0);
         c.toBlob((blob) => {
-          if (!blob) return ok(null);
-          ok(new File([blob], nombre, { type: "image/jpeg" }));
+          if (!blob) return ok(false);
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = nombreArchivo;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          ok(true);
         }, "image/jpeg", 0.9);
-      } catch (e) {
-        ok(null);
-      }
+      } catch (e) { ok(false); }
     };
-    im.onerror = () => ok(null);
-    im.src = src;
+    im.onerror = () => ok(false);
+    im.src = foto;
   });
 }
-
-export async function enviarPorWhatsapp({ foto, texto, titulo }) {
-  const abrirTexto = () => window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank");
-
-  if (!foto || !soportaArchivos) {
-    abrirTexto();
-    return;
-  }
-
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(texto).catch(() => {});
-  }
-
-  const file = await fotoAJpgFile(foto, "invitacion.jpg");
-  if (!file || !navigator.canShare({ files: [file] })) {
-    abrirTexto();
-    return;
-  }
-
-  try {
-    await navigator.share({
-      files: [file],
-      title: titulo || "Invitación",
-      text: texto
-    });
-  } catch (e) {
-    if (e && e.name === "AbortError") return;
-    abrirTexto();
-  }
-}
-
-export async function descargarPortada(foto, nombreArchivo = "portada.jpg") {
-  const file = await fotoAJpgFile(foto, nombreArchivo);
-  if (!file) return false;
-  const url = URL.createObjectURL(file);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = nombreArchivo;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
-  return true;
-          }
