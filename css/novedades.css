@@ -34,6 +34,58 @@
   .it-icono svg { width:36px; height:36px; }
 }
 
+/* Traslado, Alojamiento y Estacionamiento */
+.log-lista { max-width:440px; margin:0 auto; display:flex; flex-direction:column; gap:10px; text-align:left; }
+.log-item {
+  background:var(--suave);
+  border:1px solid color-mix(in srgb, var(--acento) 28%, transparent);
+  border-radius:16px;
+  padding:4px 16px;
+  box-shadow:0 6px 18px rgba(0,0,0,.05);
+}
+.log-item summary {
+  cursor:pointer;
+  list-style:none;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 0;
+  color:var(--texto);
+  font-size:1rem;
+  -webkit-tap-highlight-color:transparent;
+}
+.log-item summary::-webkit-details-marker { display:none; }
+.log-ico {
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  background:color-mix(in srgb, var(--acento) 16%, transparent);
+  color:var(--acento);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+}
+.log-ico svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.log-tit { flex:1; font-weight:bold; letter-spacing:.03em; }
+.log-item summary::after {
+  content:"+";
+  color:var(--acento);
+  font-size:1.25rem;
+  line-height:1;
+  transition:transform .25s ease;
+}
+.log-item[open] summary::after { transform:rotate(45deg); }
+.log-body {
+  margin:0 0 14px;
+  padding-top:10px;
+  border-top:1px solid color-mix(in srgb, var(--acento) 20%, transparent);
+  font-size:.95rem;
+  white-space:pre-line;
+  overflow-wrap:anywhere;
+}
+.log-waze { margin-top:16px; }
+
 /* Playlist y hashtag */
 iframe.spotify { border:0; border-radius:14px; margin:6px 0 4px; box-shadow:0 6px 16px rgba(0,0,0,.12); }
 .hashtag { font-size:1.8rem; color:var(--acento); margin:10px 0 14px; word-break:break-all; }
