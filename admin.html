@@ -152,6 +152,7 @@
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { buscarFuente, cargarFuente } from "./js/fuentes.js?v=4";
     import { ICONOS_PORTADA_SVG } from "./js/opciones-plantillas.js?v=7";
+    import { enviarPorWhatsapp, descargarPortada } from "./js/compartir-wa.js";
 
     const $ = (id) => document.getElementById(id);
     const ADMIN_UID = "Ivb1LtWt6Eb8GkanORvC3C0Qx943";
@@ -296,7 +297,7 @@
     }
     function azar() { return Math.random().toString(36).slice(2, 6); }
     function linkDe(id) {
-      return location.origin + location.pathname.replace(/admin\.html$/, "") + "i/" + id;
+      return location.origin + location.pathname.replace(/admin\.html$/, "") + "invitacion.html?i=" + encodeURIComponent(id);
     }
 
     function comprimir(archivo, esPortada) {
@@ -1241,8 +1242,16 @@
           if (clase) el.className = clase;
           el.onclick = fn; return el;
         };
+        const fotoPortada = Array.isArray(x.photos) ? x.photos[0] : "";
+        const wa = b("Enviar por WhatsApp", "", () => {
+          const texto = "¡Hola! Te comparto la invitación de " + (x.honoree || "tu evento") + ": " + linkDe(id);
+          enviarPorWhatsapp({ foto: fotoPortada, texto: texto, titulo: x.honoree || "Invitación" });
+        });
         const copiar = b("Copiar enlace", "", () =>
           navigator.clipboard.writeText(linkDe(id)).then(() => { copiar.textContent = "Copiado"; }));
+        const descPortada = fotoPortada
+          ? b("Descargar portada", "sec", () => descargarPortada(fotoPortada, "portada-" + id + ".jpg"))
+          : null;
         const conf = document.createElement("a");
         conf.href = "confirmaciones.html?i=" + encodeURIComponent(id);
         conf.textContent = "Ver confirmaciones";
@@ -1255,7 +1264,9 @@
             await updateDoc(doc(db, "invitations", id), { active: !x.active });
             listar();
           }),
+          wa,
           copiar,
+          ...(descPortada ? [descPortada] : []),
           b("Eliminar", "rojo", () => eliminar(id, x)),
           document.createElement("br"), conf);
         cont.appendChild(t);
@@ -1267,4 +1278,4 @@
   </script>
   <script type="module" src="js/plantillas-select.js"></script>
 </body>
-  </html>
+                                                               </html>
