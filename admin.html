@@ -297,7 +297,7 @@
     }
     function azar() { return Math.random().toString(36).slice(2, 6); }
     function linkDe(id) {
-      return location.origin + location.pathname.replace(/admin\.html$/, "") + "invitacion.html?i=" + encodeURIComponent(id);
+      return location.origin + location.pathname.replace(/[^/]*$/, "") + "i/" + encodeURIComponent(id);
     }
 
     function comprimir(archivo, esPortada) {
@@ -1278,4 +1278,4 @@
   </script>
   <script type="module" src="js/plantillas-select.js"></script>
 </body>
-                                                               </html>
+  </html>
