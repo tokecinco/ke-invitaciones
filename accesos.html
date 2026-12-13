@@ -22,9 +22,6 @@
     .fila-cod{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
     .fila-cod button{width:auto;margin:5px 0;padding:12px 14px;white-space:nowrap}
     .aviso{background:#f6dde2;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:.92rem}
-    .cli-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f0e6d2}
-    .cli-item:last-child{border-bottom:0}
-    .cli-item button{margin:0;padding:6px 12px;font-size:.85rem}
     .nota{font-size:.86rem;color:#666;margin:4px 0}
     .msg{min-height:1.4em}
   </style>
@@ -46,14 +43,33 @@
     <p id="admin-aviso" class="aviso" hidden></p>
 
     <div id="contenido">
-      <p>Registrá al cliente con su <b>nombre y código</b> (sin email ni contraseña) para que entre a su panel, o generá el enlace de puerta.</p>
-      <label>Invitación</label>
-      <select id="sel"></select>
-      <p id="msg" class="msg"></p>
-      <div id="bloques"></div>
+      <div class="caja">
+        <h2>Crear cuenta de cliente</h2>
+        <p class="nota">Creá la cuenta con nombre y código (sin email ni contraseña). Podés dejarla sin invitación asignada y vincularla después.</p>
+        <label>Nombre del cliente</label>
+        <input id="c-nombre" type="text" placeholder="Ej: María Pérez" maxlength="60" autocomplete="off">
+        <label>Código de acceso (mínimo 6 letras o números)</label>
+        <div class="fila-cod">
+          <input id="c-codigo" type="text" placeholder="Ej: maria15" maxlength="24" autocomplete="off">
+          <button id="btn-azar" class="sec" type="button">Azar</button>
+        </div>
+        <label>Asignar invitación (opcional)</label>
+        <select id="c-inv"></select>
+        <button id="btn-crear" class="ancho" type="button">Crear cuenta de cliente</button>
+        <p id="c-msg" class="msg"></p>
+      </div>
 
       <h2>Clientes registrados</h2>
-      <div id="registrados" class="caja">Cargando...</div>
+      <p id="msg" class="msg"></p>
+      <div id="clientes">Cargando...</div>
+
+      <h2>Control de acceso (puerta)</h2>
+      <div class="caja">
+        <p class="nota">Para quien controla el ingreso en la fiesta: solo puede escanear QR, ver la lista y registrar ingresos.</p>
+        <label>Invitación</label>
+        <select id="sel-puerta"></select>
+        <div id="bloque-puerta"></div>
+      </div>
     </div>
   </section>
 
@@ -69,6 +85,7 @@
     const CAR = "abcdefghjkmnpqrstuvwxyz23456789";
     let invs = {};
     let secs = {};
+    let codes = {};
 
     $("btn-login").addEventListener("click", async () => {
       $("login-msg").textContent = "Entrando...";
@@ -96,6 +113,7 @@
       }
       $("admin-aviso").hidden = true;
       $("contenido").hidden = false;
+      if (!$("c-codigo").value) $("c-codigo").value = nuevoCodigo(8);
       cargar();
     });
 
@@ -106,227 +124,272 @@
     }
     const base = () => location.origin + location.pathname.replace(/[^/]*$/, "");
     const limpiarCodigo = (c) => String(c || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+    const idsDe = (cData) => {
+      if (!cData) return [];
+      if (Array.isArray(cData.invitationIds)) return cData.invitationIds.filter(Boolean);
+      return cData.invitationId ? [cData.invitationId] : [];
+    };
 
-    async function cargar() {
-      try {
-        const [snap, secSnap] = await Promise.all([
-          getDocs(collection(db, "invitations")),
-          getDocs(collection(db, "secrets"))
-        ]);
-        invs = {};
-        secs = {};
-        snap.forEach((d) => { invs[d.id] = d.data(); });
-        secSnap.forEach((d) => { secs[d.id] = d.data(); });
-
-        const actual = $("sel").value;
-        $("sel").innerHTML = "";
-        Object.keys(invs)
-          .sort((a, b) => (invs[a].honoree || a).localeCompare(invs[b].honoree || b, "es"))
-          .forEach((id) => {
-            const s = secs[id];
-            const o = document.createElement("option");
-            o.value = id;
-            o.textContent = (invs[id].honoree || id) + (s && s.clientName ? " — Cliente: " + s.clientName : "");
-            $("sel").appendChild(o);
-          });
-        const pedida = new URLSearchParams(location.search).get("i");
-        if (actual && invs[actual]) $("sel").value = actual;
-        else if (pedida && invs[pedida]) $("sel").value = pedida;
-
-        pintarRegistrados();
-        if (!snap.size) { $("msg").textContent = "No hay invitaciones."; return; }
-        elegir();
-      } catch (e) {
-        console.error(e);
-        $("msg").textContent = "No se pudieron cargar las invitaciones.";
-      }
-    }
-    $("sel").addEventListener("change", elegir);
-
-    function pintarRegistrados() {
-      const cont = $("registrados");
-      cont.textContent = "";
-      const lista = Object.keys(secs)
-        .filter((id) => invs[id] && secs[id].code)
-        .sort((a, b) => String(secs[a].clientName || a).localeCompare(String(secs[b].clientName || b), "es"));
-
-      if (!lista.length) {
-        cont.textContent = "Todavía no hay clientes registrados con código.";
-        return;
-      }
-      lista.forEach((id) => {
-        const s = secs[id];
-        const fila = document.createElement("div"); fila.className = "cli-item";
-        const info = document.createElement("div");
-        const b = document.createElement("b"); b.textContent = s.clientName || "Sin nombre";
-        const sub = document.createElement("div"); sub.className = "nota";
-        sub.textContent = (invs[id].honoree || id) + " · código: " + s.code;
-        info.append(b, sub);
-
-        const ver = document.createElement("button");
-        ver.type = "button"; ver.className = "sec"; ver.textContent = "Gestionar";
-        ver.onclick = () => {
-          $("sel").value = id;
-          elegir();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        };
-        fila.append(info, ver);
-        cont.appendChild(fila);
-      });
-    }
-
-    async function elegir() {
-      const id = $("sel").value;
-      if (!id) return;
-      $("msg").textContent = "";
-      try {
-        const s = await getDoc(doc(db, "secrets", id));
-        secs[id] = s.exists() ? s.data() : {};
-        const cuentas = await Promise.all([
-          getDocs(query(collection(db, "grants"), where("invitationId", "==", id))),
-          getDocs(query(collection(db, "doorGrants"), where("invitationId", "==", id)))
-        ]);
-        const cont = $("bloques");
-        cont.textContent = "";
-        cont.append(bloqueCliente(id, cuentas[0].size), bloquePuerta(id, cuentas[1].size));
-      } catch (e) {
-        console.error(e);
-        $("msg").textContent = "No se pudo consultar el acceso.";
-      }
-    }
+    $("btn-azar").addEventListener("click", () => { $("c-codigo").value = nuevoCodigo(8); });
 
     function btn(texto, clase, fn) {
       const b = document.createElement("button");
       b.type = "button"; b.textContent = texto; if (clase) b.className = clase; b.onclick = fn; return b;
     }
 
-    function bloqueCliente(id, dispositivos) {
-      const s = secs[id] || {};
-      const codigoActual = s.code || "";
-      const nombreActual = s.clientName || "";
-
-      const c = document.createElement("div"); c.className = "caja";
-      const h = document.createElement("h2"); h.textContent = "Registro del cliente (Panel)";
-      const p = document.createElement("p"); p.className = "nota";
-      p.textContent = "El cliente entra abriendo el enlace de WhatsApp o ingresando este código en cliente.html (no usa email ni contraseña).";
-
-      const lNom = document.createElement("label"); lNom.textContent = "Nombre del cliente";
-      const inpNom = document.createElement("input");
-      inpNom.type = "text"; inpNom.maxLength = 60; inpNom.placeholder = "Ej: María Pérez";
-      inpNom.value = nombreActual;
-
-      const lCod = document.createElement("label"); lCod.textContent = "Código de acceso (mínimo 6 letras o números)";
-      const filaCod = document.createElement("div"); filaCod.className = "fila-cod";
-      const inpCod = document.createElement("input");
-      inpCod.type = "text"; inpCod.maxLength = 24; inpCod.placeholder = "Ej: maria15";
-      inpCod.value = codigoActual || nuevoCodigo(8);
-      const bAzar = btn("Azar", "sec", () => { inpCod.value = nuevoCodigo(8); });
-      filaCod.append(inpCod, bAzar);
-
-      c.append(h, p, lNom, inpNom, lCod, filaCod);
-
-      const guardar = btn(codigoActual ? "Guardar nombre / código" : "Registrar cliente", "ancho", async () => {
-        const nom = inpNom.value.trim();
-        const cod = limpiarCodigo(inpCod.value);
-        if (!nom) { $("msg").textContent = "Escribí el nombre del cliente."; inpNom.focus(); return; }
-        if (cod.length < 6) { $("msg").textContent = "El código debe tener al menos 6 letras o números (sin espacios)."; inpCod.focus(); return; }
-        if (codigoActual && codigoActual !== cod) {
-          if (!confirm("Al cambiar el código, el enlace y código anterior dejan de funcionar. ¿Continuar?")) return;
-        }
-        guardar.disabled = true;
-        $("msg").textContent = "Guardando cliente...";
-        try {
-          const ex = await getDoc(doc(db, "clientCodes", cod));
-          if (ex.exists() && ex.data().invitationId !== id) {
-            $("msg").textContent = "Ese código ya lo usa otra invitación. Elegí uno distinto.";
-            guardar.disabled = false;
-            return;
-          }
-          if (codigoActual && codigoActual !== cod) {
-            const g = await getDocs(query(collection(db, "grants"), where("invitationId", "==", id)));
-            for (const d of g.docs) await deleteDoc(d.ref);
-            await deleteDoc(doc(db, "clientCodes", codigoActual)).catch(() => {});
-          }
-          await setDoc(doc(db, "secrets", id), {
-            code: cod, clientName: nom, updatedAt: serverTimestamp()
-          }, { merge: true });
-          await setDoc(doc(db, "clientCodes", cod), {
-            invitationId: id, clientName: nom, updatedAt: serverTimestamp()
-          });
-          $("msg").textContent = codigoActual ? "Datos del cliente actualizados." : "Cliente registrado con éxito.";
-          await cargar();
-        } catch (e) {
-          console.error(e);
-          $("msg").textContent = "No se pudo guardar. Revisá que las reglas de Firestore estén actualizadas.";
-        }
-        guardar.disabled = false;
-      });
-      c.appendChild(guardar);
-
-      if (codigoActual) {
-        const est = document.createElement("p");
-        est.textContent = "Activo para: " + (nombreActual || "Sin nombre") + " · Código: " + codigoActual +
-          " · Dispositivos conectados: " + dispositivos + ".";
-        const link = base() + "cliente.html?i=" + encodeURIComponent(id) + "&c=" + encodeURIComponent(codigoActual);
-        const inpLink = document.createElement("input"); inpLink.readOnly = true; inpLink.value = link;
-
-        c.append(est, inpLink,
-          btn("Enviar por WhatsApp", "", () => {
-            const t = "Hola " + (nombreActual || "") + "! Este es el acceso a tu panel de KE Invitaciones para ver confirmaciones y administrar tu evento:\n\n" +
-              "Enlace directo: " + link + "\n\n" +
-              "También podés entrar desde " + base() + "cliente ingresando tu código: " + codigoActual;
-            window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank");
-          }),
-          btn("Copiar enlace", "sec", function () {
-            navigator.clipboard.writeText(link).then(() => { this.textContent = "Copiado ✓"; });
-          }),
-          btn("Copiar código", "sec", function () {
-            navigator.clipboard.writeText(codigoActual).then(() => { this.textContent = "Código copiado ✓"; });
-          }),
-          btn("Quitar cliente", "rojo", async () => {
-            if (!confirm("¿Quitar el acceso de " + (nombreActual || "este cliente") + "? Sus enlaces y código dejarán de funcionar.")) return;
-            try {
-              const g = await getDocs(query(collection(db, "grants"), where("invitationId", "==", id)));
-              for (const d of g.docs) await deleteDoc(d.ref);
-              await deleteDoc(doc(db, "clientCodes", codigoActual)).catch(() => {});
-              await updateDoc(doc(db, "secrets", id), { code: deleteField(), clientName: deleteField() });
-              if (!s.doorCode) await deleteDoc(doc(db, "secrets", id));
-              $("msg").textContent = "Cliente y acceso quitados.";
-              await cargar();
-            } catch (e) { console.error(e); $("msg").textContent = "No se pudo quitar el acceso."; }
-          })
-        );
-      }
-
-      return c;
+    function invOrdenadas() {
+      return Object.keys(invs).sort((a, b) => (invs[a].honoree || a).localeCompare(invs[b].honoree || b, "es"));
     }
 
-    function bloquePuerta(id, dispositivos) {
+    function llenarSelectInv(sel, incluirVacio, textoVacio) {
+      const prev = sel.value;
+      sel.innerHTML = "";
+      if (incluirVacio) {
+        const o0 = document.createElement("option");
+        o0.value = ""; o0.textContent = textoVacio || "Sin asignar todavía";
+        sel.appendChild(o0);
+      }
+      invOrdenadas().forEach((id) => {
+        const o = document.createElement("option");
+        o.value = id;
+        o.textContent = (invs[id].honoree || id) + " (" + id + ")";
+        sel.appendChild(o);
+      });
+      if (prev && Array.from(sel.options).some((o) => o.value === prev)) sel.value = prev;
+    }
+
+    async function cargar() {
+      try {
+        const [snap, secSnap, codSnap] = await Promise.all([
+          getDocs(collection(db, "invitations")),
+          getDocs(collection(db, "secrets")),
+          getDocs(collection(db, "clientCodes"))
+        ]);
+        invs = {}; secs = {}; codes = {};
+        snap.forEach((d) => { invs[d.id] = d.data(); });
+        secSnap.forEach((d) => { secs[d.id] = d.data(); });
+        codSnap.forEach((d) => { codes[d.id] = d.data(); });
+
+        // Compatibilidad con códigos anteriores que solo estaban en secrets
+        Object.keys(secs).forEach((invId) => {
+          const s = secs[invId];
+          if (s.code && !codes[s.code]) {
+            codes[s.code] = { clientName: s.clientName || "", invitationIds: [invId], soloSecret: true };
+          }
+        });
+
+        llenarSelectInv($("c-inv"), true, "Sin asignar todavía (crear solo la cuenta)");
+        llenarSelectInv($("sel-puerta"), false);
+        const pedida = new URLSearchParams(location.search).get("i");
+        if (pedida && invs[pedida]) $("sel-puerta").value = pedida;
+
+        pintarClientes();
+        pintarPuerta();
+      } catch (e) {
+        console.error(e);
+        $("clientes").textContent = "No se pudieron cargar los datos.";
+      }
+    }
+
+    async function limpiarGrantsDe(invId) {
+      const g = await getDocs(query(collection(db, "grants"), where("invitationId", "==", invId)));
+      for (const d of g.docs) await deleteDoc(d.ref);
+    }
+
+    async function quitarSecDeInv(invId) {
+      if (!invId) return;
+      await limpiarGrantsDe(invId);
+      const s = secs[invId];
+      if (s) {
+        await updateDoc(doc(db, "secrets", invId), { code: deleteField(), clientName: deleteField() }).catch(() => {});
+        if (!s.doorCode) await deleteDoc(doc(db, "secrets", invId)).catch(() => {});
+      }
+    }
+
+    async function asignarInvACodigo(invId, cod, nom) {
+      if (!invId) return;
+      // Si esa invitación tenía otro código distinto antes, se lo quitamos a ese otro cliente
+      const viejoCod = secs[invId] && secs[invId].code;
+      if (viejoCod && viejoCod !== cod) {
+        await limpiarGrantsDe(invId);
+        if (codes[viejoCod] && !codes[viejoCod].soloSecret) {
+          const restantes = idsDe(codes[viejoCod]).filter((x) => x !== invId);
+          await updateDoc(doc(db, "clientCodes", viejoCod), {
+            invitationIds: restantes, updatedAt: serverTimestamp()
+          }).catch(() => {});
+        }
+      }
+      await setDoc(doc(db, "secrets", invId), {
+        code: cod, clientName: nom, updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+
+    $("btn-crear").addEventListener("click", async () => {
+      const nom = $("c-nombre").value.trim();
+      const cod = limpiarCodigo($("c-codigo").value);
+      const invId = $("c-inv").value;
+      const msg = $("c-msg");
+
+      if (!nom) { msg.textContent = "Escribí el nombre del cliente."; $("c-nombre").focus(); return; }
+      if (cod.length < 6) { msg.textContent = "El código debe tener al menos 6 letras o números (sin espacios)."; $("c-codigo").focus(); return; }
+
+      $("btn-crear").disabled = true;
+      msg.textContent = "Creando cuenta...";
+      try {
+        const ex = await getDoc(doc(db, "clientCodes", cod));
+        if (ex.exists()) {
+          msg.textContent = "Ese código ya existe. Tocá \"Azar\" o escribí otro.";
+          $("btn-crear").disabled = false;
+          return;
+        }
+        if (invId) await asignarInvACodigo(invId, cod, nom);
+        await setDoc(doc(db, "clientCodes", cod), {
+          clientName: nom,
+          invitationIds: invId ? [invId] : [],
+          updatedAt: serverTimestamp()
+        });
+        $("c-nombre").value = "";
+        $("c-codigo").value = nuevoCodigo(8);
+        $("c-inv").value = "";
+        msg.textContent = invId
+          ? "Cuenta creada y vinculada a " + (invs[invId]?.honoree || invId) + "."
+          : "Cuenta de cliente creada (sin invitación asignada todavía).";
+        await cargar();
+      } catch (e) {
+        console.error(e);
+        msg.textContent = "No se pudo crear la cuenta.";
+      }
+      $("btn-crear").disabled = false;
+    });
+
+    function pintarClientes() {
+      const cont = $("clientes");
+      cont.textContent = "";
+      const lista = Object.keys(codes).sort((a, b) =>
+        String(codes[a].clientName || a).localeCompare(String(codes[b].clientName || b), "es"));
+
+      if (!lista.length) {
+        cont.textContent = "Todavía no hay clientes registrados.";
+        return;
+      }
+
+      lista.forEach((cod) => {
+        const cData = codes[cod];
+        const asignadas = idsDe(cData).filter((id) => invs[id]);
+        const invActual = asignadas[0] || "";
+
+        const caja = document.createElement("div"); caja.className = "caja";
+        const tit = document.createElement("b"); tit.textContent = cData.clientName || "Sin nombre";
+        const info = document.createElement("div"); info.className = "nota";
+        info.textContent = "Código: " + cod + " · " + (invActual
+          ? "Invitación: " + (invs[invActual].honoree || invActual)
+          : "Sin invitación asignada");
+
+        const lNom = document.createElement("label"); lNom.textContent = "Nombre";
+        const inpNom = document.createElement("input");
+        inpNom.type = "text"; inpNom.maxLength = 60; inpNom.value = cData.clientName || "";
+
+        const lInv = document.createElement("label"); lInv.textContent = "Invitación asignada";
+        const selInv = document.createElement("select");
+        llenarSelectInv(selInv, true, "Sin invitación asignada");
+        selInv.value = invActual;
+
+        const bGuardar = btn("Guardar cambios", "", async () => {
+          const nomNuevo = inpNom.value.trim();
+          const invNueva = selInv.value;
+          if (!nomNuevo) { $("msg").textContent = "El nombre no puede quedar vacío."; return; }
+          bGuardar.disabled = true;
+          $("msg").textContent = "Guardando...";
+          try {
+            if (invActual && invActual !== invNueva) {
+              await quitarSecDeInv(invActual);
+            }
+            if (invNueva) {
+              await asignarInvACodigo(invNueva, cod, nomNuevo);
+            }
+            await setDoc(doc(db, "clientCodes", cod), {
+              clientName: nomNuevo,
+              invitationIds: invNueva ? [invNueva] : [],
+              updatedAt: serverTimestamp()
+            });
+            $("msg").textContent = "Cambios guardados para " + nomNuevo + ".";
+            await cargar();
+          } catch (e) { console.error(e); $("msg").textContent = "No se pudo guardar."; }
+          bGuardar.disabled = false;
+        });
+
+        const link = invActual
+          ? base() + "cliente.html?i=" + encodeURIComponent(invActual) + "&c=" + encodeURIComponent(cod)
+          : base() + "cliente.html?c=" + encodeURIComponent(cod);
+
+        const bWa = btn("Enviar por WhatsApp", "sec", () => {
+          const nom = cData.clientName || "";
+          const t = invActual
+            ? "Hola " + nom + "! Este es el acceso a tu panel de KE Invitaciones:\n\n" +
+              "Enlace directo: " + link + "\n\n" +
+              "También podés entrar desde " + base() + "cliente con tu código: " + cod
+            : "Hola " + nom + "! Ya registramos tu cuenta en KE Invitaciones.\n\n" +
+              "Podés entrar desde " + base() + "cliente con tu código: " + cod;
+          window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank");
+        });
+
+        const bCopCod = btn("Copiar código", "sec", function () {
+          navigator.clipboard.writeText(cod).then(() => { this.textContent = "Código copiado ✓"; });
+        });
+
+        const bDel = btn("Eliminar cliente", "rojo", async () => {
+          if (!confirm("¿Eliminar la cuenta de " + (cData.clientName || cod) + "? Dejará de tener acceso.")) return;
+          try {
+            for (const invId of idsDe(cData)) await quitarSecDeInv(invId);
+            await deleteDoc(doc(db, "clientCodes", cod)).catch(() => {});
+            $("msg").textContent = "Cliente eliminado.";
+            await cargar();
+          } catch (e) { console.error(e); $("msg").textContent = "No se pudo eliminar."; }
+        });
+
+        caja.append(tit, info, lNom, inpNom, lInv, selInv, bGuardar, bWa, bCopCod);
+        if (invActual) {
+          caja.appendChild(btn("Copiar enlace", "sec", function () {
+            navigator.clipboard.writeText(link).then(() => { this.textContent = "Enlace copiado ✓"; });
+          }));
+        }
+        caja.appendChild(bDel);
+        cont.appendChild(caja);
+      });
+    }
+
+    $("sel-puerta").addEventListener("change", pintarPuerta);
+
+    async function pintarPuerta() {
+      const id = $("sel-puerta").value;
+      const cont = $("bloque-puerta");
+      cont.textContent = "";
+      if (!id) { cont.textContent = "No hay invitaciones."; return; }
       const s = secs[id] || {};
       const codigo = s.doorCode || "";
-      const c = document.createElement("div"); c.className = "caja";
-      const h = document.createElement("h2"); h.textContent = "Control de acceso (puerta)";
-      const p = document.createElement("p"); p.className = "nota";
-      p.textContent = "Para quien controla el ingreso en la fiesta: solo puede escanear QR, ver la lista y registrar ingresos.";
-      c.append(h, p);
+      let dispositivos = 0;
+      try {
+        const q = await getDocs(query(collection(db, "doorGrants"), where("invitationId", "==", id)));
+        dispositivos = q.size;
+      } catch (e) {}
 
       const est = document.createElement("p");
       if (!codigo) {
         est.textContent = "Todavía no tiene código de puerta.";
-        c.append(est, btn("Generar código de puerta", "ancho", async () => {
+        cont.append(est, btn("Generar código de puerta", "ancho", async () => {
           try {
             await setDoc(doc(db, "secrets", id),
               { doorCode: nuevoCodigo(12), updatedAt: serverTimestamp() }, { merge: true });
-            elegir();
+            await cargar();
           } catch (e) { console.error(e); $("msg").textContent = "No se pudo generar el código."; }
         }));
-        return c;
+        return;
       }
 
       est.textContent = "Código activo. Dispositivos que ya entraron: " + dispositivos + ".";
       const link = base() + "acceso.html?i=" + encodeURIComponent(id) + "&d=" + encodeURIComponent(codigo);
       const inp = document.createElement("input"); inp.readOnly = true; inp.value = link;
-      c.append(est, inp,
+      cont.append(est, inp,
         btn("Enviar por WhatsApp", "", () =>
           window.open("https://wa.me/?text=" + encodeURIComponent(
             "Hola! Este es el enlace para controlar el acceso al evento. Abrilo desde tu celular y tocá \"Escanear QR\" en la puerta: " + link
@@ -339,7 +402,7 @@
           try {
             await setDoc(doc(db, "secrets", id),
               { doorCode: nuevoCodigo(12), updatedAt: serverTimestamp() }, { merge: true });
-            elegir();
+            await cargar();
             $("msg").textContent = "Código de puerta cambiado.";
           } catch (e) { console.error(e); $("msg").textContent = "No se pudo cambiar el código."; }
         }),
@@ -350,12 +413,11 @@
             for (const d of g.docs) await deleteDoc(d.ref);
             await updateDoc(doc(db, "secrets", id), { doorCode: deleteField() });
             if (!s.code) await deleteDoc(doc(db, "secrets", id));
-            elegir();
+            await cargar();
             $("msg").textContent = "Acceso de puerta quitado.";
           } catch (e) { console.error(e); $("msg").textContent = "No se pudo quitar el acceso."; }
         })
       );
-      return c;
     }
   </script>
 </body>
