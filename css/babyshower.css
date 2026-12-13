@@ -1,0 +1,59 @@
+/* Antojitos de mamá */
+.bs-antojos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 440px;
+  margin: 14px auto 0;
+}
+.bs-antojo {
+  display: inline-block;
+  background: var(--suave);
+  color: var(--texto);
+  border: 1px solid color-mix(in srgb, var(--acento) 35%, transparent);
+  border-radius: 999px;
+  padding: 8px 15px;
+  font-size: .95rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .05);
+}
+
+/* Juego de predicciones */
+.bs-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 420px;
+  margin: 14px auto 0;
+  text-align: left;
+}
+.bs-etq {
+  display: block;
+  font-size: .86rem;
+  margin: 2px 0 -4px 2px;
+  opacity: .85;
+}
+.bs-teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.bs-team-btn {
+  padding: 12px 8px;
+  border-radius: 12px;
+  border: 1.5px solid color-mix(in srgb, var(--acento) 40%, transparent);
+  background: var(--suave);
+  color: var(--texto);
+  font-size: .96rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform .15s, border-color .2s, background .2s;
+}
+.bs-team-btn.on {
+  background: var(--acento);
+  color: #fff;
+  border-color: var(--acento);
+}
+.bs-team-btn:active { transform: scale(.97); }
+.bs-form .boton { align-self: center; margin-top: 6px; }
+.bs-estado { min-height: 1.4em; text-align: center; font-size: .95rem; margin: 2px 0 0; }
