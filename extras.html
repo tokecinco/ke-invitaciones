@@ -73,6 +73,12 @@
       <div class="caja">
         <h2>Traslado, Alojamiento y Estacionamiento</h2>
         <p class="nota">Dejá vacío lo que no necesites mostrar en esta invitación.</p>
+        <label>Cargar rápido (ejemplo o de otra invitación)</label>
+        <div class="fila-copia">
+          <select id="log-origen"></select>
+          <button id="btn-log-cargar" class="sec" type="button">Cargar</button>
+        </div>
+        <p id="log-msg" class="msg"></p>
         <label>Estacionamiento (opcional)</label>
         <textarea id="f-log-estacionamiento" style="min-height:70px" maxlength="300" placeholder="Ej: El salón cuenta con estacionamiento privado gratuito sobre calle..."></textarea>
         <label>Traslado / Cómo llegar (opcional)</label>
@@ -208,6 +214,13 @@
       ].join("\n")
     };
 
+    const LOGISTICA_EJEMPLO = {
+      parking: "El salón cuenta con estacionamiento privado gratuito.",
+      transport: "Combis de regreso al finalizar la fiesta / Líneas de colectivo cercanas.",
+      lodging: "Hoteles recomendados en la zona (consultanos por tarifas con descuento).",
+      wazeUrl: ""
+    };
+
     const REGALOS_EJEMPLO = [
       "Juego de sábanas",
       "Set de toallas",
@@ -326,6 +339,29 @@
       });
       if (prevIt && Array.from(selIt.options).some((o) => o.value === prevIt)) selIt.value = prevIt;
 
+      // Origen para Traslado, Alojamiento y Estacionamiento
+      const selLog = $("log-origen");
+      const prevLog = selLog.value;
+      selLog.innerHTML = "";
+      const oLog = document.createElement("option");
+      oLog.value = "_ej_log"; oLog.textContent = "Plantilla rápida: Ejemplo general";
+      selLog.appendChild(oLog);
+      otras.forEach((id) => {
+        const l = inv[id].logistics;
+        if (!l || (!l.parking && !l.transport && !l.lodging && !l.wazeUrl)) return;
+        const partes = [
+          l.parking ? "Estac." : "",
+          l.transport ? "Traslado" : "",
+          l.lodging ? "Aloj." : "",
+          l.wazeUrl ? "Waze" : ""
+        ].filter(Boolean);
+        const o = document.createElement("option");
+        o.value = id;
+        o.textContent = (inv[id].honoree || id) + " (" + partes.join(", ") + ")";
+        selLog.appendChild(o);
+      });
+      if (prevLog && Array.from(selLog.options).some((o) => o.value === prevLog)) selLog.value = prevLog;
+
       // Origen para Lista de regalos (plantilla rápida + invitaciones con lista)
       const selReg = $("reg-origen");
       const prevReg = selReg.value;
@@ -361,6 +397,7 @@
       $("f-log-traslado").value = log.transport || "";
       $("f-log-alojamiento").value = log.lodging || "";
       $("f-log-waze").value = log.wazeUrl || "";
+      $("log-msg").textContent = "";
 
       $("f-spotify").value = x.spotify || "";
       $("f-hashtag").value = x.hashtag ? "#" + x.hashtag : "";
@@ -416,6 +453,26 @@
           .map((i) => (i.time ? i.time + "; " : "") + i.title).join("\n");
       }
       $("it-msg").textContent = "Itinerario cargado. Editá si querés y tocá \"Guardar todos los extras\" abajo.";
+    });
+
+    /* Carga rápida de Traslado, Alojamiento y Estacionamiento */
+    $("btn-log-cargar").addEventListener("click", () => {
+      const val = $("log-origen").value;
+      if (!val) return;
+      const hayAlgo = [
+        $("f-log-estacionamiento").value,
+        $("f-log-traslado").value,
+        $("f-log-alojamiento").value,
+        $("f-log-waze").value
+      ].some((t) => t.trim());
+      if (hayAlgo && !confirm("¿Reemplazar los datos actuales de traslado, alojamiento, estacionamiento y Waze?")) return;
+
+      const src = val === "_ej_log" ? LOGISTICA_EJEMPLO : ((inv[val] && inv[val].logistics) || {});
+      $("f-log-estacionamiento").value = src.parking || "";
+      $("f-log-traslado").value = src.transport || "";
+      $("f-log-alojamiento").value = src.lodging || "";
+      $("f-log-waze").value = src.wazeUrl || "";
+      $("log-msg").textContent = "Datos cargados. Editá si querés y tocá \"Guardar todos los extras\" abajo.";
     });
 
     /* Carga rápida de Lista de regalos */
@@ -791,4 +848,4 @@
     });
   </script>
 </body>
-  </html>
+          </html>
