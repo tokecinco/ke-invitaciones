@@ -31,18 +31,21 @@ async function iniciar() {
   try {
     const inv = await getDoc(doc(db, "invitations", idInv));
     if (!inv.exists() || inv.data().active !== true) return;
-    const abierto = inv.data().guestbookOpen === true;
+    const d = inv.data();
+    const abierto = d.guestbookOpen === true;
+    const titulo = String(d.guestbookTitle || "").trim() || "Libro de mensajes";
+    const subtitulo = String(d.guestbookSubtitle || "").trim() || "Dejá unas palabras para los anfitriones.";
 
     let msgs = [];
     try {
       const s = await getDocs(query(collection(db, "wishes"),
         where("invitationId", "==", idInv), where("approved", "==", true)));
-      msgs = s.docs.map((d) => d.data())
+      msgs = s.docs.map((docSnap) => docSnap.data())
         .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)).slice(0, 60);
     } catch (e) { console.error(e); }
 
     if (!abierto && !msgs.length) return;
-    cuandoListo(() => construir(abierto, msgs));
+    cuandoListo(() => construir(abierto, msgs, titulo, subtitulo));
   } catch (e) { console.error(e); }
 }
 
@@ -66,16 +69,17 @@ function tarjeta(m) {
   return c;
 }
 
-function construir(abierto, msgs) {
+function construir(abierto, msgs, titulo, subtitulo) {
+  const esConsejo = /consejo/i.test(titulo);
   const s = el("section");
   s.id = "sec-libro";
   const ic = el("div", "icono");
   ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
     '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>';
-  s.append(ic, el("h2", null, "Libro de mensajes"));
+  s.append(ic, el("h2", null, titulo));
 
   if (abierto) {
-    s.appendChild(el("p", null, "Dejá unas palabras para los anfitriones."));
+    s.appendChild(el("p", null, subtitulo));
     const f = el("form", "libro-form");
     f.noValidate = true;
     const nombre = document.createElement("input");
@@ -83,8 +87,9 @@ function construir(abierto, msgs) {
     const rsvp = $("r-nombre");
     if (rsvp && rsvp.value) nombre.value = rsvp.value;
     const texto = document.createElement("textarea");
-    texto.placeholder = "Tu mensaje o dedicatoria"; texto.maxLength = 400;
-    const b = el("button", "boton", "Enviar dedicatoria");
+    texto.placeholder = esConsejo ? "Tu consejo o dedicatoria" : "Tu mensaje o dedicatoria";
+    texto.maxLength = 400;
+    const b = el("button", "boton", esConsejo ? "Enviar consejo" : "Enviar dedicatoria");
     b.type = "submit";
     const estado = el("p", "libro-estado");
     f.append(nombre, texto, b, estado);
@@ -92,7 +97,7 @@ function construir(abierto, msgs) {
       e.preventDefault();
       const n = nombre.value.trim(), m = texto.value.trim();
       if (!n) { estado.textContent = "Escribí tu nombre."; return; }
-      if (!m) { estado.textContent = "Escribí tu mensaje."; return; }
+      if (!m) { estado.textContent = esConsejo ? "Escribí tu consejo." : "Escribí tu mensaje."; return; }
       if (enviados() >= MAX_DISPOSITIVO) { estado.textContent = "Ya enviaste varios mensajes desde este celular. ¡Gracias!"; return; }
       b.disabled = true;
       estado.textContent = "Enviando...";
@@ -102,7 +107,7 @@ function construir(abierto, msgs) {
         });
         sumar();
         texto.value = "";
-        estado.textContent = "¡Gracias! Tu mensaje se publicará cuando los anfitriones lo aprueben.";
+        estado.textContent = "¡Gracias! Se publicará cuando los anfitriones lo aprueben.";
       } catch (err) {
         console.error(err);
         estado.textContent = "No se pudo enviar. Intentá de nuevo.";
@@ -117,7 +122,7 @@ function construir(abierto, msgs) {
     msgs.slice(0, VISIBLES).forEach((m) => lista.appendChild(tarjeta(m)));
     s.appendChild(lista);
     if (msgs.length > VISIBLES) {
-      const mas = el("button", "boton libro-mas", "Ver todos los mensajes (" + msgs.length + ")");
+      const mas = el("button", "boton libro-mas", "Ver todos (" + msgs.length + ")");
       mas.type = "button";
       mas.addEventListener("click", () => {
         msgs.slice(VISIBLES).forEach((m) => lista.appendChild(tarjeta(m)));
