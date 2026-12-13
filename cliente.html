@@ -134,6 +134,7 @@
     const params = new URLSearchParams(location.search);
     const idCod = params.get("i");
     const codigo = params.get("c");
+    const KEY_COD = "ke-cli-cod";
     let entrandoManual = false;
 
     function h(tag, texto, clase) {
@@ -145,6 +146,15 @@
     const base = () => location.origin + location.pathname.replace(/[^/]*$/, "");
     const linkDe = (id) => base() + "i/" + encodeURIComponent(id);
     const limpiarCodigo = (c) => String(c || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+    const idsDe = (cData) => {
+      if (!cData) return [];
+      if (Array.isArray(cData.invitationIds)) return cData.invitationIds.filter(Boolean);
+      return cData.invitationId ? [cData.invitationId] : [];
+    };
+    const guardarCodLocal = (c) => { try { localStorage.setItem(KEY_COD, c); } catch (e) {} };
+    const leerCodLocal = () => { try { return limpiarCodigo(localStorage.getItem(KEY_COD) || ""); } catch (e) { return ""; } };
+    const borrarCodLocal = () => { try { localStorage.removeItem(KEY_COD); } catch (e) {} };
+
     const hora = (ts) => ts && ts.toDate
       ? ts.toDate().toLocaleDateString("es-AR", { day: "numeric", month: "short" }) + " " +
         ts.toDate().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) : "";
@@ -221,12 +231,14 @@
           entrandoManual = false;
           return;
         }
-        const { invitationId, clientName } = cSnap.data();
-        history.replaceState(null, "", location.pathname + "?i=" + encodeURIComponent(invitationId) + "&c=" + encodeURIComponent(cod));
+        const cData = cSnap.data();
+        const ids = idsDe(cData);
+        const urlNueva = location.pathname + (ids[0] ? "?i=" + encodeURIComponent(ids[0]) + "&c=" : "?c=") + encodeURIComponent(cod);
+        history.replaceState(null, "", urlNueva);
         if (auth.currentUser.isAnonymous) {
-          await cargarPorCodigo(auth.currentUser, invitationId, cod, clientName, false);
+          await cargarPorCodigo(auth.currentUser, ids[0] || "", cod, false, null);
         } else {
-          await cargarVistaAdmin(invitationId, cod, clientName);
+          await cargarVistaAdmin(ids[0] || "", cod);
         }
       } catch (e) {
         console.error(e);
@@ -242,6 +254,7 @@
 
     $("btn-salir").addEventListener("click", async () => {
       cerrarModal();
+      borrarCodLocal();
       const u = auth.currentUser;
       if (u && !u.isAnonymous) {
         history.replaceState(null, "", location.pathname);
@@ -261,7 +274,7 @@
     onAuthStateChanged(auth, async (u) => {
       if (entrandoManual) return;
 
-      if (idCod && codigo) {
+      if (codigo) {
         const codLimpio = limpiarCodigo(codigo);
         if (!u) {
           $("acceso").hidden = true;
@@ -275,9 +288,9 @@
           return;
         }
         if (u.isAnonymous) {
-          await cargarPorCodigo(u, idCod, codLimpio, "", false);
+          await cargarPorCodigo(u, idCod || "", codLimpio, false, null);
         } else {
-          await cargarVistaAdmin(idCod, codLimpio, "");
+          await cargarVistaAdmin(idCod || "", codLimpio);
         }
         return;
       }
@@ -292,7 +305,12 @@
         return;
       }
 
-      // Usuario anónimo volviendo directo a /cliente sin parámetros: buscar su acceso guardado
+      // Usuario anónimo volviendo directo a /cliente sin parámetros
+      const codGuardado = leerCodLocal();
+      if (codGuardado) {
+        await cargarPorCodigo(u, "", codGuardado, true, null);
+        return;
+      }
       try {
         const gs = await getDocs(query(collection(db, "grants"), where("uid", "==", u.uid)));
         if (gs.empty) {
@@ -302,97 +320,153 @@
         const ultimo = gs.docs
           .map((d) => ({ ref: d.ref, ...d.data() }))
           .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))[0];
-        await cargarPorCodigo(u, ultimo.invitationId, ultimo.code, "", true, ultimo.ref);
+        await cargarPorCodigo(u, ultimo.invitationId, ultimo.code, true, ultimo.ref);
       } catch (e) {
         console.error(e);
         mostrarAcceso("", false);
       }
     });
 
-    async function cargarPorCodigo(u, invId, cod, nomConocido, desdeGuardado, grantRef) {
+    function pintarSinInvitacion(cont, recargarFn) {
+      cont.textContent = "";
+      const c = h("div", "", "caja");
+      c.appendChild(h("b", "Cuenta activa"));
+      c.appendChild(h("p", "Todavía no tenés una invitación asignada a tu código. Apenas esté lista te la vinculamos acá."));
+      const b = h("button", "↻ Actualizar");
+      b.type = "button";
+      b.onclick = recargarFn;
+      c.appendChild(b);
+      cont.appendChild(c);
+    }
+
+    async function cargarPorCodigo(u, invIdParam, cod, desdeGuardado, grantRef) {
       $("acceso").hidden = true;
       $("panel").hidden = false;
       $("modo").textContent = "Cargando tu panel...";
       const cont = $("lista");
       cont.textContent = "Cargando...";
 
-      let clientName = nomConocido || "";
-      if (!clientName && cod) {
+      let clientName = "";
+      let ids = [];
+      let existeEnCodes = false;
+
+      if (cod) {
         try {
           const cs = await getDoc(doc(db, "clientCodes", cod));
-          if (cs.exists() && cs.data().invitationId === invId) clientName = cs.data().clientName || "";
+          if (cs.exists()) {
+            existeEnCodes = true;
+            clientName = cs.data().clientName || "";
+            ids = idsDe(cs.data());
+          }
         } catch (e) {}
       }
 
-      try {
-        await setDoc(doc(db, "grants", u.uid + "_" + invId), {
-          invitationId: invId, code: cod, uid: u.uid, createdAt: serverTimestamp()
-        });
-      } catch (e) {
-        console.error(e);
-        if (desdeGuardado && grantRef) await deleteDoc(grantRef).catch(() => {});
-        mostrarAcceso(
-          desdeGuardado
-            ? "Tu código anterior ya no está vigente. Ingresá tu código actual."
-            : "El código no es válido o ya no está vigente. Pedile uno nuevo al administrador.",
-          false
-        );
+      if (!existeEnCodes) {
+        if (invIdParam) {
+          ids = [invIdParam];
+        } else {
+          borrarCodLocal();
+          if (desdeGuardado && grantRef) await deleteDoc(grantRef).catch(() => {});
+          mostrarAcceso(
+            desdeGuardado
+              ? "Tu código anterior ya no está vigente. Ingresá tu código actual."
+              : "El código no es válido o ya no está vigente. Pedile uno nuevo al administrador.",
+            false
+          );
+          return;
+        }
+      }
+
+      guardarCodLocal(cod);
+      $("modo").textContent = clientName ? "Hola, " + clientName : "Panel de tu invitación";
+      $("btn-salir").textContent = "Salir / Cambiar código";
+
+      if (!ids.length) {
+        pintarSinInvitacion(cont, () => cargarPorCodigo(u, "", cod, false, null));
         return;
       }
 
-      try {
-        const s = await getDoc(doc(db, "invitations", invId));
-        if (!s.exists()) {
-          mostrarAcceso("No se encontró la invitación.", false);
+      const tarjetas = [];
+      let falloPermiso = false;
+      for (const invId of ids) {
+        try {
+          await setDoc(doc(db, "grants", u.uid + "_" + invId), {
+            invitationId: invId, code: cod, uid: u.uid, createdAt: serverTimestamp()
+          });
+          const s = await getDoc(doc(db, "invitations", invId));
+          if (!s.exists()) continue;
+          let p = null;
+          try {
+            const ps = await getDoc(doc(db, "payments", invId));
+            if (ps.exists()) p = ps.data();
+          } catch (e) { console.error(e); }
+          tarjetas.push(tarjeta(invId, s.data(), p));
+        } catch (e) {
+          console.error(e);
+          falloPermiso = true;
+        }
+      }
+
+      if (!tarjetas.length) {
+        if (falloPermiso) {
+          borrarCodLocal();
+          if (desdeGuardado && grantRef) await deleteDoc(grantRef).catch(() => {});
+          mostrarAcceso(
+            desdeGuardado
+              ? "Tu código anterior ya no está vigente. Ingresá tu código actual."
+              : "El código no es válido o ya no está vigente. Pedile uno nuevo al administrador.",
+            false
+          );
           return;
         }
-        let p = null;
-        try {
-          const ps = await getDoc(doc(db, "payments", invId));
-          if (ps.exists()) p = ps.data();
-        } catch (e) { console.error(e); }
-
-        $("modo").textContent = clientName ? "Hola, " + clientName : "Panel de tu invitación";
-        $("btn-salir").textContent = "Salir / Cambiar código";
-        cont.textContent = "";
-        cont.appendChild(tarjeta(invId, s.data(), p));
-      } catch (e) {
-        console.error(e);
-        if (desdeGuardado && grantRef) await deleteDoc(grantRef).catch(() => {});
-        mostrarAcceso("El acceso ya no está vigente. Ingresá un código válido.", false);
+        pintarSinInvitacion(cont, () => cargarPorCodigo(u, "", cod, false, null));
+        return;
       }
+
+      cont.textContent = "";
+      tarjetas.forEach((t) => cont.appendChild(t));
     }
 
-    async function cargarVistaAdmin(invId, cod, nomConocido) {
+    async function cargarVistaAdmin(invIdParam, cod) {
       $("acceso").hidden = true;
       $("panel").hidden = false;
       $("modo").textContent = "Cargando vista previa...";
       const cont = $("lista");
       cont.textContent = "Cargando...";
 
-      let clientName = nomConocido || "";
-      if (!clientName && cod) {
+      let clientName = "";
+      let ids = invIdParam ? [invIdParam] : [];
+      if (cod) {
         try {
           const cs = await getDoc(doc(db, "clientCodes", cod));
-          if (cs.exists()) clientName = cs.data().clientName || "";
+          if (cs.exists()) {
+            clientName = cs.data().clientName || "";
+            ids = idsDe(cs.data());
+          }
         } catch (e) {}
       }
 
+      $("modo").textContent = (clientName ? "Hola, " + clientName + " · " : "") + "Vista previa (admin)";
+      $("btn-salir").textContent = "Probar otro código";
+
+      if (!ids.length) {
+        pintarSinInvitacion(cont, () => cargarVistaAdmin("", cod));
+        return;
+      }
+
       try {
-        const s = await getDoc(doc(db, "invitations", invId));
-        if (!s.exists()) {
-          mostrarAcceso("No se encontró esa invitación.", true);
-          return;
-        }
-        let p = null;
-        try {
-          const ps = await getDoc(doc(db, "payments", invId));
-          if (ps.exists()) p = ps.data();
-        } catch (e) {}
-        $("modo").textContent = (clientName ? "Hola, " + clientName + " · " : "") + "Vista previa (admin)";
-        $("btn-salir").textContent = "Probar otro código";
         cont.textContent = "";
-        cont.appendChild(tarjeta(invId, s.data(), p));
+        for (const invId of ids) {
+          const s = await getDoc(doc(db, "invitations", invId));
+          if (!s.exists()) continue;
+          let p = null;
+          try {
+            const ps = await getDoc(doc(db, "payments", invId));
+            if (ps.exists()) p = ps.data();
+          } catch (e) {}
+          cont.appendChild(tarjeta(invId, s.data(), p));
+        }
+        if (!cont.children.length) pintarSinInvitacion(cont, () => cargarVistaAdmin("", cod));
       } catch (e) {
         console.error(e);
         mostrarAcceso("No se pudo abrir esta invitación con tu sesión actual.", true);
