@@ -28,8 +28,9 @@ async function iniciar() {
     const pay = https(d.giftPayUrl) ? d.giftPayUrl : "";
     const lista = (Array.isArray(d.giftList) ? d.giftList : [])
       .filter((g) => g && typeof g.name === "string" && g.name.trim()).slice(0, 20);
-    if (!alias && !pay && !lista.length) return;
-    cuandoListo(() => construir(d, alias, pay, lista));
+    const titulo = String(d.giftTitle || "").trim();
+    if (!alias && !pay && !lista.length && !titulo) return;
+    cuandoListo(() => construir(d, alias, pay, lista, titulo));
   } catch (e) { console.error(e); }
 }
 
@@ -46,16 +47,20 @@ function cuandoListo(fn) {
   }, 150);
 }
 
-function construir(d, alias, pay, lista) {
+function construir(d, alias, pay, lista, titulo) {
   let s = $("sec-regalo");
   if (!s) {
+    if (!alias && !pay && !lista.length) return;
     s = el("section");
     s.id = "sec-regalo";
-    s.appendChild(el("h2", null, "Regalo"));
+    s.appendChild(el("h2", null, titulo || "Regalo"));
     const r = $("form-rsvp");
     const ref = r ? r.closest("section") : null;
     if (!ref) return;
     ref.insertAdjacentElement("beforebegin", s);
+  } else if (titulo) {
+    const h2 = s.querySelector("h2");
+    if (h2) h2.textContent = titulo;
   }
 
   if (alias) {
@@ -85,10 +90,13 @@ function construir(d, alias, pay, lista) {
   }
 
   if (lista.length) {
+    const esBaby = /beb[eé]/i.test(titulo);
+    const btnTxt = String(d.giftListLabel || "").trim() || (esBaby ? "Ver lista de regalos sugeridos" : "Ver lista de regalos");
+    const modTit = esBaby ? "Regalos sugeridos para el bebé" : "Lista de regalos";
     const b = el("div", "regalo-bloque");
-    const boton = el("button", "boton", "Ver lista de regalos");
+    const boton = el("button", "boton", btnTxt);
     boton.type = "button";
-    boton.addEventListener("click", () => abrirLista(lista));
+    boton.addEventListener("click", () => abrirLista(lista, modTit));
     b.appendChild(boton);
     s.appendChild(b);
   }
@@ -106,7 +114,7 @@ function guardarMia(id) {
   } catch (e) {}
 }
 
-async function abrirLista(lista) {
+async function abrirLista(lista, modTit = "Lista de regalos") {
   let reservados = new Set();
 
   const fondo = el("div", "modal-regalos");
@@ -115,7 +123,7 @@ async function abrirLista(lista) {
   const x = el("button", "cerrar", "×");
   x.type = "button";
   x.setAttribute("aria-label", "Cerrar");
-  cab.append(el("h3", null, "Lista de regalos"), x);
+  cab.append(el("h3", null, modTit), x);
   const ul = el("ul", "regalo-lista");
   const aviso = el("p", "hoja-aviso");
   hoja.append(cab, el("p", "hoja-ayuda", "Reservá un regalo para que no se repita."), ul, aviso);
