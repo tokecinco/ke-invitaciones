@@ -17,23 +17,53 @@
     button.rojo{background:#c0392b}
     a{color:#c9a24b}
     label.etq{display:block;font-size:.85rem;margin-top:6px}
-    .caja{background:#fff;border:1px solid #eadfc8;border-radius:12px;padding:12px;margin:12px 0}
-    .caja button{width:auto;padding:8px 12px;margin:4px 4px 0 0;font-size:.9rem}
-    .panelx{border-top:1px dashed #d8cbb0;margin-top:10px;padding-top:6px}
-    .panelx form button{width:100%;padding:12px;font-size:1rem}
+    .caja{background:#fff;border:1px solid #eadfc8;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 6px 18px rgba(0,0,0,.04)}
+    .cab-inv{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+    .cab-inv b{font-size:1.18rem;color:#1a1a1a}
+    .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:bold}
+    .badge.on{background:#dff3e4;color:#1f6f36}
+    .badge.off{background:#f8dfdf;color:#a93226}
+    .meta-inv{font-size:.88rem;color:#666;margin:4px 0 6px}
+    .link-inv{display:block;font-size:.88rem;word-break:break-all;margin-bottom:10px}
+    .pago-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+    .pago-item{background:#fffaf3;border:1px solid #eadfc8;border-radius:10px;padding:8px 6px;text-align:center;font-size:.76rem;color:#666}
+    .pago-item b{display:block;font-size:.95rem;color:#8a6a1f;margin-top:2px}
+    .pago-estado{font-size:.86rem;color:#555;margin:4px 0 10px}
+    .acciones-top{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+    .acciones-top button{margin:0;padding:11px 10px;font-size:.92rem}
+    .herramientas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding-top:14px;border-top:1px dashed #eadfc8}
+    .tool-btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fffaf3;color:#1a1a1a;border:1px solid #eadfc8;border-radius:12px;padding:12px;margin:0;cursor:pointer;transition:border-color .2s,transform .15s}
+    .tool-btn:active{transform:scale(.98)}
+    .tool-ico{width:30px;height:30px;border-radius:8px;background:#f6dde2;color:#8a6a1f;display:inline-flex;align-items:center;justify-content:center;margin-bottom:2px}
+    .tool-ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .tool-btn strong{font-size:.92rem;color:#1a1a1a;font-weight:bold;line-height:1.2}
+    .tool-btn small{font-size:.76rem;color:#666;line-height:1.25}
+    .modal-sec{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+    @media (min-width:600px){.modal-sec{align-items:center;padding:16px}}
+    .modal-caja{background:#fffaf3;width:100%;max-width:560px;max-height:90vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+    @media (min-width:600px){.modal-caja{border-radius:20px;max-height:86vh}}
+    .modal-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:#fff;border-bottom:1px solid #eadfc8}
+    .modal-cab h2{margin:0;font-size:1.18rem;color:#8a6a1f}
+    .modal-cerrar{width:36px;height:36px;margin:0;padding:0;border-radius:50%;background:#f6dde2;color:#1a1a1a;font-size:1.4rem;line-height:1;flex:0 0 auto}
+    .modal-cuerpo{padding:14px 16px 26px;overflow-y:auto;flex:1}
+    .modal-cuerpo button{width:auto;padding:8px 12px;margin:4px 4px 0 0;font-size:.9rem}
+    .modal-cuerpo form button{width:100%;padding:12px;margin:6px 0;font-size:1rem}
     .fila-dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .fila-busq{display:flex;gap:8px;align-items:center;margin:8px 0}
+    .fila-busq input{flex:1;margin:0}
+    .fila-busq button{margin:0;white-space:nowrap;padding:12px}
     .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}
     .stat{background:#f6dde2;border-radius:10px;padding:8px;text-align:center;font-size:.8rem}
     .stat b{display:block;font-size:1.3rem;color:#8a6a1f}
-    .resp{border-left:5px solid #4caf50;padding:6px 10px;margin:6px 0;background:#fffdf8}
+    .resp{border-left:5px solid #4caf50;padding:8px 10px;margin:6px 0;background:#fff;border-radius:8px}
     .resp.no{border-left-color:#c0392b}
-    .msj{border-left:5px solid #e0a800;padding:6px 10px;margin:6px 0;background:#fffdf8}
+    .msj{border-left:5px solid #e0a800;padding:8px 10px;margin:6px 0;background:#fff;border-radius:8px}
     .msj.ok{border-left-color:#2e9e57}
     .msj p{margin:4px 0;white-space:pre-wrap}
-    .inv{border:1px solid #eadfc8;border-left:5px solid #ccc;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fffdf8}
+    .inv{border:1px solid #eadfc8;border-left:5px solid #ccc;border-radius:10px;padding:10px;margin:8px 0;background:#fff}
     .inv.si{border-left-color:#4caf50}
     .inv.no{border-left-color:#c0392b}
-    .fc-foto{display:flex;gap:10px;align-items:flex-start;border:1px solid #eadfc8;border-radius:10px;padding:8px;margin:8px 0;background:#fffdf8}
+    .fc-foto{display:flex;gap:10px;align-items:flex-start;border:1px solid #eadfc8;border-radius:10px;padding:8px;margin:8px 0;background:#fff}
     .fc-foto img{width:68px;height:68px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:#eee}
     .fc-foto-info{flex:1;min-width:0}
     .fc-foto-info p{margin:3px 0;font-size:.9rem;font-style:italic;overflow-wrap:anywhere}
@@ -61,6 +91,18 @@
     <div id="lista"></div>
   </section>
 
+  <div id="panel-stash" hidden></div>
+
+  <div id="modal-sec" class="modal-sec" hidden aria-modal="true" role="dialog">
+    <div class="modal-caja">
+      <div class="modal-cab">
+        <h2 id="modal-tit"></h2>
+        <button id="modal-cerrar" class="modal-cerrar" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="modal-cuerpo" class="modal-cuerpo"></div>
+    </div>
+  </div>
+
   <script type="module">
     import { db, auth } from "./js/firebase.js";
     import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously, onAuthStateChanged, signOut }
@@ -68,7 +110,7 @@
     import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { buscarFuente, cargarFuente } from "./js/fuentes.js?v=4";
-    import { enviarPorWhatsapp, descargarPortada } from "./js/compartir-wa.js";
+    import { enviarPorWhatsapp } from "./js/compartir-wa.js";
 
     const $ = (id) => document.getElementById(id);
     const $$ = (n) => "$" + Number(n || 0).toLocaleString("es-AR");
@@ -78,6 +120,14 @@
       cumple: { fondo: "#fff6e0", texto: "#1a1a1a", acento: "#e8833a", font: "'Trebuchet MS', sans-serif" },
       quince: { fondo: "#fdf0f4", texto: "#1a1a1a", acento: "#b8860b", font: "Georgia, serif" },
       boda:   { fondo: "#ffffff", texto: "#1a1a1a", acento: "#c9a24b", font: "Georgia, serif" }
+    };
+    const ICONOS_TOOL = {
+      inv: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      conf: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+      foto: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.5"/>',
+      espejo: '<rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M10 7.5l3-3"/><path d="M10 11l4.5-4.5"/>',
+      hash: '<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>',
+      libro: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>'
     };
     const params = new URLSearchParams(location.search);
     const idCod = params.get("i");
@@ -96,6 +146,46 @@
         ts.toDate().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) : "";
     const limpiarTag = (t) => String(t || "").replace(/^#+/, "").replace(/[^\p{L}\p{N}_]/gu, "").slice(0, 40);
     const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    /* Ventana flotante única para todas las secciones */
+    function guardarPanelActual() {
+      const cuerpo = $("modal-cuerpo");
+      const stash = $("panel-stash");
+      while (cuerpo.firstChild) {
+        cuerpo.firstChild.hidden = true;
+        stash.appendChild(cuerpo.firstChild);
+      }
+    }
+    function abrirModal(titulo, panelEl, alAbrir) {
+      guardarPanelActual();
+      $("modal-tit").textContent = titulo;
+      panelEl.hidden = false;
+      $("modal-cuerpo").appendChild(panelEl);
+      $("modal-sec").hidden = false;
+      $("modal-cuerpo").scrollTop = 0;
+      document.body.style.overflow = "hidden";
+      if (alAbrir) alAbrir();
+    }
+    function cerrarModal() {
+      if ($("modal-sec").hidden) return;
+      guardarPanelActual();
+      $("modal-sec").hidden = true;
+      document.body.style.overflow = "";
+    }
+    $("modal-cerrar").addEventListener("click", cerrarModal);
+    $("modal-sec").addEventListener("click", (e) => { if (e.target === $("modal-sec")) cerrarModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarModal(); });
+
+    function botonTool(iconoKey, titulo, subtitulo, alTocar) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tool-btn";
+      const ic = h("span", "", "tool-ico");
+      ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONOS_TOOL[iconoKey] || "") + "</svg>";
+      b.append(ic, h("strong", titulo), h("small", subtitulo));
+      b.addEventListener("click", alTocar);
+      return b;
+    }
 
     function errorAuth(e) {
       const c = (e && e.code) || "";
@@ -124,6 +214,7 @@
       } catch (e) { $("acc-msg").textContent = errorAuth(e); }
     });
     $("btn-salir").addEventListener("click", () => {
+      cerrarModal();
       signOut(auth).then(() => { location.href = location.pathname; });
     });
 
@@ -215,65 +306,87 @@
       const fotoPortada = Array.isArray(x.photos) ? x.photos[0] : "";
 
       const t = h("div", "", "caja");
-      t.appendChild(h("b", x.honoree || id));
-      t.appendChild(h("div", (x.active ? "Publicada" : "No publicada") + " - " + (x.date || "") +
-        " - Paquete " + (ETIQ_PAQ[x.package] || "Esencial")));
-      const a = h("a", linkDe(id));
-      a.href = linkDe(id); a.target = "_blank"; a.style.wordBreak = "break-all";
-      t.appendChild(a);
-      t.appendChild(h("p", p
-        ? "Pago: " + (ETIQ[p.status] || p.status) + " - Cobrado " + $$(p.received) + " de " + $$(p.price) +
-          " - Saldo " + $$(Math.max((p.price || 0) - (p.received || 0), 0))
-        : "Pago: todavía sin registrar"));
+      const cab = h("div", "", "cab-inv");
+      cab.append(
+        h("b", x.honoree || id),
+        h("span", x.active ? "Publicada" : "No publicada", "badge " + (x.active ? "on" : "off"))
+      );
+      t.appendChild(cab);
+      t.appendChild(h("div", (x.date ? x.date + " · " : "") + "Paquete " + (ETIQ_PAQ[x.package] || "Esencial"), "meta-inv"));
 
+      const a = h("a", linkDe(id), "link-inv");
+      a.href = linkDe(id); a.target = "_blank"; a.rel = "noopener";
+      t.appendChild(a);
+
+      if (p) {
+        const saldo = Math.max((p.price || 0) - (p.received || 0), 0);
+        const pg = h("div", "", "pago-grid");
+        [[$$(p.price), "Total"], [$$(p.received), "Cobrado"], [$$(saldo), "Saldo"]].forEach(([v, l]) => {
+          const it = h("div", l, "pago-item");
+          it.appendChild(h("b", v));
+          pg.appendChild(it);
+        });
+        t.appendChild(pg);
+        t.appendChild(h("div", "Estado del pago: " + (ETIQ[p.status] || p.status), "pago-estado"));
+      } else {
+        t.appendChild(h("div", "Pago: todavía sin registrar", "pago-estado"));
+      }
+
+      const acc = h("div", "", "acciones-top");
       const bWa = h("button", "Enviar por WhatsApp");
+      bWa.type = "button";
       bWa.onclick = () => {
         const texto = "¡Hola! Te invito a " + (x.honoree || "mi evento") + ": " + linkDe(id);
         enviarPorWhatsapp({ foto: fotoPortada, texto: texto, titulo: x.honoree || "Invitación" });
       };
       const bCopiar = h("button", "Copiar enlace", "sec");
+      bCopiar.type = "button";
       bCopiar.onclick = () => navigator.clipboard.writeText(linkDe(id)).then(() => { bCopiar.textContent = "Copiado ✓"; });
-      const bPortada = fotoPortada ? h("button", "Descargar portada", "sec") : null;
-      if (bPortada) {
-        bPortada.onclick = () => descargarPortada(fotoPortada, "portada-" + id + ".jpg");
+      acc.append(bWa, bCopiar);
+      t.appendChild(acc);
+
+      const grid = h("div", "", "herramientas");
+      const stash = $("panel-stash");
+
+      if (esPremium || esPase) {
+        const pInv = h("div"); pInv.hidden = true; stash.appendChild(pInv);
+        const cargarInv = invitados(id, x, pInv);
+        grid.appendChild(botonTool("inv", "Invitados y pases", "Cargar y enviar pases", () =>
+          abrirModal("Invitados y pases", pInv, cargarInv)));
       }
 
-      const bInv = h("button", "Invitados y pases", "sec");
-      const bConf = h("button", "Confirmaciones", "sec");
-      const bFoto = h("button", "Fotocabina virtual", "sec");
-      const bEspejo = h("button", "Espejo Selfie Virtual", "sec");
-      const bHash = h("button", "Hashtag de las fotos", "sec");
-      const bLibro = h("button", "Libro de mensajes", "sec");
+      const pConf = h("div"); pConf.hidden = true; stash.appendChild(pConf);
+      const cargarConf = confirmaciones(id, pConf);
+      grid.appendChild(botonTool("conf", "Confirmaciones", "Ver quiénes asisten", () =>
+        abrirModal("Confirmaciones", pConf, cargarConf)));
 
-      t.append(bWa, bCopiar);
-      if (bPortada) t.append(bPortada);
-      if (esPremium || esPase) t.append(bInv);
-      t.append(bConf);
-      if (conFotocabina) t.append(bFoto);
-      if (conEspejo) t.append(bEspejo);
-      if (!esPase) t.append(bHash, bLibro);
+      if (conFotocabina) {
+        const pFoto = h("div"); pFoto.hidden = true; stash.appendChild(pFoto);
+        const cargarFoto = fotocabina(id, x, pFoto);
+        grid.appendChild(botonTool("foto", "Fotocabina virtual", "QR de mesas y muro", () =>
+          abrirModal("Fotocabina virtual", pFoto, cargarFoto)));
+      }
 
-      const pInv = h("div", "", "panelx"); pInv.hidden = true;
-      const pConf = h("div", "", "panelx"); pConf.hidden = true;
-      const pFoto = h("div", "", "panelx"); pFoto.hidden = true;
-      const pEspejo = h("div", "", "panelx"); pEspejo.hidden = true;
-      const pHash = h("div", "", "panelx"); pHash.hidden = true;
-      const pLibro = h("div", "", "panelx"); pLibro.hidden = true;
+      if (conEspejo) {
+        const pEspejo = h("div"); pEspejo.hidden = true; stash.appendChild(pEspejo);
+        espejoSelfie(id, x, pEspejo);
+        grid.appendChild(botonTool("espejo", "Espejo Selfie", "QR de mesas y enlace", () =>
+          abrirModal("Espejo Selfie Virtual", pEspejo)));
+      }
 
-      if (esPremium || esPase) t.append(pInv);
-      t.append(pConf);
-      if (conFotocabina) t.append(pFoto);
-      if (conEspejo) t.append(pEspejo);
-      if (!esPase) t.append(pHash, pLibro);
-
-      if (esPremium || esPase) invitados(id, x, bInv, pInv);
-      confirmaciones(id, bConf, pConf);
-      if (conFotocabina) fotocabina(id, x, bFoto, pFoto);
-      if (conEspejo) espejoSelfie(id, x, bEspejo, pEspejo);
       if (!esPase) {
-        hashtag(id, x, bHash, pHash);
-        libro(id, x, bLibro, pLibro);
+        const pHash = h("div"); pHash.hidden = true; stash.appendChild(pHash);
+        hashtag(id, x, pHash);
+        grid.appendChild(botonTool("hash", "Hashtag de fotos", "Instagram y tarjeta QR", () =>
+          abrirModal("Hashtag de las fotos", pHash)));
+
+        const pLibro = h("div"); pLibro.hidden = true; stash.appendChild(pLibro);
+        const cargarLibro = libro(id, x, pLibro);
+        grid.appendChild(botonTool("libro", "Libro de mensajes", "Aprobar dedicatorias", () =>
+          abrirModal("Libro de mensajes", pLibro, cargarLibro)));
       }
+
+      t.appendChild(grid);
       return t;
     }
 
@@ -289,7 +402,7 @@
       return c;
     }
 
-    function invitados(id, x, boton, panel) {
+    function invitados(id, x, panel) {
       panel.appendChild(h("p", "Cargá cada invitado con su nombre, la cantidad de lugares y, si querés, el número de mesa. Después enviá a cada uno su invitación con su pase por WhatsApp."));
 
       const form = document.createElement("form");
@@ -315,11 +428,78 @@
       form.append(campo("Nombre del invitado", nombre), dos, agregar);
 
       const msg = h("p", "", "msg");
+      const busqRow = h("div", "", "fila-busq");
+      const buscar = document.createElement("input");
+      buscar.type = "search"; buscar.placeholder = "Buscar invitado o mesa...";
+      const bRefrescar = h("button", "↻", "sec");
+      bRefrescar.type = "button"; bRefrescar.title = "Actualizar lista";
+      busqRow.append(buscar, bRefrescar);
+
       const stats = h("div", "", "stats");
       const lista = h("div");
-      panel.append(form, msg, stats, lista);
+      panel.append(form, msg, busqRow, stats, lista);
 
+      let gentesCache = [];
+      let respCache = {};
       let cargado = false;
+
+      function pintarLista() {
+        const q = buscar.value.trim().toLowerCase();
+        const vis = gentesCache.filter(({ g }) =>
+          !q || g.name.toLowerCase().includes(q) || String(g.table || "").toLowerCase().includes(q));
+        lista.textContent = "";
+        if (!gentesCache.length) { lista.textContent = "Todavía no cargaste invitados."; return; }
+        if (!vis.length) { lista.textContent = "No hay invitados que coincidan."; return; }
+
+        vis.forEach(({ id: gid, g }) => {
+          const r = respCache[gid];
+          const c = h("div", "", "inv" + (r ? (r.attending ? " si" : " no") : ""));
+          c.appendChild(h("b", g.name));
+          c.appendChild(h("div",
+            g.seats + (g.seats === 1 ? " lugar" : " lugares") + " - " +
+            (g.table ? "mesa " + g.table : "sin mesa") + " - " +
+            (r ? (r.attending ? "Confirmó " + r.guests + " persona(s)" : "No asiste") : "Sin respuesta") +
+            (g.checkedIn ? " - Ya ingresó" : "")));
+
+          const lug = document.createElement("input");
+          lug.type = "number"; lug.min = "1"; lug.max = "20"; lug.inputMode = "numeric"; lug.value = String(g.seats || 1);
+          const mesa = document.createElement("input");
+          mesa.type = "text"; mesa.maxLength = 30; mesa.placeholder = "Ej: 12"; mesa.value = g.table || "";
+          const edit = h("div", "", "fila-dos");
+          edit.append(campo("Lugares", lug), campo("Mesa", mesa));
+          c.appendChild(edit);
+
+          const guardar = h("button", "Guardar cambios", "sec");
+          guardar.onclick = async () => {
+            const n = parseInt(lug.value, 10);
+            if (!(n >= 1 && n <= 20)) { msg.textContent = "Los lugares tienen que ser entre 1 y 20."; return; }
+            try {
+              await updateDoc(doc(db, "guests", gid), { name: g.name, seats: n, table: mesa.value.trim() });
+              msg.textContent = "Cambios guardados para " + g.name + ".";
+              listar();
+            } catch (e) { console.error(e); msg.textContent = "No se pudo guardar."; }
+          };
+
+          const link = base() + "i/" + encodeURIComponent(id) + "/" + encodeURIComponent(gid);
+          const wa = h("button", "Enviar por WhatsApp");
+          wa.onclick = () => {
+            const t = "Hola " + g.name + "! Te invito a " + (x.honoree || "mi evento") +
+              ". Esta es tu invitación personal con tu pase de acceso: " + link;
+            const foto = Array.isArray(x.photos) ? x.photos[0] : "";
+            enviarPorWhatsapp({ foto: foto, texto: t, titulo: x.honoree || "Invitación" });
+          };
+          const cop = h("button", "Copiar enlace", "sec");
+          cop.onclick = () => navigator.clipboard.writeText(link).then(() => { cop.textContent = "Copiado ✓"; });
+          const del = h("button", "Eliminar", "rojo");
+          del.onclick = async () => {
+            if (!confirm("¿Eliminar a " + g.name + " de la lista? Su enlace dejará de funcionar.")) return;
+            try { await deleteDoc(doc(db, "guests", gid)); listar(); }
+            catch (e) { console.error(e); msg.textContent = "No se pudo eliminar."; }
+          };
+          c.append(guardar, wa, cop, del);
+          lista.appendChild(c);
+        });
+      }
 
       async function listar() {
         lista.textContent = "Cargando...";
@@ -328,76 +508,32 @@
             getDocs(query(collection(db, "guests"), where("invitationId", "==", id))),
             getDocs(query(collection(db, "rsvps"), where("invitationId", "==", id)))
           ]);
-          const resp = {};
+          respCache = {};
           rs.docs.map((d) => d.data()).filter((r) => r.guestId)
             .sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0))
-            .forEach((r) => { resp[r.guestId] = r; });
-          const gentes = gs.docs.map((d) => ({ id: d.id, g: d.data() }))
+            .forEach((r) => { respCache[r.guestId] = r; });
+          gentesCache = gs.docs.map((d) => ({ id: d.id, g: d.data() }))
             .sort((a, b) => a.g.name.localeCompare(b.g.name, "es"));
 
           let total = 0, respondieron = 0;
-          lista.textContent = "";
-          gentes.forEach(({ id: gid, g }) => {
+          gentesCache.forEach(({ id: gid, g }) => {
             total += g.seats || 0;
-            const r = resp[gid];
-            if (r) respondieron++;
-            const c = h("div", "", "inv" + (r ? (r.attending ? " si" : " no") : ""));
-            c.appendChild(h("b", g.name));
-            c.appendChild(h("div",
-              g.seats + (g.seats === 1 ? " lugar" : " lugares") + " - " +
-              (g.table ? "mesa " + g.table : "sin mesa") + " - " +
-              (r ? (r.attending ? "Confirmó " + r.guests + " persona(s)" : "No asiste") : "Sin respuesta") +
-              (g.checkedIn ? " - Ya ingresó" : "")));
-
-            const lug = document.createElement("input");
-            lug.type = "number"; lug.min = "1"; lug.max = "20"; lug.inputMode = "numeric"; lug.value = String(g.seats || 1);
-            const mesa = document.createElement("input");
-            mesa.type = "text"; mesa.maxLength = 30; mesa.placeholder = "Ej: 12"; mesa.value = g.table || "";
-            const edit = h("div", "", "fila-dos");
-            edit.append(campo("Lugares", lug), campo("Mesa", mesa));
-            c.appendChild(edit);
-
-            const guardar = h("button", "Guardar cambios", "sec");
-            guardar.onclick = async () => {
-              const n = parseInt(lug.value, 10);
-              if (!(n >= 1 && n <= 20)) { msg.textContent = "Los lugares tienen que ser entre 1 y 20."; return; }
-              try {
-                await updateDoc(doc(db, "guests", gid), { name: g.name, seats: n, table: mesa.value.trim() });
-                msg.textContent = "Cambios guardados para " + g.name + ".";
-                listar();
-              } catch (e) { console.error(e); msg.textContent = "No se pudo guardar."; }
-            };
-
-            const link = base() + "i/" + encodeURIComponent(id) + "/" + encodeURIComponent(gid);
-            const wa = h("button", "Enviar por WhatsApp");
-            wa.onclick = () => {
-              const t = "Hola " + g.name + "! Te invito a " + (x.honoree || "mi evento") +
-                ". Esta es tu invitación personal con tu pase de acceso: " + link;
-              const foto = Array.isArray(x.photos) ? x.photos[0] : "";
-              enviarPorWhatsapp({ foto: foto, texto: t, titulo: x.honoree || "Invitación" });
-            };
-            const cop = h("button", "Copiar enlace", "sec");
-            cop.onclick = () => navigator.clipboard.writeText(link).then(() => { cop.textContent = "Copiado ✓"; });
-            const del = h("button", "Eliminar", "rojo");
-            del.onclick = async () => {
-              if (!confirm("¿Eliminar a " + g.name + " de la lista? Su enlace dejará de funcionar.")) return;
-              try { await deleteDoc(doc(db, "guests", gid)); listar(); }
-              catch (e) { console.error(e); msg.textContent = "No se pudo eliminar."; }
-            };
-            c.append(guardar, wa, cop, del);
-            lista.appendChild(c);
+            if (respCache[gid]) respondieron++;
           });
-          if (!gentes.length) lista.textContent = "Todavía no cargaste invitados.";
 
           stats.textContent = "";
-          [[gentes.length, "Invitados"], [total, "Lugares"], [respondieron, "Respondieron"]].forEach(([v, t]) => {
+          [[gentesCache.length, "Invitados"], [total, "Lugares"], [respondieron, "Respondieron"]].forEach(([v, t]) => {
             const s = h("div", "", "stat"); s.appendChild(h("b", String(v))); s.append(t); stats.appendChild(s);
           });
+          pintarLista();
         } catch (e) {
           console.error(e);
           lista.textContent = "No se pudo cargar la lista.";
         }
       }
+
+      buscar.addEventListener("input", pintarLista);
+      bRefrescar.addEventListener("click", listar);
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -426,46 +562,64 @@
         agregar.disabled = false;
       });
 
-      boton.onclick = () => {
-        panel.hidden = !panel.hidden;
-        if (!panel.hidden && !cargado) { cargado = true; listar(); }
-      };
+      return () => { if (!cargado) { cargado = true; listar(); } };
     }
 
-    function confirmaciones(id, boton, panel) {
+    function confirmaciones(id, panel) {
+      const busqRow = h("div", "", "fila-busq");
+      const buscar = document.createElement("input");
+      buscar.type = "search"; buscar.placeholder = "Buscar por nombre...";
+      const bRefrescar = h("button", "↻", "sec");
+      bRefrescar.type = "button"; bRefrescar.title = "Actualizar confirmaciones";
+      busqRow.append(buscar, bRefrescar);
+
+      const stats = h("div", "", "stats");
+      const cuerpo = h("div");
+      panel.append(busqRow, stats, cuerpo);
+
+      let listaCache = [];
       let cargadas = false;
-      boton.onclick = async () => {
-        panel.hidden = !panel.hidden;
-        if (panel.hidden || cargadas) return;
-        panel.textContent = "Cargando...";
+
+      function pintar() {
+        const q = buscar.value.trim().toLowerCase();
+        const vis = listaCache.filter((r) => !q || String(r.name || "").toLowerCase().includes(q));
+        cuerpo.textContent = "";
+        if (!listaCache.length) { cuerpo.appendChild(h("p", "Todavía no hay respuestas.")); return; }
+        if (!vis.length) { cuerpo.appendChild(h("p", "No hay resultados.")); return; }
+        vis.forEach((r) => {
+          const f = h("div", "", "resp" + (r.attending ? "" : " no"));
+          f.appendChild(h("b", r.name));
+          f.appendChild(h("div", r.attending ? "Asiste - " + r.guests + " persona(s)" : "No asiste"));
+          if (r.message) f.appendChild(h("i", "“" + r.message + "”"));
+          cuerpo.appendChild(f);
+        });
+      }
+
+      async function cargar() {
+        cuerpo.textContent = "Cargando...";
         try {
           const s = await getDocs(query(collection(db, "rsvps"), where("invitationId", "==", id)));
-          const lista = s.docs.map((r) => r.data())
+          listaCache = s.docs.map((r) => r.data())
             .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
           let conf = 0, pers = 0, no = 0;
-          const cuerpo = h("div");
-          lista.forEach((r) => {
+          listaCache.forEach((r) => {
             if (r.attending) { conf++; pers += r.guests || 0; } else no++;
-            const f = h("div", "", "resp" + (r.attending ? "" : " no"));
-            f.appendChild(h("b", r.name));
-            f.appendChild(h("div", r.attending ? "Asiste - " + r.guests + " persona(s)" : "No asiste"));
-            if (r.message) f.appendChild(h("i", "“" + r.message + "”"));
-            cuerpo.appendChild(f);
           });
-          const stats = h("div", "", "stats");
+          stats.textContent = "";
           [[conf, "Confirmaron"], [pers, "Personas"], [no, "No asisten"]].forEach(([v, l]) => {
             const c = h("div", "", "stat"); c.appendChild(h("b", String(v))); c.append(l); stats.appendChild(c);
           });
-          panel.textContent = "";
-          panel.appendChild(stats);
-          if (!lista.length) panel.appendChild(h("p", "Todavía no hay respuestas."));
-          panel.appendChild(cuerpo);
-          cargadas = true;
+          pintar();
         } catch (e) {
           console.error(e);
-          panel.textContent = "No se pudieron cargar las confirmaciones.";
+          cuerpo.textContent = "No se pudieron cargar las confirmaciones.";
         }
-      };
+      }
+
+      buscar.addEventListener("input", pintar);
+      bRefrescar.addEventListener("click", cargar);
+
+      return () => { if (!cargadas) { cargadas = true; cargar(); } };
     }
 
     function interruptor(id, x, campoNombre, nombre, panel, defecto = false) {
@@ -489,10 +643,12 @@
       panel.append(estado, b);
     }
 
-    function libro(id, x, boton, panel) {
+    function libro(id, x, panel) {
       interruptor(id, x, "guestbookOpen", "Libro de mensajes", panel, false);
+      const bRefrescar = h("button", "Actualizar mensajes", "sec");
+      bRefrescar.type = "button";
       const lista = h("div");
-      panel.appendChild(lista);
+      panel.append(bRefrescar, lista);
       let cargado = false;
 
       async function mensajes() {
@@ -526,10 +682,8 @@
         } catch (e) { console.error(e); lista.textContent = "No se pudieron cargar los mensajes."; }
       }
 
-      boton.onclick = () => {
-        panel.hidden = !panel.hidden;
-        if (!panel.hidden && !cargado) { cargado = true; mensajes(); }
-      };
+      bRefrescar.onclick = mensajes;
+      return () => { if (!cargado) { cargado = true; mensajes(); } };
     }
 
     function cargarScript(src) {
@@ -841,7 +995,7 @@
       return c.toDataURL("image/png");
     }
 
-    function espejoSelfie(id, x, boton, panel) {
+    function espejoSelfie(id, x, panel) {
       const url = base() + "espejo.html?i=" + encodeURIComponent(id);
       panel.appendChild(h("p", "Los invitados escanean el código QR con su celular, se sacan una selfie en vivo con el marco personalizado del evento y la descargan para compartir."));
 
@@ -899,10 +1053,9 @@
       };
 
       panel.append(acc, salida);
-      boton.onclick = () => { panel.hidden = !panel.hidden; };
     }
 
-    function fotocabina(id, x, boton, panel) {
+    function fotocabina(id, x, panel) {
       const url = base() + "fotocabina.html?i=" + encodeURIComponent(id);
       panel.appendChild(h("p", "Los invitados escanean el código QR en su mesa, sacan o eligen 1 foto estilo Polaroid y dejan un breve mensaje en el muro."));
       interruptor(id, x, "photoboothOpen", "Fotocabina virtual", panel, true);
@@ -966,8 +1119,10 @@
       muroAcc.append(bDescMuro, bImpMuro);
       muroAcc.hidden = true;
 
+      const bRefrescar = h("button", "Actualizar fotos", "sec");
+      bRefrescar.type = "button";
       const lista = h("div");
-      panel.append(acc, salida, h("h2", "Fotos subidas"), muroAcc, lista);
+      panel.append(acc, salida, h("h2", "Fotos subidas"), bRefrescar, muroAcc, lista);
 
       let itemsActuales = [];
       bDescMuro.onclick = async () => {
@@ -1017,10 +1172,8 @@
         }
       }
 
-      boton.onclick = () => {
-        panel.hidden = !panel.hidden;
-        if (!panel.hidden && !cargado) { cargado = true; cargarFotos(); }
-      };
+      bRefrescar.onclick = cargarFotos;
+      return () => { if (!cargado) { cargado = true; cargarFotos(); } };
     }
 
     async function generarTarjeta(tag, x) {
@@ -1097,7 +1250,7 @@
       return c.toDataURL("image/png");
     }
 
-    function hashtag(id, x, boton, panel) {
+    function hashtag(id, x, panel) {
       const campoTag = document.createElement("input");
       campoTag.placeholder = "#MisQuince"; campoTag.maxLength = 41;
       campoTag.value = x.hashtag ? "#" + x.hashtag : "";
@@ -1158,7 +1311,6 @@
         }
       };
 
-      boton.onclick = () => { panel.hidden = !panel.hidden; };
       pintarTarjeta();
     }
   </script>
