@@ -3,7 +3,6 @@ import { doc, getDoc, getDocs, collection }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
-const $$ = (n) => "$" + Number(n || 0).toLocaleString("es-AR");
 const CATEGORIAS_BASE = [
   ["cumpleanos", "Cumpleaños infantiles"], ["quince", "15 años"], ["boda", "Casamientos"],
   ["bautismo", "Bautismos"], ["babyshower", "Baby shower"], ["aniversario", "Aniversarios"],
@@ -14,7 +13,7 @@ const base = location.origin + location.pathname.replace(/[^/]*$/, "");
 
 const css = document.createElement("link");
 css.rel = "stylesheet";
-css.href = "css/disenos.css";
+css.href = "css/disenos.css?v=2";
 document.head.appendChild(css);
 
 function el(tag, clase, texto) {
@@ -44,12 +43,10 @@ async function iniciar() {
   sec.appendChild(cont);
 
   let tpl = [], demos = {}, wa = "";
-  const precios = {};
   try {
-    const [tp, site, pq, cats] = await Promise.all([
+    const [tp, site, cats] = await Promise.all([
       getDocs(collection(db, "templates")),
       getDoc(doc(db, "settings", "site")),
-      getDoc(doc(db, "settings", "packages")),
       getDoc(doc(db, "settings", "categories"))
     ]);
     tpl = tp.docs.map((d) => ({ id: d.id, ...d.data() }))
@@ -57,12 +54,6 @@ async function iniciar() {
     if (site.exists()) {
       demos = site.data().demos || {};
       wa = String(site.data().whatsapp || "").replace(/\D/g, "");
-    }
-    if (pq.exists()) {
-      ["basico", "premium"].forEach((k) => {
-        const p = pq.data()[k];
-        if (p && p.price >= 0) precios[k] = p.price;
-      });
     }
     if (cats.exists() && Array.isArray(cats.data().items)) {
       CATEGORIAS = cats.data().items
@@ -147,16 +138,6 @@ async function iniciar() {
     const cat = (CATEGORIAS.find((x) => x[0] === m.category) || [0, ""])[1];
     if (cat) cu.appendChild(el("span", "dis-cat", cat));
 
-    const pr = el("div", "dis-precios");
-    [["basico", "Esencial"], ["premium", "Premium"]].forEach(([k, t]) => {
-      if (k in precios) {
-        const f = el("div");
-        f.append(el("span", null, t), el("b", null, $$(precios[k])));
-        pr.appendChild(f);
-      }
-    });
-    if (pr.children.length) cu.appendChild(pr);
-
     let ver = null;
     if (demos[m.id]) {
       ver = el("a", "dis-ver", "Ver modelo");
@@ -169,7 +150,7 @@ async function iniciar() {
     if (ver) { ver.target = "_blank"; ver.rel = "noopener"; cu.appendChild(ver); }
 
     if (wa) {
-      const q = el("a", "dis-quiero", "Elegir este diseño");
+      const q = el("a", "dis-quiero", "Elegir diseño");
       q.href = "https://wa.me/" + wa + "?text=" +
         encodeURIComponent('Hola! Me interesa la invitación digital modelo "' + (m.name || "") + '".');
       q.target = "_blank"; q.rel = "noopener";
@@ -181,7 +162,9 @@ async function iniciar() {
 
   function pintar() {
     fila.textContent = "";
-    tpl.filter((m) => !filtro || m.category === filtro).forEach((m) => fila.appendChild(tarjeta(m)));
+    const visibles = tpl.filter((m) => !filtro || m.category === filtro);
+    fila.classList.toggle("una-fila", visibles.length <= 3);
+    visibles.forEach((m) => fila.appendChild(tarjeta(m)));
     fila.scrollLeft = 0;
     requestAnimationFrame(actualizar);
   }
