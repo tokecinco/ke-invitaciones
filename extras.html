@@ -90,6 +90,24 @@
       </div>
 
       <div class="caja">
+        <h2>Baby Shower (Predicciones y Antojitos)</h2>
+        <label class="check"><input id="f-bs-pred" type="checkbox">Activar Juego de predicciones ("Porra del bebé")</label>
+        <label class="check"><input id="f-bs-team" type="checkbox">Incluir votación "¿Team Nena o Team Nene?"</label>
+        <label class="check"><input id="f-bs-abierta" type="checkbox" checked>Permitir recibir predicciones nuevas (abierto)</label>
+        <button id="btn-pred-ver" class="sec" type="button">Ver / eliminar predicciones</button>
+        <div id="pred-lista"></div>
+
+        <div class="fc-bloque">
+          <label class="check"><input id="f-bs-antojos-on" type="checkbox">Activar "Antojitos de mamá" (la futura mamá elige sus favoritos en su panel)</label>
+          <label>Texto arriba de los antojos (opcional)</label>
+          <input id="f-bs-antojos-nota" maxlength="200" placeholder="Ej: ¡Por si me quieren mimar en la fiesta!">
+          <label>Antojitos iniciales (uno por línea, hasta 16; la mamá los puede editar luego)</label>
+          <textarea id="f-bs-antojos" style="min-height:86px" placeholder="🍫 Chocolate&#10;🍓 Frutillas con crema&#10;🍦 Helado"></textarea>
+          <button id="btn-antojos-ej" class="sec" type="button">Cargar antojos de ejemplo</button>
+        </div>
+      </div>
+
+      <div class="caja">
         <h2>Playlist de Spotify</h2>
         <label>Enlace de una playlist pública, álbum o canción</label>
         <input id="f-spotify" placeholder="https://open.spotify.com/playlist/...">
@@ -136,8 +154,14 @@
       </div>
 
       <div class="caja">
-        <h2>Libro de mensajes</h2>
-        <label class="check"><input id="f-libro" type="checkbox">Abrir libro de mensajes en la invitación</label>
+        <h2>Libro de mensajes / Consejos</h2>
+        <label>Título y estilo de la sección</label>
+        <select id="f-libro-modo">
+          <option value="">Libro de mensajes (estándar)</option>
+          <option value="consejos">Consejos para mamá y papá (Baby Shower)</option>
+          <option value="deseos">Buenos deseos</option>
+        </select>
+        <label class="check"><input id="f-libro" type="checkbox">Abrir libro / consejos en la invitación</label>
         <p class="nota">Los mensajes nuevos quedan pendientes hasta aprobarlos.</p>
         <button id="btn-wishes" class="sec" type="button">Ver / moderar mensajes</button>
         <a id="libro-link" href="libro.html" style="margin-left:8px">Abrir vista completa / imprimir</a>
@@ -146,6 +170,11 @@
 
       <div class="caja">
         <h2>Regalos</h2>
+        <label>Título de la sección</label>
+        <select id="f-regalo-titulo">
+          <option value="">Regalo (estándar)</option>
+          <option value="Regalitos para el bebé">Regalitos para el bebé (Baby Shower)</option>
+        </select>
         <label>Mensaje opcional (ej: "Tu presencia es el mejor regalo")</label>
         <textarea id="f-gift" style="min-height:70px" maxlength="300"></textarea>
         <label>Alias para transferir</label>
@@ -160,8 +189,8 @@
           <button id="btn-reg-cargar" class="sec" type="button">Cargar</button>
         </div>
         <p id="reg-msg" class="msg"></p>
-        <label>Lista de regalos (hasta 20): Regalo; enlace opcional</label>
-        <textarea id="f-regalos" placeholder="Juego de sábanas; https://tienda.com/sabanas&#10;Cafetera"></textarea>
+        <label>Lista de regalos sugeridos (hasta 20): Regalo; enlace opcional</label>
+        <textarea id="f-regalos" placeholder="Pañales talle P&#10;Toallitas húmedas&#10;Manta recibidora"></textarea>
         <p class="nota">Reservas de la lista:</p>
         <div id="reservas"></div>
       </div>
@@ -211,6 +240,13 @@
         "18:30; Show y animación",
         "19:15; Torta y piñata",
         "20:00; Despedida"
+      ].join("\n"),
+      "_ej_baby": [
+        "16:30; Recepción y fotos",
+        "17:00; Merienda",
+        "18:00; Juegos y predicciones",
+        "19:00; Apertura de regalos",
+        "19:45; Despedida"
       ].join("\n")
     };
 
@@ -230,6 +266,27 @@
       "Acolchado",
       "Licuadora",
       "Voucher de viaje"
+    ].join("\n");
+
+    const REGALOS_BABY_EJEMPLO = [
+      "Pañales talle P",
+      "Pañales talle M",
+      "Pañales talle G",
+      "Toallitas húmedas",
+      "Body de algodón (0 a 3 meses)",
+      "Manta recibidora",
+      "Set de mamaderas",
+      "Cambiador portátil",
+      "Baberos y babitas",
+      "Kit de higiene para bebé"
+    ].join("\n");
+
+    const ANTOJOS_EJEMPLO = [
+      "🍫 Chocolate",
+      "🍓 Frutillas con crema",
+      "🍦 Helado",
+      "🥐 Medialunas",
+      "🍕 Pizza"
     ].join("\n");
 
     const EJEMPLOS_FC = [
@@ -322,6 +379,7 @@
       const prevIt = selIt.value;
       selIt.innerHTML = "";
       [
+        ["_ej_baby", "Plantilla rápida: Baby Shower"],
         ["_ej_15", "Plantilla rápida: 15 años"],
         ["_ej_boda", "Plantilla rápida: Casamiento"],
         ["_ej_cumple", "Plantilla rápida: Cumpleaños infantil"]
@@ -362,13 +420,17 @@
       });
       if (prevLog && Array.from(selLog.options).some((o) => o.value === prevLog)) selLog.value = prevLog;
 
-      // Origen para Lista de regalos (plantilla rápida + invitaciones con lista)
+      // Origen para Lista de regalos
       const selReg = $("reg-origen");
       const prevReg = selReg.value;
       selReg.innerHTML = "";
-      const oReg = document.createElement("option");
-      oReg.value = "_ej_regalos"; oReg.textContent = "Plantilla rápida: Lista de regalos ejemplo";
-      selReg.appendChild(oReg);
+      [
+        ["_ej_regalos_baby", "Plantilla rápida: Regalitos para el bebé (Baby Shower)"],
+        ["_ej_regalos", "Plantilla rápida: Lista de regalos (Bodas / 15)"]
+      ].forEach(([val, txt]) => {
+        const o = document.createElement("option"); o.value = val; o.textContent = txt;
+        selReg.appendChild(o);
+      });
       otras.forEach((id) => {
         const list = inv[id].giftList;
         if (!Array.isArray(list) || !list.length) return;
@@ -399,6 +461,14 @@
       $("f-log-waze").value = log.wazeUrl || "";
       $("log-msg").textContent = "";
 
+      $("f-bs-pred").checked = x.babyPredictions === true;
+      $("f-bs-team").checked = x.babyShowTeam === true;
+      $("f-bs-abierta").checked = x.babyPredictionsOpen !== false;
+      $("pred-lista").textContent = "";
+      $("f-bs-antojos-on").checked = x.cravingsEnabled === true;
+      $("f-bs-antojos-nota").value = x.cravingsNote || "";
+      $("f-bs-antojos").value = (Array.isArray(x.cravings) ? x.cravings : []).join("\n");
+
       $("f-spotify").value = x.spotify || "";
       $("f-hashtag").value = x.hashtag ? "#" + x.hashtag : "";
 
@@ -421,10 +491,13 @@
       $("f-espejo-activo").checked = x.selfieMirror !== false;
       $("es-link").href = base() + "espejo.html?i=" + encodeURIComponent(id);
 
+      const gbTit = String(x.guestbookTitle || "");
+      $("f-libro-modo").value = /consejo/i.test(gbTit) ? "consejos" : (/deseo/i.test(gbTit) ? "deseos" : "");
       $("f-libro").checked = x.guestbookOpen === true;
       $("libro-link").href = "libro.html?i=" + encodeURIComponent(id);
       $("wishes-lista").textContent = "";
 
+      $("f-regalo-titulo").value = x.giftTitle === "Regalitos para el bebé" ? "Regalitos para el bebé" : "";
       $("f-gift").value = x.gift || "";
       $("f-alias").value = x.giftAlias || "";
       $("f-titular").value = x.giftHolder || "";
@@ -475,6 +548,48 @@
       $("log-msg").textContent = "Datos cargados. Editá si querés y tocá \"Guardar todos los extras\" abajo.";
     });
 
+    /* Cargar antojos de ejemplo */
+    $("btn-antojos-ej").addEventListener("click", () => {
+      if ($("f-bs-antojos").value.trim() && !confirm("¿Reemplazar los antojos actuales por los de ejemplo?")) return;
+      $("f-bs-antojos").value = ANTOJOS_EJEMPLO;
+    });
+
+    /* Ver / eliminar predicciones */
+    $("btn-pred-ver").addEventListener("click", async () => {
+      const id = $("sel").value;
+      const cont = $("pred-lista");
+      if (!id) return;
+      cont.textContent = "Cargando predicciones...";
+      try {
+        const s = await getDocs(query(collection(db, "predictions"), where("invitationId", "==", id)));
+        const lista = s.docs.map((d) => ({ pid: d.id, p: d.data() }))
+          .sort((a, b) => (b.p.createdAt?.seconds || 0) - (a.p.createdAt?.seconds || 0));
+        cont.textContent = "";
+        if (!lista.length) { cont.textContent = "Todavía no hay predicciones."; return; }
+        const parTxt = { mama: "A mamá", papa: "A papá", ambos: "Mitad y mitad" };
+        lista.forEach(({ pid, p }) => {
+          const f = document.createElement("div"); f.className = "fila ok";
+          const n = document.createElement("b"); n.textContent = p.name;
+          const det = [
+            p.team === "nena" ? "🎀 Team Nena" : (p.team === "nene" ? "🩵 Team Nene" : ""),
+            p.birthDate ? "Fecha: " + p.birthDate : "",
+            p.weight ? "Peso: " + p.weight : "",
+            p.looksLike ? "Parecido: " + (parTxt[p.looksLike] || p.looksLike) : ""
+          ].filter(Boolean).join(" · ");
+          const d = document.createElement("div"); d.textContent = det;
+          const del = document.createElement("button");
+          del.type = "button"; del.className = "rojo"; del.textContent = "Eliminar";
+          del.onclick = async () => {
+            if (!confirm("¿Eliminar la predicción de " + p.name + "?")) return;
+            try { await deleteDoc(doc(db, "predictions", pid)); $("btn-pred-ver").click(); }
+            catch (e) { console.error(e); }
+          };
+          f.append(n, d, del);
+          cont.appendChild(f);
+        });
+      } catch (e) { console.error(e); cont.textContent = "No se pudieron cargar las predicciones."; }
+    });
+
     /* Carga rápida de Lista de regalos */
     $("btn-reg-cargar").addEventListener("click", () => {
       const val = $("reg-origen").value;
@@ -482,6 +597,8 @@
       if ($("f-regalos").value.trim() && !confirm("¿Reemplazar la lista de regalos actual en el cuadro?")) return;
       if (val === "_ej_regalos") {
         $("f-regalos").value = REGALOS_EJEMPLO;
+      } else if (val === "_ej_regalos_baby") {
+        $("f-regalos").value = REGALOS_BABY_EJEMPLO;
       } else if (inv[val] && Array.isArray(inv[val].giftList)) {
         $("f-regalos").value = inv[val].giftList
           .map((g) => g.name + (g.url ? "; " + g.url : "")).join("\n");
@@ -774,6 +891,22 @@
         wazeUrl: wazeUrl
       };
 
+      const cravings = $("f-bs-antojos").value.split("\n")
+        .map((l) => l.trim().slice(0, 50)).filter(Boolean).slice(0, 16);
+
+      const modoLibro = $("f-libro-modo").value;
+      let guestbookTitle = "", guestbookSubtitle = "";
+      if (modoLibro === "consejos") {
+        guestbookTitle = "Consejos para mamá y papá";
+        guestbookSubtitle = "Dejá un consejo, deseo o palabra de cariño para los futuros papás y el bebé.";
+      } else if (modoLibro === "deseos") {
+        guestbookTitle = "Buenos deseos";
+        guestbookSubtitle = "Dejá tus mejores deseos para este momento tan especial.";
+      }
+
+      const giftTitle = $("f-regalo-titulo").value;
+      const giftListLabel = giftTitle === "Regalitos para el bebé" ? "Ver lista de regalos sugeridos" : "";
+
       const spotify = $("f-spotify").value.trim();
       if (spotify && !/open\.spotify\.com\/(intl-[a-z]{2}\/)?(playlist|album|track|episode|show)\/[A-Za-z0-9]{10,30}/.test(spotify)) {
         $("msg").textContent = "Pegá el enlace de una playlist, álbum o canción de Spotify.";
@@ -821,12 +954,22 @@
         const datos = {
           itinerary: itinerary,
           logistics: logistics,
+          babyPredictions: $("f-bs-pred").checked,
+          babyShowTeam: $("f-bs-team").checked,
+          babyPredictionsOpen: $("f-bs-abierta").checked,
+          cravingsEnabled: $("f-bs-antojos-on").checked,
+          cravingsNote: $("f-bs-antojos-nota").value.trim().slice(0, 200),
+          cravings: cravings,
           spotify: spotify,
           hashtag: hashtag,
           photobooth: $("f-fc-activa").checked,
           photoboothOpen: $("f-fc-abierta").checked,
           selfieMirror: $("f-espejo-activo").checked,
           guestbookOpen: $("f-libro").checked,
+          guestbookTitle: guestbookTitle,
+          guestbookSubtitle: guestbookSubtitle,
+          giftTitle: giftTitle,
+          giftListLabel: giftListLabel,
           gift: $("f-gift").value.trim(),
           giftAlias: $("f-alias").value.trim(),
           giftHolder: $("f-titular").value.trim(),
