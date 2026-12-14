@@ -48,6 +48,12 @@
     .modal-cuerpo{padding:14px 16px 26px;overflow-y:auto;flex:1}
     .modal-cuerpo button{width:auto;padding:8px 12px;margin:4px 4px 0 0;font-size:.9rem}
     .modal-cuerpo form button{width:100%;padding:12px;margin:6px 0;font-size:1rem}
+    .antojos-chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+    .modal-cuerpo .antojo-chip{margin:0;padding:8px 13px;border-radius:999px;background:#fff;color:#1a1a1a;border:1px solid #d8cbb0;font-size:.88rem}
+    .modal-cuerpo .antojo-chip.on{background:#c9a24b;color:#fff;border-color:#c9a24b}
+    .fila-add{display:flex;gap:8px;align-items:center;margin:8px 0}
+    .fila-add input{flex:1;margin:0}
+    .fila-add button{margin:0;white-space:nowrap;padding:12px 14px}
     .fila-dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     .fila-busq{display:flex;gap:8px;align-items:center;margin:8px 0}
     .fila-busq input{flex:1;margin:0}
@@ -129,8 +135,15 @@
       foto: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.5"/>',
       espejo: '<rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M10 7.5l3-3"/><path d="M10 11l4.5-4.5"/>',
       hash: '<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>',
-      libro: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>'
+      libro: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+      pred: '<path d="M12 3l1.9 4.2 4.6.5-3.4 3.1 1 4.5L12 13l-4.1 2.3 1-4.5L5.5 7.7l4.6-.5Z"/>',
+      antojos: '<path d="M12 2a4 4 0 0 1 4 4c0 .7-.2 1.3-.5 1.9A3.5 3.5 0 0 1 19 11.4c0 1.4-.8 2.6-2 3.1V15H7v-.5A3.5 3.5 0 0 1 5 11.4a3.5 3.5 0 0 1 3.5-3.5C8.2 7.3 8 6.7 8 6a4 4 0 0 1 4-4Z"/><path d="M7 15l1.3 6h7.4L17 15"/>'
     };
+    const ANTOJOS_PRESET = [
+      "🍫 Chocolate", "🍓 Frutillas con crema", "🍦 Helado", "🥐 Medialunas",
+      "🍕 Pizza", "🍟 Papas fritas", "🍋 Algo ácido / limón", "🧁 Torta / Cupcakes",
+      "🍉 Frutas frescas", "🍬 Gomitas", "🥟 Empanadas", "🥪 Sándwiches de miga"
+    ];
     const params = new URLSearchParams(location.search);
     const idCod = params.get("i");
     const codigo = params.get("c");
@@ -478,6 +491,9 @@
       const esPremium = x.package === "premium";
       const conFotocabina = esPremium && x.photobooth !== false;
       const conEspejo = esPremium && x.selfieMirror !== false;
+      const conPred = x.babyPredictions === true;
+      const conAntojos = x.cravingsEnabled === true;
+      const esConsejo = /consejo/i.test(String(x.guestbookTitle || ""));
       const fotoPortada = Array.isArray(x.photos) ? x.photos[0] : "";
 
       const t = h("div", "", "caja");
@@ -535,6 +551,20 @@
       grid.appendChild(botonTool("conf", "Confirmaciones", "Ver quiénes asisten", () =>
         abrirModal("Confirmaciones", pConf, cargarConf)));
 
+      if (conAntojos) {
+        const pAnt = h("div"); pAnt.hidden = true; stash.appendChild(pAnt);
+        antojosPanel(id, x, pAnt);
+        grid.appendChild(botonTool("antojos", "Antojitos de mamá", "Elegí tus favoritos", () =>
+          abrirModal("Antojitos de mamá", pAnt)));
+      }
+
+      if (conPred) {
+        const pPred = h("div"); pPred.hidden = true; stash.appendChild(pPred);
+        const cargarPred = prediccionesPanel(id, x, pPred);
+        grid.appendChild(botonTool("pred", "Predicciones del bebé", "Ver juego y pronósticos", () =>
+          abrirModal("Predicciones del bebé", pPred, cargarPred)));
+      }
+
       if (conFotocabina) {
         const pFoto = h("div"); pFoto.hidden = true; stash.appendChild(pFoto);
         const cargarFoto = fotocabina(id, x, pFoto);
@@ -557,12 +587,197 @@
 
         const pLibro = h("div"); pLibro.hidden = true; stash.appendChild(pLibro);
         const cargarLibro = libro(id, x, pLibro);
-        grid.appendChild(botonTool("libro", "Libro de mensajes", "Aprobar dedicatorias", () =>
-          abrirModal("Libro de mensajes", pLibro, cargarLibro)));
+        grid.appendChild(botonTool("libro",
+          esConsejo ? "Consejos para papás" : "Libro de mensajes",
+          esConsejo ? "Aprobar consejos" : "Aprobar dedicatorias",
+          () => abrirModal(x.guestbookTitle || "Libro de mensajes", pLibro, cargarLibro)));
       }
 
       t.appendChild(grid);
       return t;
+    }
+
+    function antojosPanel(id, x, panel) {
+      panel.appendChild(h("p", "Tocá tus antojos favoritos para mostrarlos en la invitación (podés elegir hasta 16 o agregar los tuyos)."));
+      let seleccionados = (Array.isArray(x.cravings) ? x.cravings : [])
+        .map((s) => String(s || "").trim().slice(0, 50)).filter(Boolean).slice(0, 16);
+
+      const chipsBox = h("div", "", "antojos-chips");
+      const msg = h("p", "", "msg");
+
+      function pintarChips() {
+        chipsBox.textContent = "";
+        const todos = ANTOJOS_PRESET.slice();
+        seleccionados.forEach((s) => { if (!todos.includes(s)) todos.push(s); });
+        todos.forEach((txt) => {
+          const on = seleccionados.includes(txt);
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "antojo-chip" + (on ? " on" : "");
+          b.textContent = (on ? "✓ " : "") + txt;
+          b.onclick = () => {
+            if (seleccionados.includes(txt)) {
+              seleccionados = seleccionados.filter((i) => i !== txt);
+            } else {
+              if (seleccionados.length >= 16) { msg.textContent = "Podés elegir hasta 16 antojos."; return; }
+              seleccionados.push(txt);
+            }
+            msg.textContent = "";
+            pintarChips();
+          };
+          chipsBox.appendChild(b);
+        });
+      }
+
+      const addRow = h("div", "", "fila-add");
+      const inpCustom = document.createElement("input");
+      inpCustom.type = "text"; inpCustom.maxLength = 50; inpCustom.placeholder = "Agregar otro antojo...";
+      const bAdd = h("button", "Agregar", "sec");
+      bAdd.type = "button";
+      bAdd.onclick = () => {
+        const v = inpCustom.value.trim().slice(0, 50);
+        if (!v) return;
+        if (seleccionados.length >= 16) { msg.textContent = "Podés elegir hasta 16 antojos."; return; }
+        if (!seleccionados.includes(v)) seleccionados.push(v);
+        inpCustom.value = "";
+        msg.textContent = "";
+        pintarChips();
+      };
+      addRow.append(inpCustom, bAdd);
+
+      const nota = document.createElement("input");
+      nota.type = "text"; nota.maxLength = 200;
+      nota.placeholder = "Frase opcional (ej: ¡Por si me quieren mimar en la fiesta!)";
+      nota.value = x.cravingsNote || "";
+
+      const guardar = h("button", "Guardar mis antojos");
+      guardar.type = "button";
+      guardar.onclick = async () => {
+        guardar.disabled = true;
+        msg.textContent = "Guardando...";
+        try {
+          const n = nota.value.trim().slice(0, 200);
+          await updateDoc(doc(db, "invitations", id), {
+            cravings: seleccionados,
+            cravingsNote: n,
+            updatedAt: serverTimestamp()
+          });
+          x.cravings = seleccionados.slice();
+          x.cravingsNote = n;
+          msg.textContent = "¡Antojitos guardados en tu invitación!";
+        } catch (e) {
+          console.error(e);
+          msg.textContent = "No se pudieron guardar los antojos.";
+        }
+        guardar.disabled = false;
+      };
+
+      pintarChips();
+      panel.append(chipsBox, addRow, campo("Mensaje arriba de los antojos (opcional)", nota), guardar, msg);
+    }
+
+    function prediccionesPanel(id, x, panel) {
+      interruptor(id, x, "babyPredictionsOpen", "Juego de predicciones", panel, true);
+
+      const busqRow = h("div", "", "fila-busq");
+      const buscar = document.createElement("input");
+      buscar.type = "search"; buscar.placeholder = "Buscar por nombre...";
+      const bRefrescar = h("button", "↻", "sec");
+      bRefrescar.type = "button"; bRefrescar.title = "Actualizar predicciones";
+      const bImprimir = h("button", "Imprimir", "sec");
+      bImprimir.type = "button";
+      busqRow.append(buscar, bRefrescar, bImprimir);
+
+      const stats = h("div", "", "stats");
+      const cuerpo = h("div");
+      panel.append(busqRow, stats, cuerpo);
+
+      let cache = [];
+      let cargado = false;
+      const PAR = { mama: "A mamá", papa: "A papá", ambos: "Mitad y mitad" };
+
+      function pintar() {
+        const q = buscar.value.trim().toLowerCase();
+        const vis = cache.filter(({ p }) => !q || String(p.name || "").toLowerCase().includes(q));
+        cuerpo.textContent = "";
+        if (!cache.length) { cuerpo.appendChild(h("p", "Todavía no hay predicciones.")); return; }
+        if (!vis.length) { cuerpo.appendChild(h("p", "No hay resultados.")); return; }
+        vis.forEach(({ pid, p }) => {
+          const f = h("div", "", "resp");
+          f.appendChild(h("b", p.name));
+          const partes = [
+            p.team === "nena" ? "🎀 Team Nena" : (p.team === "nene" ? "🩵 Team Nene" : ""),
+            p.birthDate ? "Fecha: " + p.birthDate : "",
+            p.weight ? "Peso: " + p.weight : "",
+            p.looksLike ? "Parecido: " + (PAR[p.looksLike] || p.looksLike) : ""
+          ].filter(Boolean);
+          f.appendChild(h("div", partes.join(" · ")));
+          const del = h("button", "Eliminar", "rojo");
+          del.onclick = async () => {
+            if (!confirm("¿Eliminar la predicción de " + p.name + "?")) return;
+            try { await deleteDoc(doc(db, "predictions", pid)); cargar(); }
+            catch (e) { console.error(e); }
+          };
+          f.appendChild(del);
+          cuerpo.appendChild(f);
+        });
+      }
+
+      async function cargar() {
+        cuerpo.textContent = "Cargando...";
+        try {
+          const s = await getDocs(query(collection(db, "predictions"), where("invitationId", "==", id)));
+          cache = s.docs.map((d) => ({ pid: d.id, p: d.data() }))
+            .sort((a, b) => (b.p.createdAt?.seconds || 0) - (a.p.createdAt?.seconds || 0));
+
+          let nena = 0, nene = 0, mama = 0, papa = 0;
+          cache.forEach(({ p }) => {
+            if (p.team === "nena") nena++;
+            else if (p.team === "nene") nene++;
+            if (p.looksLike === "mama") mama++;
+            else if (p.looksLike === "papa") papa++;
+          });
+
+          stats.textContent = "";
+          const resumen = x.babyShowTeam || nena || nene
+            ? [[cache.length, "Total"], [nena, "Team Nena"], [nene, "Team Nene"]]
+            : [[cache.length, "Total"], [mama, "A mamá"], [papa, "A papá"]];
+          resumen.forEach(([v, l]) => {
+            const c = h("div", "", "stat"); c.appendChild(h("b", String(v))); c.append(l); stats.appendChild(c);
+          });
+          pintar();
+        } catch (e) {
+          console.error(e);
+          cuerpo.textContent = "No se pudieron cargar las predicciones.";
+        }
+      }
+
+      bImprimir.onclick = () => {
+        if (!cache.length) { alert("Todavía no hay predicciones para imprimir."); return; }
+        const w = window.open("", "_blank");
+        if (!w) { alert("El navegador bloqueó la ventana."); return; }
+        const filas = cache.slice().reverse().map(({ p }) => {
+          const det = [
+            p.team === "nena" ? "Team Nena" : (p.team === "nene" ? "Team Nene" : ""),
+            p.birthDate ? "Fecha: " + p.birthDate : "",
+            p.weight ? "Peso: " + p.weight : "",
+            p.looksLike ? "Parecido: " + (PAR[p.looksLike] || p.looksLike) : ""
+          ].filter(Boolean).join(" · ");
+          return "<div class='p'><b>" + esc(p.name) + "</b><div>" + esc(det) + "</div></div>";
+        }).join("");
+        w.document.write(
+          "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Predicciones</title>" +
+          "<style>body{font-family:Georgia,serif;max-width:700px;margin:24px auto;padding:0 18px;color:#1a1a1a}" +
+          "h1{text-align:center;color:#8a6a1f}.p{border-bottom:1px solid #ddd;padding:10px 0;page-break-inside:avoid}</style>" +
+          "</head><body><h1>Predicciones - " + esc(x.honoree || "") + "</h1>" + filas + "</body></html>"
+        );
+        w.document.close();
+        setTimeout(() => w.print(), 400);
+      };
+
+      buscar.addEventListener("input", pintar);
+      bRefrescar.addEventListener("click", cargar);
+      return () => { if (!cargado) { cargado = true; cargar(); } };
     }
 
     function nuevoId() {
@@ -819,7 +1034,8 @@
     }
 
     function libro(id, x, panel) {
-      interruptor(id, x, "guestbookOpen", "Libro de mensajes", panel, false);
+      const tit = String(x.guestbookTitle || "Libro de mensajes");
+      interruptor(id, x, "guestbookOpen", tit, panel, false);
       const bRefrescar = h("button", "Actualizar mensajes", "sec");
       bRefrescar.type = "button";
       const lista = h("div");
