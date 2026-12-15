@@ -56,6 +56,57 @@ function armarLugares(d) {
   $("btn-mapa").insertAdjacentElement("afterend", caja);
 }
 
+function pintarFechaTarjeton(d, fecha, conLugares) {
+  const fh = $("fecha-hora");
+  fh.textContent = "";
+  fh.className = "fecha-tarjeton";
+
+  const diaSem = fecha.toLocaleDateString("es-AR", { weekday: "long" });
+  const diaNum = fecha.toLocaleDateString("es-AR", { day: "numeric" });
+  const mes = fecha.toLocaleDateString("es-AR", { month: "long" });
+  const anio = fecha.toLocaleDateString("es-AR", { year: "numeric" });
+
+  const top = document.createElement("span");
+  top.className = "ft-mes";
+  top.textContent = mes + " · " + anio;
+
+  const mid = document.createElement("div");
+  mid.className = "ft-centro";
+  const sem = document.createElement("span");
+  sem.className = "ft-lado";
+  sem.textContent = diaSem;
+  const num = document.createElement("strong");
+  num.className = "ft-dia";
+  num.textContent = diaNum;
+  const horaEl = document.createElement("span");
+  horaEl.className = "ft-lado";
+  horaEl.textContent = (!conLugares && d.time) ? (d.time + " hs") : "Agendalo";
+  mid.append(sem, num, horaEl);
+  fh.append(top, mid);
+
+  const p2 = (n) => String(n).padStart(2, "0");
+  const fmt = (dt) => dt.getFullYear() + p2(dt.getMonth() + 1) + p2(dt.getDate()) +
+    "T" + p2(dt.getHours()) + p2(dt.getMinutes()) + "00";
+  const fin = new Date(fecha.getTime() + 4 * 3600 * 1000);
+  const sig = new Date(fecha.getTime() + 86400000);
+  const fechasCal = d.time
+    ? fmt(fecha) + "/" + fmt(fin)
+    : fecha.getFullYear() + p2(fecha.getMonth() + 1) + p2(fecha.getDate()) + "/" +
+      sig.getFullYear() + p2(sig.getMonth() + 1) + p2(sig.getDate());
+
+  const cal = document.createElement("a");
+  cal.className = "ft-cal";
+  cal.target = "_blank";
+  cal.rel = "noopener";
+  cal.textContent = "Agendar en Google Calendar";
+  cal.href = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+    "&text=" + encodeURIComponent([d.honoree, d.eventType].filter(Boolean).join(" - ") || "Evento") +
+    "&dates=" + fechasCal +
+    "&details=" + encodeURIComponent("Invitación: " + location.href) +
+    "&location=" + encodeURIComponent([d.venue, d.address].filter(Boolean).join(", "));
+  fh.insertAdjacentElement("afterend", cal);
+}
+
 function imagenSegura(url) {
   return typeof url === "string" && (/^https:\/\//i.test(url) || /^data:image\//i.test(url));
 }
@@ -184,12 +235,9 @@ function mostrar(d, lim, invitado, tpl) {
   armarGaleria(galeria, d.galleryType);
 
   const fecha = d.date ? new Date(d.date + "T" + (d.time || "00:00") + ":00") : null;
+  const conLugares = !!(d.venue || d.address || d.venue2 || d.address2);
   if (fecha && !isNaN(fecha)) {
-    const f = fecha.toLocaleDateString("es-AR", {
-      weekday: "long", day: "numeric", month: "long", year: "numeric"
-    });
-    const conLugares = !!(d.venue || d.address || d.venue2 || d.address2);
-    $("fecha-hora").textContent = f + (d.time && !conLugares ? " - " + d.time + " hs" : "");
+    pintarFechaTarjeton(d, fecha, conLugares);
     iniciarCuenta(fecha);
   } else {
     $("fecha-hora").textContent = "";
