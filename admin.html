@@ -30,7 +30,6 @@
     .fila-copia button{width:auto;white-space:nowrap;padding:12px 14px}
     .fila-tit{display:flex;justify-content:space-between;align-items:center;gap:8px}
     .fila-tit button{width:auto;padding:7px 12px;font-size:.88rem;margin:0}
-    .paginacion{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
     .muestra-prev{width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid #d8cbb0;display:block;margin:6px 0}
     .aviso{background:#f6dde2;border-radius:10px;padding:8px 12px}
   </style>
@@ -154,7 +153,7 @@
     import { db, auth } from "./js/firebase.js";
     import { signInWithEmailAndPassword, onAuthStateChanged, signOut }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, orderBy, limit, startAfter, where, serverTimestamp }
+    import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { buscarFuente, cargarFuente } from "./js/fuentes.js?v=4";
     import { ICONOS_PORTADA_SVG } from "./js/opciones-plantillas.js?v=7";
@@ -162,13 +161,13 @@
 
     const $ = (id) => document.getElementById(id);
     const ADMIN_UID = "Ivb1LtWt6Eb8GkanORvC3C0Qx943";
+    const RUN_QUERY_URL = "https://firestore.googleapis.com/v1/projects/ke-invitaciones/databases/(default)/documents:runQuery";
     const ETIQ_PAQ = { basico: "Esencial", premium: "Premium", pase: "Pase QR (ant.)" };
     const LEGACY_TPL = {
       cumple: { colors: { fondo: "#fff6e0", texto: "#1a1a1a", acento: "#e8833a", suave: "#ffd9e6" }, font: "'Trebuchet MS', sans-serif" },
       quince: { colors: { fondo: "#fdf0f4", texto: "#1a1a1a", acento: "#b8860b", suave: "#f6dde2" }, font: "Georgia, serif" },
       boda:   { colors: { fondo: "#ffffff", texto: "#1a1a1a", acento: "#c9a24b", suave: "#f3efe6" }, font: "Georgia, serif" }
     };
-    const LIMIT_PAG = 15;
 
     let paquetes = {
       basico:  { maxPhotos: 7, music: true },
@@ -182,15 +181,53 @@
     let tplDatos = {};
     let muestraGenerada = "";
     let iniciadoUid = "";
-    let ultimoDoc = null;
-    let hayMas = false;
-    let todasCargadas = false;
     let cargandoLista = false;
 
-    const conTiempo = (prom, ms = 18000) => Promise.race([
-      prom,
-      new Promise((_, mal) => setTimeout(() => mal(new Error("timeout")), ms))
-    ]);
+    function leerValorFs(v) {
+      if (!v) return "";
+      if ("stringValue" in v) return v.stringValue;
+      if ("booleanValue" in v) return v.booleanValue;
+      if ("integerValue" in v) return Number(v.integerValue);
+      if ("doubleValue" in v) return Number(v.doubleValue);
+      if ("timestampValue" in v) return { seconds: Math.floor(Date.parse(v.timestampValue) / 1000) || 0 };
+      return "";
+    }
+
+    async function consultaLigera(coleccion, campos) {
+      const token = await auth.currentUser.getIdToken();
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 15000);
+      try {
+        const res = await fetch(RUN_QUERY_URL, {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            structuredQuery: {
+              from: [{ collectionId: coleccion }],
+              select: { fields: campos.map((c) => ({ fieldPath: c })) }
+            }
+          }),
+          signal: ctrl.signal
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const rows = await res.json();
+        const out = [];
+        rows.forEach((r) => {
+          if (!r || !r.document || !r.document.name) return;
+          const id = r.document.name.split("/").pop();
+          const f = r.document.fields || {};
+          const x = {};
+          Object.keys(f).forEach((k) => { x[k] = leerValorFs(f[k]); });
+          out.push({ id, x });
+        });
+        return out;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
 
     function rellenarSelectTpl(select, items, primera) {
       if (!select) return;
@@ -219,7 +256,7 @@
       }
     });
     $("btn-salir").addEventListener("click", () => signOut(auth));
-    $("btn-refrescar").addEventListener("click", () => listar(true));
+    $("btn-refrescar").addEventListener("click", () => listar());
 
     onAuthStateChanged(auth, (u) => {
       if (!u || u.isAnonymous) {
@@ -242,17 +279,17 @@
       $("contenido").hidden = false;
       if (iniciadoUid === u.uid) return;
       iniciadoUid = u.uid;
+      listar();
       cargarPaquetes().then(() => cargarPedido());
-      listar(true);
     });
 
     async function cargarPaquetes() {
       try {
         const [s, tp] = await Promise.all([
-          conTiempo(getDoc(doc(db, "settings", "packages")), 15000),
-          conTiempo(getDocs(collection(db, "templates")), 18000)
+          getDoc(doc(db, "settings", "packages")).catch(() => null),
+          consultaLigera("templates", ["name", "active"]).catch(() => [])
         ]);
-        if (s.exists()) {
+        if (s && s.exists()) {
           const g = s.data();
           ["basico", "premium"].forEach((k) => {
             if (g[k]) paquetes[k] = {
@@ -261,11 +298,9 @@
             };
           });
         }
-        tplDatos = {};
-        tp.forEach((d) => { tplDatos[d.id] = d.data(); });
-        const items = tp.docs
-          .filter((d) => d.data().active !== false)
-          .map((d) => ({ id: d.id, name: d.data().name || d.id }))
+        const items = tp
+          .filter(({ x }) => x.active !== false)
+          .map(({ id, x }) => ({ id, name: x.name || id }))
           .sort((a, b) => a.name.localeCompare(b.name, "es"));
         if (items.length) {
           rellenarSelectTpl($("f-template"), items, null);
@@ -273,6 +308,19 @@
         }
       } catch (e) { console.error(e); }
       aplicarLimites();
+    }
+
+    async function obtenerTemplate(tplId) {
+      if (!tplId) return null;
+      if (tplDatos[tplId]) return tplDatos[tplId];
+      try {
+        const s = await getDoc(doc(db, "templates", tplId));
+        if (s.exists()) {
+          tplDatos[tplId] = s.data();
+          return tplDatos[tplId];
+        }
+      } catch (e) { console.error(e); }
+      return null;
     }
 
     async function cargarPedido() {
@@ -425,7 +473,7 @@
 
     async function generarMuestraPortada() {
       const tplId = $("f-template").value;
-      const tpl = tplDatos[tplId] || LEGACY_TPL[tplId] || LEGACY_TPL.boda;
+      const tpl = (await obtenerTemplate(tplId)) || LEGACY_TPL[tplId] || LEGACY_TPL.boda;
       const col = tpl.colors || {};
       const fondo = col.fondo || "#fffaf3";
       const texto = col.texto || "#1a1a1a";
@@ -967,47 +1015,54 @@
       if (!sel) return;
       const prev = sel.value;
       sel.innerHTML = "";
-      const conFotos = todas.filter(({ id, x }) =>
-        id !== editId &&
-        Array.isArray(x.photos) &&
-        x.photos.some((src) => /^(https:\/\/|data:image\/)/i.test(src))
-      );
-      if (!conFotos.length) {
+      const otras = todas.filter(({ id }) => id !== editId);
+      if (!otras.length) {
         const o = document.createElement("option");
-        o.value = ""; o.textContent = "Todavía no hay invitaciones con fotos";
+        o.value = ""; o.textContent = "Todavía no hay otras invitaciones";
         sel.appendChild(o);
         return;
       }
-      conFotos.forEach(({ id, x }) => {
-        const cant = x.photos.filter((src) => /^(https:\/\/|data:image\/)/i.test(src)).length;
+      otras.forEach(({ id, x }) => {
         const o = document.createElement("option");
         o.value = id;
-        o.textContent = (x.honoree || id) + " (" + cant + (cant === 1 ? " foto" : " fotos") + ")" +
-          (x.active ? "" : " [desactivada]");
+        o.textContent = (x.honoree || id) + (x.active ? "" : " [desactivada]");
         sel.appendChild(o);
       });
-      if (prev && conFotos.some((it) => it.id === prev)) sel.value = prev;
+      if (prev && otras.some((it) => it.id === prev)) sel.value = prev;
     }
 
-    $("btn-copiar-fotos").addEventListener("click", () => {
+    $("btn-copiar-fotos").addEventListener("click", async () => {
       const origenId = $("f-fotos-origen").value;
-      if (!origenId) { $("f-msg").textContent = "Elegí una invitación con fotos."; return; }
-      const orig = todas.find((it) => it.id === origenId);
-      const lista = orig && Array.isArray(orig.x.photos)
-        ? orig.x.photos.filter((src) => /^(https:\/\/|data:image\/)/i.test(src))
-        : [];
-      if (!lista.length) { $("f-msg").textContent = "Esa invitación no tiene fotos guardadas."; return; }
-      const max = limites().maxPhotos;
-      fotos = lista.slice(0, max);
-      $("f-fotos").value = "";
-      verFotos(fotos);
-      let t = fotos.length + " foto(s) copiada(s) de \"" + (orig.x.honoree || origenId) + "\"" +
-        (editId ? " (reemplazan a las anteriores)." : ".");
-      if (lista.length > max) {
-        t += " Este paquete permite hasta " + max + " foto(s): se usaron las primeras.";
+      if (!origenId) { $("f-msg").textContent = "Elegí una invitación."; return; }
+      $("btn-copiar-fotos").disabled = true;
+      $("f-msg").textContent = "Cargando fotos de esa invitación...";
+      try {
+        const s = await getDoc(doc(db, "invitations", origenId));
+        const orig = s.exists() ? s.data() : null;
+        const lista = orig && Array.isArray(orig.photos)
+          ? orig.photos.filter((src) => /^(https:\/\/|data:image\/)/i.test(src))
+          : [];
+        if (!lista.length) {
+          $("f-msg").textContent = "Esa invitación no tiene fotos guardadas.";
+          $("btn-copiar-fotos").disabled = false;
+          return;
+        }
+        const max = limites().maxPhotos;
+        fotos = lista.slice(0, max);
+        $("f-fotos").value = "";
+        verFotos(fotos);
+        let t = fotos.length + " foto(s) copiada(s) de \"" + (orig.honoree || origenId) + "\"" +
+          (editId ? " (reemplazan a las anteriores)." : ".");
+        if (lista.length > max) {
+          t += " Este paquete permite hasta " + max + " foto(s): se usaron las primeras.";
+        }
+        $("f-msg").textContent = t;
+        if ($("f-guardar-muestra").checked) actualizarPreviewMuestra();
+      } catch (e) {
+        console.error(e);
+        $("f-msg").textContent = "No se pudieron cargar las fotos de esa invitación.";
       }
-      $("f-msg").textContent = t;
-      if ($("f-guardar-muestra").checked) actualizarPreviewMuestra();
+      $("btn-copiar-fotos").disabled = false;
     });
 
     $("f-fotos").addEventListener("change", async (e) => {
@@ -1052,7 +1107,20 @@
     }
     $("btn-cancelar").addEventListener("click", () => { salirDeEdicion(); $("f-msg").textContent = ""; });
 
-    function editar(id, x) {
+    async function editar(id) {
+      $("f-msg").textContent = "Cargando invitación para editar...";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      let x;
+      try {
+        const s = await getDoc(doc(db, "invitations", id));
+        if (!s.exists()) { $("f-msg").textContent = "No se encontró la invitación."; return; }
+        x = s.data();
+      } catch (e) {
+        console.error(e);
+        $("f-msg").textContent = "No se pudo cargar esa invitación.";
+        return;
+      }
+
       salirDeEdicion();
       editId = id;
       fotosExistentes = Array.isArray(x.photos) ? x.photos : [];
@@ -1100,7 +1168,6 @@
       $("aviso-edicion").textContent = aviso;
       $("aviso-edicion").hidden = false;
       $("f-msg").textContent = "";
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     $("form").addEventListener("submit", async (e) => {
@@ -1170,7 +1237,8 @@
       try {
         if (guardarMuestra) {
           muestraGenerada = await generarMuestraPortada();
-          if (tplDatos[tplId]) {
+          const tplObj = await obtenerTemplate(tplId);
+          if (tplObj) {
             await updateDoc(doc(db, "templates", tplId), {
               sampleImage: muestraGenerada,
               sampleHasText: true,
@@ -1207,7 +1275,7 @@
           salirDeEdicion();
           msg.textContent = "Creada" + (guardarMuestra ? " y muestra actualizada" : "") + ". Enlace: " + linkDe(id);
         }
-        listar(true);
+        listar();
       } catch (err) {
         console.error(err);
         msg.textContent = "No se pudo guardar. Revisá que hayas entrado con la cuenta administradora.";
@@ -1215,14 +1283,18 @@
       $("btn-crear").disabled = false;
     });
 
-    async function duplicar(id, x) {
+    async function duplicar(id) {
+      $("f-msg").textContent = "Duplicando...";
       try {
+        const s = await getDoc(doc(db, "invitations", id));
+        if (!s.exists()) return;
+        const x = s.data();
         const nuevo = (slug(x.honoree || id) || "invitacion") + "-copia-" + azar();
         const copia = { ...x, active: false, createdAt: serverTimestamp() };
         delete copia.updatedAt;
         await setDoc(doc(db, "invitations", nuevo), copia);
         $("f-msg").textContent = "Duplicada como " + nuevo + " (queda desactivada hasta que la actives).";
-        listar(true);
+        listar();
       } catch (err) {
         console.error(err);
         $("f-msg").textContent = "No se pudo duplicar.";
@@ -1240,73 +1312,34 @@
         await deleteDoc(doc(db, "invitations", id));
         if (editId === id) salirDeEdicion();
         $("f-msg").textContent = "Invitación eliminada.";
-        listar(true);
+        listar();
       } catch (err) {
         console.error(err);
         $("f-msg").textContent = "No se pudo eliminar.";
       }
     }
 
-    async function listar(reiniciar = true) {
+    async function listar() {
       if (cargandoLista) return;
       cargandoLista = true;
       const cont = $("lista");
-      if (reiniciar) {
-        ultimoDoc = null;
-        hayMas = false;
-        todasCargadas = false;
-        cont.textContent = "Cargando invitaciones...";
-      }
+      cont.textContent = "Cargando invitaciones...";
       try {
-        const q = reiniciar || !ultimoDoc
-          ? query(collection(db, "invitations"), orderBy("createdAt", "desc"), limit(LIMIT_PAG))
-          : query(collection(db, "invitations"), orderBy("createdAt", "desc"), startAfter(ultimoDoc), limit(LIMIT_PAG));
-
-        const snap = await conTiempo(getDocs(q), 18000);
-        const nuevas = snap.docs.map((d) => ({ id: d.id, x: d.data() }));
-        if (reiniciar) {
-          todas = nuevas;
-        } else {
-          const vistos = new Set(todas.map((it) => it.id));
-          nuevas.forEach((it) => { if (!vistos.has(it.id)) todas.push(it); });
-        }
-        if (snap.docs.length) ultimoDoc = snap.docs[snap.docs.length - 1];
-        hayMas = snap.docs.length === LIMIT_PAG;
+        todas = await consultaLigera("invitations", [
+          "honoree", "date", "active", "package", "template", "welcome", "message", "createdAt"
+        ]);
+        todas.sort((a, b) => (b.x.createdAt?.seconds || 0) - (a.x.createdAt?.seconds || 0));
         pintar();
         llenarOrigenFotos();
       } catch (err) {
         console.error(err);
-        if (reiniciar) {
-          cont.textContent = "";
-          const p = document.createElement("p");
-          p.textContent = "La carga tardó demasiado o falló la conexión.";
-          const re = document.createElement("button");
-          re.type = "button"; re.textContent = "↻ Reintentar";
-          re.onclick = () => listar(true);
-          cont.append(p, re);
-        }
-      }
-      cargandoLista = false;
-    }
-
-    async function cargarTodas() {
-      if (cargandoLista) return;
-      cargandoLista = true;
-      const cont = $("lista");
-      cont.textContent = "Cargando todas las invitaciones...";
-      try {
-        const snap = await conTiempo(getDocs(collection(db, "invitations")), 30000);
-        todas = snap.docs
-          .map((d) => ({ id: d.id, x: d.data() }))
-          .sort((a, b) => (b.x.createdAt?.seconds || 0) - (a.x.createdAt?.seconds || 0));
-        hayMas = false;
-        todasCargadas = true;
-        pintar();
-        llenarOrigenFotos();
-      } catch (err) {
-        console.error(err);
-        pintar();
-        $("f-msg").textContent = "No se pudieron cargar todas por conexión lenta.";
+        cont.textContent = "";
+        const p = document.createElement("p");
+        p.textContent = "No se pudo cargar la lista (" + (err.name === "AbortError" ? "tiempo agotado" : (err.message || "error de red")) + ").";
+        const re = document.createElement("button");
+        re.type = "button"; re.textContent = "↻ Reintentar";
+        re.onclick = () => listar();
+        cont.append(p, re);
       }
       cargandoLista = false;
     }
@@ -1321,11 +1354,7 @@
 
       cont.textContent = "";
       if (!todas.length) { cont.textContent = "Todavía no hay invitaciones."; return; }
-      if (!lista.length) {
-        cont.textContent = hayMas
-          ? "No hay resultados en las últimas " + todas.length + ". Probá con \"Cargar todas\" abajo."
-          : "No hay resultados.";
-      }
+      if (!lista.length) { cont.textContent = "No hay resultados."; return; }
 
       lista.forEach(({ id, x }) => {
         const t = document.createElement("div"); t.className = "tarjeta";
@@ -1343,47 +1372,43 @@
           if (clase) el.className = clase;
           el.onclick = fn; return el;
         };
-        const fotoPortada = Array.isArray(x.photos) ? x.photos[0] : "";
         const wa = b("Enviar por WhatsApp", "", () => {
           const texto = "¡Hola! Te comparto la invitación de " + (x.honoree || "tu evento") + ": " + linkDe(id);
-          enviarPorWhatsapp({ foto: fotoPortada, texto: texto, titulo: x.honoree || "Invitación" });
+          enviarPorWhatsapp({ texto: texto, titulo: x.honoree || "Invitación" });
         });
         const copiar = b("Copiar enlace", "", () =>
           navigator.clipboard.writeText(linkDe(id)).then(() => { copiar.textContent = "Copiado"; }));
-        const descPortada = fotoPortada
-          ? b("Descargar portada", "sec", () => descargarPortada(fotoPortada, "portada-" + id + ".jpg"))
-          : null;
+        const descPortada = b("Descargar portada", "sec", async () => {
+          descPortada.disabled = true;
+          descPortada.textContent = "Bajando...";
+          try {
+            const s = await getDoc(doc(db, "invitations", id));
+            const foto = s.exists() && Array.isArray(s.data().photos) ? s.data().photos[0] : "";
+            if (!foto) alert("Esta invitación no tiene foto de portada.");
+            else await descargarPortada(foto, "portada-" + id + ".jpg");
+          } catch (e) { console.error(e); alert("No se pudo descargar la portada."); }
+          descPortada.disabled = false;
+          descPortada.textContent = "Descargar portada";
+        });
         const conf = document.createElement("a");
         conf.href = "confirmaciones.html?i=" + encodeURIComponent(id);
         conf.textContent = "Ver confirmaciones";
         conf.style.display = "inline-block"; conf.style.margin = "8px 8px 0 0";
 
         t.append(n, est, a, document.createElement("br"),
-          b("Editar", "", () => editar(id, x)),
-          b("Duplicar", "sec", () => duplicar(id, x)),
+          b("Editar", "", () => editar(id)),
+          b("Duplicar", "sec", () => duplicar(id)),
           b(x.active ? "Desactivar" : "Activar", "sec", async () => {
             await updateDoc(doc(db, "invitations", id), { active: !x.active });
-            listar(true);
+            listar();
           }),
           wa,
           copiar,
-          ...(descPortada ? [descPortada] : []),
+          descPortada,
           b("Eliminar", "rojo", () => eliminar(id, x)),
           document.createElement("br"), conf);
         cont.appendChild(t);
       });
-
-      if (hayMas && !todasCargadas) {
-        const pag = document.createElement("div"); pag.className = "paginacion";
-        const bMas = document.createElement("button");
-        bMas.type = "button"; bMas.className = "sec"; bMas.textContent = "Cargar 15 más";
-        bMas.onclick = () => listar(false);
-        const bTodas = document.createElement("button");
-        bTodas.type = "button"; bTodas.textContent = "Cargar todas";
-        bTodas.onclick = cargarTodas;
-        pag.append(bMas, bTodas);
-        cont.appendChild(pag);
-      }
     }
 
     $("buscar").addEventListener("input", pintar);
