@@ -30,6 +30,10 @@
     .fila-copia button{width:auto;white-space:nowrap;padding:12px 14px}
     .fila-tit{display:flex;justify-content:space-between;align-items:center;gap:8px}
     .fila-tit button{width:auto;padding:7px 12px;font-size:.88rem;margin:0}
+    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+    .tabs button{background:#fff;color:#1a1a1a;border:1px solid #d8cbb0;padding:10px 6px;font-size:.88rem;margin:0}
+    .tabs button.on{background:#c9a24b;color:#fff;border-color:#c9a24b;font-weight:bold}
+    .badge-demo{display:inline-block;background:#1a1a1a;color:#e4c36d;font-size:.72rem;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
     .muestra-prev{width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid #d8cbb0;display:block;margin:6px 0}
     .aviso{background:#f6dde2;border-radius:10px;padding:8px 12px}
   </style>
@@ -128,6 +132,7 @@
           <label>Visibilidad de la foto en "Nos vemos en": <b id="v-cierre-portada-op">35%</b></label>
           <input id="f-cierre-portada-op" type="range" min="5" max="95" step="5" value="35">
         </div>
+        <label class="check"><input id="f-es-demo" type="checkbox">Es invitación de demostración (separarla de los clientes)</label>
         <label class="check"><input id="f-firma" type="checkbox" checked>Mostrar firma de KE Invitaciones al final</label>
         <button id="btn-crear" type="submit">Crear invitación</button>
         <button id="btn-cancelar" class="sec" type="button" hidden>Cancelar edición</button>
@@ -137,6 +142,11 @@
       <div class="fila-tit">
         <h2>Mis invitaciones</h2>
         <button id="btn-refrescar" class="sec" type="button">↻ Actualizar</button>
+      </div>
+      <div class="tabs" id="tabs-tipo">
+        <button type="button" data-tab="clientes" class="on">Clientes (0)</button>
+        <button type="button" data-tab="demos">Demos (0)</button>
+        <button type="button" data-tab="todas">Todas (0)</button>
       </div>
       <input id="buscar" type="search" placeholder="Buscar por nombre">
       <select id="filtro">
@@ -179,9 +189,21 @@
     let pedidoId = null;
     let todas = [];
     let tplDatos = {};
+    let demoIds = new Set();
+    let tabActual = "clientes";
     let muestraGenerada = "";
     let iniciadoUid = "";
     let cargandoLista = false;
+
+    const esDemo = (id, x) => demoIds.has(id) || (x && x.isDemo === true);
+
+    $("tabs-tipo").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-tab]");
+      if (!b) return;
+      tabActual = b.dataset.tab;
+      $("tabs-tipo").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      pintar();
+    });
 
     function leerValorFs(v) {
       if (!v) return "";
@@ -256,7 +278,7 @@
       }
     });
     $("btn-salir").addEventListener("click", () => signOut(auth));
-    $("btn-refrescar").addEventListener("click", () => listar());
+    $("btn-refrescar").addEventListener("click", () => { listar(); cargarPaquetes(); });
 
     onAuthStateChanged(auth, (u) => {
       if (!u || u.isAnonymous) {
@@ -285,8 +307,9 @@
 
     async function cargarPaquetes() {
       try {
-        const [s, tp] = await Promise.all([
+        const [s, site, tp] = await Promise.all([
           getDoc(doc(db, "settings", "packages")).catch(() => null),
+          getDoc(doc(db, "settings", "site")).catch(() => null),
           consultaLigera("templates", ["name", "active"]).catch(() => [])
         ]);
         if (s && s.exists()) {
@@ -297,6 +320,10 @@
               music: g.v3 === true ? !!g[k].music : true
             };
           });
+        }
+        if (site && site.exists()) {
+          demoIds = new Set(Object.values(site.data().demos || {}).filter(Boolean));
+          if (todas.length) pintar();
         }
         const items = tp
           .filter(({ x }) => x.active !== false)
@@ -1149,6 +1176,7 @@
       $("f-regalo").value = x.gift || "";
       $("f-whatsapp").value = x.whatsapp || "";
       $("f-musica").value = x.music || "";
+      $("f-es-demo").checked = esDemo(id, x);
       $("f-firma").checked = x.showBrand !== false;
       $("f-galeria").value = x.galleryType || "";
       $("f-cierre-portada").checked = x.cierreUseCover === true;
@@ -1229,6 +1257,7 @@
         galleryType: $("f-galeria").value,
         cierreUseCover: $("f-cierre-portada").checked,
         cierreCoverOpacity: parseInt($("f-cierre-portada-op").value, 10) || 35,
+        isDemo: $("f-es-demo").checked,
         showBrand: $("f-firma").checked
       };
 
@@ -1292,8 +1321,9 @@
         const nuevo = (slug(x.honoree || id) || "invitacion") + "-copia-" + azar();
         const copia = { ...x, active: false, createdAt: serverTimestamp() };
         delete copia.updatedAt;
+        delete copia.isDemo;
         await setDoc(doc(db, "invitations", nuevo), copia);
-        $("f-msg").textContent = "Duplicada como " + nuevo + " (queda desactivada hasta que la actives).";
+        $("f-msg").textContent = "Duplicada como " + nuevo + " (queda en Clientes, desactivada hasta que la actives).";
         listar();
       } catch (err) {
         console.error(err);
@@ -1326,7 +1356,7 @@
       cont.textContent = "Cargando invitaciones...";
       try {
         todas = await consultaLigera("invitations", [
-          "honoree", "date", "active", "package", "template", "welcome", "message", "createdAt"
+          "honoree", "date", "active", "package", "template", "welcome", "message", "isDemo", "createdAt"
         ]);
         todas.sort((a, b) => (b.x.createdAt?.seconds || 0) - (a.x.createdAt?.seconds || 0));
         pintar();
@@ -1348,15 +1378,34 @@
       const cont = $("lista");
       const txt = $("buscar").value.trim().toLowerCase();
       const plan = $("filtro").value;
-      const lista = todas.filter(({ id, x }) =>
-        (!plan || x.template === plan) &&
-        (!txt || String(x.honoree || "").toLowerCase().includes(txt) || id.includes(txt)));
+
+      const totalDemos = todas.filter(({ id, x }) => esDemo(id, x)).length;
+      const totalClientes = todas.length - totalDemos;
+      const btns = $("tabs-tipo").querySelectorAll("button");
+      if (btns[0]) btns[0].textContent = "Clientes (" + totalClientes + ")";
+      if (btns[1]) btns[1].textContent = "Demos (" + totalDemos + ")";
+      if (btns[2]) btns[2].textContent = "Todas (" + todas.length + ")";
+
+      const lista = todas.filter(({ id, x }) => {
+        const d = esDemo(id, x);
+        if (tabActual === "clientes" && d) return false;
+        if (tabActual === "demos" && !d) return false;
+        return (!plan || x.template === plan) &&
+          (!txt || String(x.honoree || "").toLowerCase().includes(txt) || id.includes(txt));
+      });
 
       cont.textContent = "";
       if (!todas.length) { cont.textContent = "Todavía no hay invitaciones."; return; }
-      if (!lista.length) { cont.textContent = "No hay resultados."; return; }
+      if (!lista.length) {
+        cont.textContent = tabActual === "clientes"
+          ? "No hay invitaciones de clientes con ese filtro (probá en Demos o Todas)."
+          : (tabActual === "demos" ? "No hay demos con ese filtro." : "No hay resultados.");
+        return;
+      }
 
       lista.forEach(({ id, x }) => {
+        const esD = esDemo(id, x);
+        const enSite = demoIds.has(id);
         const t = document.createElement("div"); t.className = "tarjeta";
         const n = document.createElement("b"); n.textContent = x.honoree || id;
         const est = document.createElement("div");
@@ -1395,7 +1444,14 @@
         conf.textContent = "Ver confirmaciones";
         conf.style.display = "inline-block"; conf.style.margin = "8px 8px 0 0";
 
-        t.append(n, est, a, document.createElement("br"),
+        t.appendChild(n);
+        if (esD) {
+          const bd = document.createElement("span");
+          bd.className = "badge-demo";
+          bd.textContent = enSite ? "Demo en inicio" : "Demo";
+          t.appendChild(bd);
+        }
+        t.append(est, a, document.createElement("br"),
           b("Editar", "", () => editar(id)),
           b("Duplicar", "sec", () => duplicar(id)),
           b(x.active ? "Desactivar" : "Activar", "sec", async () => {
@@ -1404,9 +1460,16 @@
           }),
           wa,
           copiar,
-          descPortada,
-          b("Eliminar", "rojo", () => eliminar(id, x)),
-          document.createElement("br"), conf);
+          descPortada
+        );
+        if (!enSite) {
+          t.appendChild(b(esD ? "Pasar a Clientes" : "Mover a Demos", "sec", async () => {
+            await updateDoc(doc(db, "invitations", id), { isDemo: !esD });
+            x.isDemo = !esD;
+            pintar();
+          }));
+        }
+        t.append(b("Eliminar", "rojo", () => eliminar(id, x)), document.createElement("br"), conf);
         cont.appendChild(t);
       });
     }
@@ -1415,4 +1478,4 @@
     $("filtro").addEventListener("change", pintar);
   </script>
 </body>
-  </html>
+                              </html>
