@@ -151,7 +151,7 @@ function aplicarNombrePortada(nombre, modo) {
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustar);
   }
-  }
+}
 function mostrar(d, lim, invitado, tpl) {
   const plantillas = ["cumple", "quince", "boda"];
   if (plantillas.includes(d.template)) document.body.classList.add("tpl-" + d.template);
@@ -394,7 +394,7 @@ function armarGaleria(lista, tipo) {
     g.classList.add("gal-" + tipo);
     const css = document.createElement("link");
     css.rel = "stylesheet";
-    css.href = "css/galerias.css?v=2";
+    css.href = "css/galerias.css?v=3";
     document.head.appendChild(css);
   }
   lista.forEach((src, i) => {
@@ -402,6 +402,16 @@ function armarGaleria(lista, tipo) {
     img.src = src;
     img.alt = "Foto " + (i + 1);
     img.loading = "lazy";
+    const marcarOrientacion = () => {
+      if (!img.naturalWidth || !img.naturalHeight) return;
+      const r = img.naturalWidth / img.naturalHeight;
+      img.classList.remove("foto-h", "foto-v", "foto-c");
+      if (r > 1.15) img.classList.add("foto-h");
+      else if (r < 0.88) img.classList.add("foto-v");
+      else img.classList.add("foto-c");
+    };
+    if (img.complete) marcarOrientacion();
+    else img.addEventListener("load", marcarOrientacion, { once: true });
     img.addEventListener("click", () => abrirVisor(lista, i));
     g.appendChild(img);
   });
