@@ -256,7 +256,39 @@ function mostrar(d, lim, invitado, tpl) {
   }
 
   const antesDelFormulario = $("form-rsvp").closest("section");
-  if (d.dressCode) agregarSeccion("sec-dress", "Dress code", d.dressCode, antesDelFormulario, false);
+  const dressColors = (Array.isArray(d.dressColors) ? d.dressColors : [])
+    .filter((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c))
+    .slice(0, 5);
+  if (d.dressCode || dressColors.length) {
+    const secDress = agregarSeccion("sec-dress", "Dress code", d.dressCode || "", antesDelFormulario, false);
+    if (dressColors.length && secDress) {
+      const wrap = document.createElement("div");
+      wrap.className = "dress-paleta";
+      if (d.dressColorsLabel) {
+        const etq = document.createElement("p");
+        etq.className = "dress-paleta-etq";
+        etq.textContent = d.dressColorsLabel;
+        wrap.appendChild(etq);
+      }
+      const circs = document.createElement("div");
+      circs.className = "dress-circulos";
+      dressColors.forEach((hex) => {
+        const sp = document.createElement("span");
+        sp.className = "dress-circulo";
+        sp.style.background = hex;
+        circs.appendChild(sp);
+      });
+      wrap.appendChild(circs);
+      let card = secDress.querySelector(".tarjeta-esp");
+      if (!d.dressCode) {
+        if (card) card.remove();
+        card = document.createElement("div");
+        card.className = "tarjeta-esp";
+        secDress.appendChild(card);
+      }
+      if (card) card.appendChild(wrap);
+    }
+  }
   if (d.gift && d.package !== "pase") agregarSeccion("sec-regalo", "Regalo", d.gift, antesDelFormulario, true);
 
   const hayMusica = lim.music && urlSegura(d.music);
@@ -408,6 +440,7 @@ function agregarSeccion(id, titulo, texto, antesDe, conCopiar) {
     s.appendChild(b);
   }
   antesDe.insertAdjacentElement("beforebegin", s);
+  return s;
 }
 
 function activarRevelado() {
@@ -429,7 +462,7 @@ function activarRevelado() {
   });
 }
 
-/* Galería con visor a pantalla completa */
+/* Galería con visor a pantalla completa (con fondo difuminado y miniaturas abajo) */
 let lbLista = [], lbIdx = 0, lbEl = null;
 
 const TIPOS_GALERIA = ["polaroid", "masonry", "revista", "pelicula", "carrusel", "mosaico"];
@@ -519,21 +552,24 @@ function crearVisor() {
   lbEl = document.createElement("div");
   lbEl.id = "lightbox";
   lbEl.innerHTML =
+    '<div class="lb-blur" aria-hidden="true"></div>' +
     '<button type="button" class="lb-btn lb-cerrar" aria-label="Cerrar">&times;</button>' +
     '<button type="button" class="lb-btn lb-ant" aria-label="Anterior">&#8249;</button>' +
-    '<img alt="">' +
+    '<div class="lb-stage"><img class="lb-foto" alt=""></div>' +
     '<button type="button" class="lb-btn lb-sig" aria-label="Siguiente">&#8250;</button>' +
-    '<div class="lb-cont"></div>';
+    '<div class="lb-pie"><div class="lb-cont"></div><div class="lb-thumbs"></div></div>';
   document.body.appendChild(lbEl);
 
   lbEl.querySelector(".lb-cerrar").addEventListener("click", cerrarVisor);
-  lbEl.querySelector(".lb-ant").addEventListener("click", () => moverVisor(-1));
-  lbEl.querySelector(".lb-sig").addEventListener("click", () => moverVisor(1));
-  lbEl.addEventListener("click", (e) => { if (e.target === lbEl) cerrarVisor(); });
+  lbEl.querySelector(".lb-ant").addEventListener("click", (e) => { e.stopPropagation(); moverVisor(-1); });
+  lbEl.querySelector(".lb-sig").addEventListener("click", (e) => { e.stopPropagation(); moverVisor(1); });
+  lbEl.addEventListener("click", (e) => {
+    if (e.target === lbEl || e.target.classList.contains("lb-stage")) cerrarVisor();
+  });
 
   let x0 = null;
-  lbEl.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-  lbEl.addEventListener("touchend", (e) => {
+  lbEl.querySelector(".lb-stage").addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  lbEl.querySelector(".lb-stage").addEventListener("touchend", (e) => {
     if (x0 === null) return;
     const dx = e.changedTouches[0].clientX - x0;
     if (Math.abs(dx) > 50) moverVisor(dx < 0 ? 1 : -1);
@@ -548,15 +584,36 @@ function crearVisor() {
 }
 
 function pintarVisor() {
-  lbEl.querySelector("img").src = lbLista[lbIdx];
+  const src = lbLista[lbIdx];
+  lbEl.querySelector(".lb-foto").src = src;
+  lbEl.querySelector(".lb-blur").style.backgroundImage = 'url("' + src + '")';
   lbEl.querySelector(".lb-cont").textContent = (lbIdx + 1) + " / " + lbLista.length;
   const solo = lbLista.length < 2;
   lbEl.querySelector(".lb-ant").hidden = solo;
   lbEl.querySelector(".lb-sig").hidden = solo;
+  const thumbs = lbEl.querySelectorAll(".lb-thumbs img");
+  thumbs.forEach((im, idx) => im.classList.toggle("activo", idx === lbIdx));
+  if (thumbs[lbIdx]) thumbs[lbIdx].scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
 }
 function abrirVisor(lista, i) {
   crearVisor();
   lbLista = lista; lbIdx = i;
+  const box = lbEl.querySelector(".lb-thumbs");
+  box.textContent = "";
+  box.hidden = lista.length < 2;
+  if (lista.length > 1) {
+    lista.forEach((src, idx) => {
+      const th = document.createElement("img");
+      th.src = src;
+      th.alt = "Miniatura " + (idx + 1);
+      th.addEventListener("click", (e) => {
+        e.stopPropagation();
+        lbIdx = idx;
+        pintarVisor();
+      });
+      box.appendChild(th);
+    });
+  }
   pintarVisor();
   lbEl.classList.add("abierto");
   document.body.style.overflow = "hidden";
@@ -588,11 +645,13 @@ function iniciarCuenta(fecha) {
 
 function configurarMusica(url) {
   const audio = $("audio");
+  const btn = $("btn-musica");
   audio.src = url;
-  $("btn-musica").hidden = false;
-  audio.addEventListener("play", () => $("btn-musica").classList.add("sonando"));
-  audio.addEventListener("pause", () => $("btn-musica").classList.remove("sonando"));
-  $("btn-musica").addEventListener("click", () => {
+  btn.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  btn.hidden = false;
+  audio.addEventListener("play", () => btn.classList.add("sonando"));
+  audio.addEventListener("pause", () => btn.classList.remove("sonando"));
+  btn.addEventListener("click", () => {
     if (audio.paused) reproducir(); else audio.pause();
   });
 }
