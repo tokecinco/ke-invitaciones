@@ -28,6 +28,9 @@
     .fila-copia{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
     .fila-copia select{min-width:0}
     .fila-copia button{width:auto;white-space:nowrap;padding:12px 14px}
+    .fila-tit{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .fila-tit button{width:auto;padding:7px 12px;font-size:.88rem;margin:0}
+    .paginacion{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
     .muestra-prev{width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid #d8cbb0;display:block;margin:6px 0}
     .aviso{background:#f6dde2;border-radius:10px;padding:8px 12px}
   </style>
@@ -132,7 +135,10 @@
         <p id="f-msg" class="msg"></p>
       </form>
 
-      <h2>Mis invitaciones</h2>
+      <div class="fila-tit">
+        <h2>Mis invitaciones</h2>
+        <button id="btn-refrescar" class="sec" type="button">↻ Actualizar</button>
+      </div>
       <input id="buscar" type="search" placeholder="Buscar por nombre">
       <select id="filtro">
         <option value="">Todas las plantillas</option>
@@ -148,7 +154,7 @@
     import { db, auth } from "./js/firebase.js";
     import { signInWithEmailAndPassword, onAuthStateChanged, signOut }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, orderBy, where, serverTimestamp }
+    import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, orderBy, limit, startAfter, where, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { buscarFuente, cargarFuente } from "./js/fuentes.js?v=4";
     import { ICONOS_PORTADA_SVG } from "./js/opciones-plantillas.js?v=7";
@@ -162,6 +168,8 @@
       quince: { colors: { fondo: "#fdf0f4", texto: "#1a1a1a", acento: "#b8860b", suave: "#f6dde2" }, font: "Georgia, serif" },
       boda:   { colors: { fondo: "#ffffff", texto: "#1a1a1a", acento: "#c9a24b", suave: "#f3efe6" }, font: "Georgia, serif" }
     };
+    const LIMIT_PAG = 15;
+
     let paquetes = {
       basico:  { maxPhotos: 7, music: true },
       premium: { maxPhotos: 9, music: true }
@@ -173,6 +181,33 @@
     let todas = [];
     let tplDatos = {};
     let muestraGenerada = "";
+    let iniciadoUid = "";
+    let ultimoDoc = null;
+    let hayMas = false;
+    let todasCargadas = false;
+    let cargandoLista = false;
+
+    const conTiempo = (prom, ms = 18000) => Promise.race([
+      prom,
+      new Promise((_, mal) => setTimeout(() => mal(new Error("timeout")), ms))
+    ]);
+
+    function rellenarSelectTpl(select, items, primera) {
+      if (!select) return;
+      const actual = select.value;
+      select.innerHTML = "";
+      if (primera) {
+        const o = document.createElement("option");
+        o.value = ""; o.textContent = primera;
+        select.appendChild(o);
+      }
+      items.forEach((it) => {
+        const o = document.createElement("option");
+        o.value = it.id; o.textContent = it.name;
+        select.appendChild(o);
+      });
+      if (items.some((it) => it.id === actual) || (primera && actual === "")) select.value = actual;
+    }
 
     $("btn-login").addEventListener("click", async () => {
       $("login-msg").textContent = "Entrando...";
@@ -184,9 +219,11 @@
       }
     });
     $("btn-salir").addEventListener("click", () => signOut(auth));
+    $("btn-refrescar").addEventListener("click", () => listar(true));
 
     onAuthStateChanged(auth, (u) => {
       if (!u || u.isAnonymous) {
+        iniciadoUid = "";
         $("login").hidden = false;
         $("panel").hidden = true;
         return;
@@ -195,6 +232,7 @@
       $("panel").hidden = false;
       $("sesion-email").textContent = u.email || u.uid;
       if (u.uid !== ADMIN_UID) {
+        iniciadoUid = "";
         $("admin-aviso").textContent = "Iniciaste sesión con otra cuenta (" + (u.email || u.uid) + "), no con la cuenta administradora. Tocá \"Cerrar sesión\" y entrá como administrador.";
         $("admin-aviso").hidden = false;
         $("contenido").hidden = true;
@@ -202,15 +240,17 @@
       }
       $("admin-aviso").hidden = true;
       $("contenido").hidden = false;
+      if (iniciadoUid === u.uid) return;
+      iniciadoUid = u.uid;
       cargarPaquetes().then(() => cargarPedido());
-      listar();
+      listar(true);
     });
 
     async function cargarPaquetes() {
       try {
         const [s, tp] = await Promise.all([
-          getDoc(doc(db, "settings", "packages")),
-          getDocs(collection(db, "templates"))
+          conTiempo(getDoc(doc(db, "settings", "packages")), 15000),
+          conTiempo(getDocs(collection(db, "templates")), 18000)
         ]);
         if (s.exists()) {
           const g = s.data();
@@ -223,6 +263,14 @@
         }
         tplDatos = {};
         tp.forEach((d) => { tplDatos[d.id] = d.data(); });
+        const items = tp.docs
+          .filter((d) => d.data().active !== false)
+          .map((d) => ({ id: d.id, name: d.data().name || d.id }))
+          .sort((a, b) => a.name.localeCompare(b.name, "es"));
+        if (items.length) {
+          rellenarSelectTpl($("f-template"), items, null);
+          rellenarSelectTpl($("filtro"), items, "Todas las plantillas");
+        }
       } catch (e) { console.error(e); }
       aplicarLimites();
     }
@@ -1159,7 +1207,7 @@
           salirDeEdicion();
           msg.textContent = "Creada" + (guardarMuestra ? " y muestra actualizada" : "") + ". Enlace: " + linkDe(id);
         }
-        listar();
+        listar(true);
       } catch (err) {
         console.error(err);
         msg.textContent = "No se pudo guardar. Revisá que hayas entrado con la cuenta administradora.";
@@ -1174,7 +1222,7 @@
         delete copia.updatedAt;
         await setDoc(doc(db, "invitations", nuevo), copia);
         $("f-msg").textContent = "Duplicada como " + nuevo + " (queda desactivada hasta que la actives).";
-        listar();
+        listar(true);
       } catch (err) {
         console.error(err);
         $("f-msg").textContent = "No se pudo duplicar.";
@@ -1192,26 +1240,75 @@
         await deleteDoc(doc(db, "invitations", id));
         if (editId === id) salirDeEdicion();
         $("f-msg").textContent = "Invitación eliminada.";
-        listar();
+        listar(true);
       } catch (err) {
         console.error(err);
         $("f-msg").textContent = "No se pudo eliminar.";
       }
     }
 
-    async function listar() {
+    async function listar(reiniciar = true) {
+      if (cargandoLista) return;
+      cargandoLista = true;
       const cont = $("lista");
-      cont.textContent = "Cargando...";
+      if (reiniciar) {
+        ultimoDoc = null;
+        hayMas = false;
+        todasCargadas = false;
+        cont.textContent = "Cargando invitaciones...";
+      }
       try {
-        const q = query(collection(db, "invitations"), orderBy("createdAt", "desc"));
-        const snap = await getDocs(q);
-        todas = snap.docs.map((d) => ({ id: d.id, x: d.data() }));
+        const q = reiniciar || !ultimoDoc
+          ? query(collection(db, "invitations"), orderBy("createdAt", "desc"), limit(LIMIT_PAG))
+          : query(collection(db, "invitations"), orderBy("createdAt", "desc"), startAfter(ultimoDoc), limit(LIMIT_PAG));
+
+        const snap = await conTiempo(getDocs(q), 18000);
+        const nuevas = snap.docs.map((d) => ({ id: d.id, x: d.data() }));
+        if (reiniciar) {
+          todas = nuevas;
+        } else {
+          const vistos = new Set(todas.map((it) => it.id));
+          nuevas.forEach((it) => { if (!vistos.has(it.id)) todas.push(it); });
+        }
+        if (snap.docs.length) ultimoDoc = snap.docs[snap.docs.length - 1];
+        hayMas = snap.docs.length === LIMIT_PAG;
         pintar();
         llenarOrigenFotos();
       } catch (err) {
         console.error(err);
-        cont.textContent = "No se pudo cargar la lista.";
+        if (reiniciar) {
+          cont.textContent = "";
+          const p = document.createElement("p");
+          p.textContent = "La carga tardó demasiado o falló la conexión.";
+          const re = document.createElement("button");
+          re.type = "button"; re.textContent = "↻ Reintentar";
+          re.onclick = () => listar(true);
+          cont.append(p, re);
+        }
       }
+      cargandoLista = false;
+    }
+
+    async function cargarTodas() {
+      if (cargandoLista) return;
+      cargandoLista = true;
+      const cont = $("lista");
+      cont.textContent = "Cargando todas las invitaciones...";
+      try {
+        const snap = await conTiempo(getDocs(collection(db, "invitations")), 30000);
+        todas = snap.docs
+          .map((d) => ({ id: d.id, x: d.data() }))
+          .sort((a, b) => (b.x.createdAt?.seconds || 0) - (a.x.createdAt?.seconds || 0));
+        hayMas = false;
+        todasCargadas = true;
+        pintar();
+        llenarOrigenFotos();
+      } catch (err) {
+        console.error(err);
+        pintar();
+        $("f-msg").textContent = "No se pudieron cargar todas por conexión lenta.";
+      }
+      cargandoLista = false;
     }
 
     function pintar() {
@@ -1220,11 +1317,15 @@
       const plan = $("filtro").value;
       const lista = todas.filter(({ id, x }) =>
         (!plan || x.template === plan) &&
-        (!txt || (x.honoree || "").toLowerCase().includes(txt) || id.includes(txt)));
+        (!txt || String(x.honoree || "").toLowerCase().includes(txt) || id.includes(txt)));
 
       cont.textContent = "";
       if (!todas.length) { cont.textContent = "Todavía no hay invitaciones."; return; }
-      if (!lista.length) { cont.textContent = "No hay resultados."; return; }
+      if (!lista.length) {
+        cont.textContent = hayMas
+          ? "No hay resultados en las últimas " + todas.length + ". Probá con \"Cargar todas\" abajo."
+          : "No hay resultados.";
+      }
 
       lista.forEach(({ id, x }) => {
         const t = document.createElement("div"); t.className = "tarjeta";
@@ -1262,7 +1363,7 @@
           b("Duplicar", "sec", () => duplicar(id, x)),
           b(x.active ? "Desactivar" : "Activar", "sec", async () => {
             await updateDoc(doc(db, "invitations", id), { active: !x.active });
-            listar();
+            listar(true);
           }),
           wa,
           copiar,
@@ -1271,11 +1372,22 @@
           document.createElement("br"), conf);
         cont.appendChild(t);
       });
+
+      if (hayMas && !todasCargadas) {
+        const pag = document.createElement("div"); pag.className = "paginacion";
+        const bMas = document.createElement("button");
+        bMas.type = "button"; bMas.className = "sec"; bMas.textContent = "Cargar 15 más";
+        bMas.onclick = () => listar(false);
+        const bTodas = document.createElement("button");
+        bTodas.type = "button"; bTodas.textContent = "Cargar todas";
+        bTodas.onclick = cargarTodas;
+        pag.append(bMas, bTodas);
+        cont.appendChild(pag);
+      }
     }
 
     $("buscar").addEventListener("input", pintar);
     $("filtro").addEventListener("change", pintar);
   </script>
-  <script type="module" src="js/plantillas-select.js"></script>
 </body>
   </html>
