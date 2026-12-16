@@ -13,6 +13,7 @@
     input,select,textarea,button{width:100%;padding:12px;margin:5px 0;border:1px solid #d8cbb0;border-radius:10px;font-size:1rem;font-family:inherit;background:#fff}
     input[type=checkbox]{width:auto;margin:0 8px 0 0}
     input[type=range]{padding:0;height:36px;accent-color:#c9a24b;border:0;background:transparent}
+    input[type=color]{height:44px;padding:4px}
     input:disabled,textarea:disabled{background:#eee}
     textarea{min-height:70px}
     button{background:#c9a24b;color:#fff;border:0;cursor:pointer}
@@ -34,6 +35,13 @@
     .tabs button{background:#fff;color:#1a1a1a;border:1px solid #d8cbb0;padding:10px 6px;font-size:.88rem;margin:0}
     .tabs button.on{background:#c9a24b;color:#fff;border-color:#c9a24b;font-weight:bold}
     .badge-demo{display:inline-block;background:#1a1a1a;color:#e4c36d;font-size:.72rem;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+    .dc-box{background:#fff;border:1px solid #eadfc8;border-radius:10px;padding:10px;margin:5px 0}
+    .dc-presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+    .dc-preset{width:28px;height:28px;padding:0;margin:0;border-radius:50%;border:2px solid #d8cbb0;flex:0 0 auto}
+    .dc-lista{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+    .dc-chip{display:inline-flex;align-items:center;gap:6px;background:#fffaf3;border:1px solid #d8cbb0;border-radius:999px;padding:4px 10px 4px 6px;font-size:.82rem}
+    .dc-dot{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.18);display:inline-block}
+    .dc-chip button{width:auto;padding:0 4px;margin:0;background:none;color:#c0392b;font-size:1rem;line-height:1}
     .muestra-prev{width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid #d8cbb0;display:block;margin:6px 0}
     .aviso{background:#f6dde2;border-radius:10px;padding:8px 12px}
   </style>
@@ -104,6 +112,21 @@
         <textarea id="f-mensaje" placeholder="Mensaje personalizado" maxlength="400"></textarea>
         <textarea id="f-info" placeholder="Información adicional" maxlength="400"></textarea>
         <input id="f-dress" placeholder="Dress code (ej: Elegante sport)" maxlength="120">
+        <div class="dc-box">
+          <label style="margin-top:0">Paleta de colores del Dress code (opcional, hasta 5)</label>
+          <select id="f-dress-etq">
+            <option value="">Sin etiqueta extra</option>
+            <option value="Colores sugeridos">Colores sugeridos</option>
+            <option value="Colores reservados (evitar)">Colores reservados (evitar)</option>
+            <option value="Paleta del evento">Paleta del evento</option>
+          </select>
+          <div id="dc-presets" class="dc-presets"></div>
+          <div class="fila-copia">
+            <input id="f-dress-picker" type="color" value="#c9a24b">
+            <button id="btn-add-dress" class="sec" type="button">+ Agregar color</button>
+          </div>
+          <div id="dc-lista" class="dc-lista"></div>
+        </div>
         <textarea id="f-regalo" placeholder="Regalo (ej: alias para transferir, o 'Tu presencia es el mejor regalo')" maxlength="300"></textarea>
         <input id="f-whatsapp" placeholder="WhatsApp para confirmar (ej: 5491112345678)">
         <input id="f-musica" placeholder="Enlace de música (https://... .mp3) opcional">
@@ -173,6 +196,7 @@
     const ADMIN_UID = "Ivb1LtWt6Eb8GkanORvC3C0Qx943";
     const RUN_QUERY_URL = "https://firestore.googleapis.com/v1/projects/ke-invitaciones/databases/(default)/documents:runQuery";
     const ETIQ_PAQ = { basico: "Esencial", premium: "Premium", pase: "Pase QR (ant.)" };
+    const DRESS_PRESETS = ["#ffffff", "#f5ebd9", "#c9a24b", "#f2b8c6", "#c8a2c8", "#9ecae6", "#7f9176", "#c06c4e", "#7a1f35", "#1a1a1a"];
     const LEGACY_TPL = {
       cumple: { colors: { fondo: "#fff6e0", texto: "#1a1a1a", acento: "#e8833a", suave: "#ffd9e6" }, font: "'Trebuchet MS', sans-serif" },
       quince: { colors: { fondo: "#fdf0f4", texto: "#1a1a1a", acento: "#b8860b", suave: "#f6dde2" }, font: "Georgia, serif" },
@@ -185,6 +209,7 @@
     };
     let fotos = [];
     let fotosExistentes = [];
+    let dressColors = [];
     let editId = null;
     let pedidoId = null;
     let todas = [];
@@ -196,6 +221,42 @@
     let cargandoLista = false;
 
     const esDemo = (id, x) => demoIds.has(id) || (x && x.isDemo === true);
+
+    /* Selector de paleta de colores para Dress code */
+    function pintarDressColors() {
+      const box = $("dc-lista");
+      box.textContent = "";
+      dressColors.forEach((hex, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "dc-chip";
+        const dot = document.createElement("span");
+        dot.className = "dc-dot";
+        dot.style.background = hex;
+        const x = document.createElement("button");
+        x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Quitar color");
+        x.onclick = () => { dressColors.splice(idx, 1); pintarDressColors(); };
+        chip.append(dot, hex, x);
+        box.appendChild(chip);
+      });
+    }
+    function agregarDressColor(raw) {
+      const hex = String(raw || "").trim().toLowerCase();
+      if (!/^#[0-9a-f]{6}$/.test(hex)) return;
+      if (dressColors.includes(hex)) return;
+      if (dressColors.length >= 5) { $("f-msg").textContent = "El Dress code admite hasta 5 colores."; return; }
+      dressColors.push(hex);
+      pintarDressColors();
+    }
+    DRESS_PRESETS.forEach((hex) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "dc-preset";
+      b.style.background = hex;
+      b.title = hex;
+      b.onclick = () => agregarDressColor(hex);
+      $("dc-presets").appendChild(b);
+    });
+    $("btn-add-dress").addEventListener("click", () => agregarDressColor($("f-dress-picker").value));
 
     $("tabs-tipo").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-tab]");
@@ -1120,8 +1181,10 @@
     $("form").addEventListener("reset", () => setTimeout(() => { mostrarLugar2(); actualizarCierrePortada(); }, 0));
 
     function salirDeEdicion() {
-      editId = null; pedidoId = null; fotos = []; fotosExistentes = []; muestraGenerada = "";
+      editId = null; pedidoId = null; fotos = []; fotosExistentes = []; dressColors = []; muestraGenerada = "";
       $("form").reset();
+      $("f-dress-etq").value = "";
+      pintarDressColors();
       $("vista-fotos").innerHTML = "";
       $("vista-muestra-tpl").hidden = true;
       $("titulo-form").textContent = "Nueva invitación";
@@ -1173,6 +1236,11 @@
       $("f-mensaje").value = x.message || "";
       $("f-info").value = x.info || "";
       $("f-dress").value = x.dressCode || "";
+      dressColors = (Array.isArray(x.dressColors) ? x.dressColors : [])
+        .filter((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c))
+        .slice(0, 5);
+      $("f-dress-etq").value = x.dressColorsLabel || "";
+      pintarDressColors();
       $("f-regalo").value = x.gift || "";
       $("f-whatsapp").value = x.whatsapp || "";
       $("f-musica").value = x.music || "";
@@ -1249,6 +1317,8 @@
         message: $("f-mensaje").value.trim(),
         info: $("f-info").value.trim(),
         dressCode: $("f-dress").value.trim(),
+        dressColors: dressColors.slice(0, 5),
+        dressColorsLabel: $("f-dress-etq").value,
         gift: $("f-regalo").value.trim(),
         whatsapp: $("f-whatsapp").value.trim(),
         music: l.music ? musica : "",
@@ -1444,7 +1514,7 @@
         conf.textContent = "Ver confirmaciones";
         conf.style.display = "inline-block"; conf.style.margin = "8px 8px 0 0";
 
-        t.appendChild(n);
+        t.append(n);
         if (esD) {
           const bd = document.createElement("span");
           bd.className = "badge-demo";
@@ -1478,4 +1548,4 @@
     $("filtro").addEventListener("change", pintar);
   </script>
 </body>
-                              </html>
+          </html>
