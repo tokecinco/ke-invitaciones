@@ -672,7 +672,9 @@ function configurarMusica(url) {
   });
 }
 function reproducir() {
-  $("audio").play().catch(() => {});
+  const aud = $("audio");
+  aud.muted = false;
+  if (aud.paused) aud.play().catch(() => {});
 }
 
 function mostrarBotonWhatsapp(d, nombre, asiste, cantidad) {
