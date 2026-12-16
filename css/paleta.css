@@ -101,37 +101,27 @@ body.ef-titulos #invitacion > section.sec-cierre .cuenta b {
   background-clip:text;
 }
 
-/* Transiciones suaves onduladas entre secciones */
-#invitacion > section.sec-b,
-#invitacion > section.sec-c,
-#invitacion > section.sec-galeria,
-#invitacion > section.sec-cierre {
-  --onda-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 36' preserveAspectRatio='none'%3E%3Cpath d='M0 24 Q300 0 600 20 T1200 16 L1200 36 L0 36 Z' fill='black'/%3E%3C/svg%3E");
-  --onda-bot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 36' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L1200 0 L1200 16 Q900 36 600 18 T0 22 Z' fill='black'/%3E%3C/svg%3E");
-  margin-top:-24px;
-  padding-top:78px;
+/* Transiciones suaves onduladas (solo borde superior para evitar huecos) */
+#invitacion > section.sec-galeria:not(.sec-primera),
+#invitacion > section.sec-cierre:not(.sec-primera),
+body:not([class*="patron-"]):not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section:not(.portada):not(.sec-primera) {
+  --onda-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 32' preserveAspectRatio='none'%3E%3Cpath d='M0 22 Q300 0 600 18 T1200 14 L1200 32 L0 32 Z' fill='black'/%3E%3C/svg%3E");
+  margin-top:-32px;
+  padding-top:84px;
   -webkit-mask:
-    var(--onda-top) top center / 100% 36px no-repeat,
-    linear-gradient(#000, #000) 0 35px / 100% 100% no-repeat;
+    var(--onda-top) top center / 100% 32px no-repeat,
+    linear-gradient(#000, #000) 0 31px / 100% 100% no-repeat;
   mask:
-    var(--onda-top) top center / 100% 36px no-repeat,
-    linear-gradient(#000, #000) 0 35px / 100% 100% no-repeat;
+    var(--onda-top) top center / 100% 32px no-repeat,
+    linear-gradient(#000, #000) 0 31px / 100% 100% no-repeat;
 }
-#invitacion > section.sec-cierre { padding-top:86px; }
-
-#invitacion > section.sec-b:has(+ section.sec-a),
-#invitacion > section.sec-c:has(+ section.sec-a),
-#invitacion > section.sec-galeria:has(+ section.sec-a) {
-  padding-bottom:78px;
-  -webkit-mask:
-    var(--onda-top) top center / 100% 36px no-repeat,
-    linear-gradient(#000, #000) 0 35px / 100% calc(100% - 70px) no-repeat,
-    var(--onda-bot) bottom center / 100% 36px no-repeat;
-  mask:
-    var(--onda-top) top center / 100% 36px no-repeat,
-    linear-gradient(#000, #000) 0 35px / 100% calc(100% - 70px) no-repeat,
-    var(--onda-bot) bottom center / 100% 36px no-repeat;
+body:not([class*="patron-"]):not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section.sec-a:not(.sec-primera) {
+  background-color:var(--fondo);
 }
+body:not([class*="patron-"]):not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section.sec-b:not(.sec-primera) {
+  background-color:var(--sec-bg);
+}
+#invitacion > section.sec-cierre:not(.sec-primera) { padding-top:92px; }
 
 /* Imagen de fondo opcional para el cierre ("Nos vemos en") */
 body.con-cierre-bg #invitacion > section.sec-cierre {
