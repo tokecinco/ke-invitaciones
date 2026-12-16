@@ -62,6 +62,10 @@
       <div id="muro" class="fc-grid"></div>
       <p id="vacio" class="fc-vacio" hidden>Todavía no hay fotos en el muro. ¡Sé el primero en subir la tuya!</p>
     </section>
+
+    <div style="text-align:center;margin:26px 0 12px">
+      <a id="link-inv-2" class="fc-boton" style="text-decoration:none" href="#">Volver a la invitación</a>
+    </div>
   </main>
 
   <div id="fc-visor" aria-hidden="true">
@@ -395,12 +399,15 @@
       $("link-inv").href = base + "invitacion.html?i=" + encodeURIComponent(idInv) +
         (idGuest ? "&g=" + encodeURIComponent(idGuest) : "") + "#sec-fotocabina";
 
-      $("link-inv").addEventListener("click", (e) => {
-        if (window.opener && !window.opener.closed) {
-          e.preventDefault();
-          window.close();
-          setTimeout(() => { location.href = $("link-inv").href; }, 400);
-        }
+      $("link-inv-2").href = $("link-inv").href;
+      [$("link-inv"), $("link-inv-2")].forEach((enlace) => {
+        enlace.addEventListener("click", (e) => {
+          if (window.opener && !window.opener.closed) {
+            e.preventDefault();
+            window.close();
+            setTimeout(() => { location.href = enlace.href; }, 400);
+          }
+        });
       });
 
       let u = null;

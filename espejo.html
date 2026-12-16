@@ -107,6 +107,10 @@
     </div>
 
     <p id="estado" class="es-estado"></p>
+
+    <div class="es-acciones" style="margin:22px 0 8px">
+      <a id="link-inv-2" class="es-btn borde" href="#">Volver a la invitación</a>
+    </div>
   </main>
 
   <script type="module">
@@ -1000,12 +1004,15 @@
       $("link-inv").href = base + "invitacion.html?i=" + encodeURIComponent(idInv) +
         (idGuest ? "&g=" + encodeURIComponent(idGuest) : "") + "#sec-espejo";
 
-      $("link-inv").addEventListener("click", (e) => {
-        if (window.opener && !window.opener.closed) {
-          e.preventDefault();
-          window.close();
-          setTimeout(() => { location.href = $("link-inv").href; }, 400);
-        }
+      $("link-inv-2").href = $("link-inv").href;
+      [$("link-inv"), $("link-inv-2")].forEach((enlace) => {
+        enlace.addEventListener("click", (e) => {
+          if (window.opener && !window.opener.closed) {
+            e.preventDefault();
+            window.close();
+            setTimeout(() => { location.href = enlace.href; }, 400);
+          }
+        });
       });
 
       pintarChips();
