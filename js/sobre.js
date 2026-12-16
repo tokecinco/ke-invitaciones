@@ -154,6 +154,11 @@ function montar() {
     sobre3d.classList.add("abierto");
     chispas();
     sonido();
+    const aud = document.getElementById("audio");
+    if (aud && aud.getAttribute("src")) {
+      aud.muted = true;
+      aud.play().catch(() => {});
+    }
     setTimeout(() => { btn.dataset.listo = "1"; btn.click(); }, 3500);
   }
 
@@ -167,4 +172,4 @@ function montar() {
   sobre3d.addEventListener("click", (e) => {
     if (e.target !== btn && !REDUCIR) abrir();
   });
-}
+    }
