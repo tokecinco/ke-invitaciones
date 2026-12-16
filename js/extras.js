@@ -4,7 +4,7 @@ import { doc, getDoc }
 
 const idInvitacion = new URLSearchParams(location.search).get("i");
 
-["css/extras.css", "css/fondos.css?v=7", "css/paleta.css?v=4"].forEach((href) => {
+["css/extras.css", "css/fondos.css?v=7", "css/paleta.css?v=5"].forEach((href) => {
   const css = document.createElement("link");
   css.rel = "stylesheet";
   css.href = href;
@@ -102,9 +102,17 @@ function aplicarPaletaSecciones() {
   let paso = 0;
   let destacadas = 0;
   let prev = "";
+  let primeraMarcada = false;
 
   visibles.forEach((sec) => {
-    sec.classList.remove("sec-a", "sec-b", "sec-c", "sec-galeria", "sec-cierre");
+    sec.classList.remove("sec-a", "sec-b", "sec-c", "sec-galeria", "sec-cierre", "sec-primera");
+    if (!sec.textContent.trim() && !sec.querySelector("iframe, img, form, .cuenta, .timeline, .pase")) {
+      return;
+    }
+    if (!primeraMarcada) {
+      sec.classList.add("sec-primera");
+      primeraMarcada = true;
+    }
     if (sec.id === "sec-galeria") {
       sec.classList.add("sec-galeria");
       prev = "galeria";
@@ -113,9 +121,6 @@ function aplicarPaletaSecciones() {
     if (sec.id === "sec-cierre") {
       sec.classList.add("sec-cierre");
       prev = "cierre";
-      return;
-    }
-    if (!sec.textContent.trim() && !sec.querySelector("iframe, img, form, .cuenta, .timeline, .pase")) {
       return;
     }
     const esDestacada =
