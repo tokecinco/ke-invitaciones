@@ -270,7 +270,7 @@
             navigator.clipboard.writeText(link).then(() => { copiar.textContent = "Copiado"; }));
           const wa = b("Enviar por WhatsApp", "sec", () => {
             const datosInv = invitaciones[inv] || {};
-            const texto = "Hola " + x.name + "! Te invito a " + (datosInv.honoree || "mi evento") +
+            const texto = "Hola " + x.name + " 💌 Tenemos algo especial para compartir con vos - " + (datosInv.honoree || "mi evento") +
               ". Esta es tu invitación personal: " + link;
             const foto = Array.isArray(datosInv.photos) ? datosInv.photos[0] : "";
             enviarPorWhatsapp({ foto: foto, texto: texto, titulo: datosInv.honoree || "Invitación" });
