@@ -73,7 +73,9 @@ function construir() {
   const base = location.origin + location.pathname.replace(/[^/]*$/, "");
   const a = el("a", "boton", "Abrir Espejo Selfie");
   a.href = base + "espejo.html?i=" + encodeURIComponent(idInv) + (idGuest ? "&g=" + encodeURIComponent(idGuest) : "");
-  a.addEventListener("click", () => {
+  a.addEventListener("click", (e) => {
+    const nueva = window.open(a.href, "_blank");
+    if (nueva) e.preventDefault();
     try {
       sessionStorage.setItem("ke-abierta-" + idInv, "1");
       sessionStorage.setItem("ke-ir-espejo-" + idInv, "1");

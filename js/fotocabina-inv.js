@@ -92,7 +92,9 @@ function construir(d, fotos) {
     ? (fotos.length ? "Ver muro (" + fotos.length + ")" : "Ver Fotocabina")
     : (fotos.length ? "Ver muro / Subir foto (" + fotos.length + ")" : "Abrir Fotocabina"));
   a.href = base + "fotocabina.html?i=" + encodeURIComponent(idInv) + (idGuest ? "&g=" + encodeURIComponent(idGuest) : "");
-  a.addEventListener("click", () => {
+  a.addEventListener("click", (e) => {
+    const nueva = window.open(a.href, "_blank");
+    if (nueva) e.preventDefault();
     try {
       sessionStorage.setItem("ke-abierta-" + idInv, "1");
       sessionStorage.setItem("ke-ir-fc-" + idInv, "1");
