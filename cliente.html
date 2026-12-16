@@ -527,7 +527,7 @@
       const bWa = h("button", "Enviar por WhatsApp");
       bWa.type = "button";
       bWa.onclick = () => {
-        const texto = "¡Hola! 💌 Tenemos algo especial para compartir con vos " + (x.honoree || "mi evento") + ": " + linkDe(id);
+        const texto = "¡Hola! 💌 Tenemos algo especial para compartir con vos - " + (x.honoree || "mi evento") + ": " + linkDe(id);
         enviarPorWhatsapp({ foto: fotoPortada, texto: texto, titulo: x.honoree || "Invitación" });
       };
       const bCopiar = h("button", "Copiar enlace", "sec");
@@ -873,7 +873,7 @@
           const link = base() + "i/" + encodeURIComponent(id) + "/" + encodeURIComponent(gid);
           const wa = h("button", "Enviar por WhatsApp");
           wa.onclick = () => {
-            const t = "Hola " + g.name + "¡Hola! 💌 Tenemos algo especial para compartir con vos " + (x.honoree || "mi evento") +
+            const t = "Hola " + g.name + " 💌 Tenemos algo especial para compartir con vos - " + (x.honoree || "mi evento") +
               ". Esta es tu invitación personal con tu pase de acceso: " + link;
             const foto = Array.isArray(x.photos) ? x.photos[0] : "";
             enviarPorWhatsapp({ foto: foto, texto: t, titulo: x.honoree || "Invitación" });
