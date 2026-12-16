@@ -395,6 +395,14 @@
       $("link-inv").href = base + "invitacion.html?i=" + encodeURIComponent(idInv) +
         (idGuest ? "&g=" + encodeURIComponent(idGuest) : "") + "#sec-fotocabina";
 
+      $("link-inv").addEventListener("click", (e) => {
+        if (window.opener && !window.opener.closed) {
+          e.preventDefault();
+          window.close();
+          setTimeout(() => { location.href = $("link-inv").href; }, 400);
+        }
+      });
+
       let u = null;
       try { u = await asegurarSesion(); } catch (e) { console.error(e); }
 
