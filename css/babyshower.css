@@ -58,16 +58,38 @@
 .bs-form .boton { align-self: center; margin-top: 6px; }
 .bs-estado { min-height: 1.4em; text-align: center; font-size: .95rem; margin: 2px 0 0; }
 
-/* Antojitos: elegir cuál llevar */
-.bs-antojo-btn { font-family: inherit; cursor: pointer; transition: transform .15s; }
-.bs-antojo-btn:active { transform: scale(.97); }
-.bs-antojo.tomado { opacity: .6; cursor: default; box-shadow: none; }
-.bs-llevar { max-width: 380px; margin: 14px auto 0; }
+/* Antojitos: lista para elegir cuál llevar */
+.bs-lista { display: flex; flex-direction: column; gap: 10px; max-width: 420px; margin: 14px auto 0; }
+.bs-item { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; border-radius: 14px; background: var(--suave); text-align: left;
+  border: 1px solid color-mix(in srgb, var(--acento) 25%, transparent); }
+.bs-item-nombre { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bs-item-btn { flex: none; background: var(--acento); color: #fff; border: 0; border-radius: 999px;
+  padding: 8px 16px; font-family: var(--f-boton, var(--fuente)); font-size: .85rem; cursor: pointer;
+  transition: transform .15s; }
+.bs-item-btn:active { transform: scale(.96); }
+.bs-item.tomado { background: transparent; }
+.bs-item.tomado .bs-item-nombre { opacity: .65; }
+.bs-item-estado { flex: none; max-width: 55%; display: inline-flex; align-items: center; gap: 6px;
+  font-size: .85rem; color: var(--acento); text-align: right; overflow-wrap: anywhere; }
+.bs-check { width: 16px; height: 16px; flex: none; }
+.bs-resumen { font-size: .85rem; opacity: .75; margin: 6px 0 0; }
+.bs-anuncio { max-width: 420px; margin: 10px auto 0; padding: 0 14px; border-radius: 12px;
+  background: var(--acento); color: #fff; font-size: .9rem; max-height: 0; opacity: 0; overflow: hidden;
+  transition: max-height .35s, opacity .35s, padding .35s; }
+.bs-anuncio.on { max-height: 90px; opacity: 1; padding: 10px 14px; }
+.bs-llevar { max-width: 420px; margin: 14px auto 0; }
 .bs-llevar-form { display: flex; flex-direction: column; gap: 10px; }
 .bs-llevar-form p { margin: 0; }
-.bs-cancelar { background: none; border: 0; color: inherit; font-family: inherit; text-decoration: underline; cursor: pointer; opacity: .75; }
+.bs-cancelar { background: none; border: 0; color: inherit; font-family: inherit;
+  text-decoration: underline; cursor: pointer; opacity: .75; }
 
-/* Votos del equipo */
-.bs-votos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 2px 0; }
-.bs-voto { background: var(--suave); border-radius: 999px; padding: 6px 14px; font-size: .9rem;
-  border: 1px solid color-mix(in srgb, var(--acento) 30%, transparent); }
+/* Votos del equipo: barra */
+.bs-votos { max-width: 420px; margin: 6px auto 2px; }
+.bs-barra { display: flex; height: 16px; border-radius: 999px; overflow: hidden;
+  background: color-mix(in srgb, var(--acento) 15%, transparent); }
+.bs-seg { display: block; height: 100%; width: 0; transition: width .6s ease; }
+.bs-seg.nena { background: #f2a7c0; }
+.bs-seg.nene { background: #8ec5ea; }
+.bs-votos-fila { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: .9rem; }
+.bs-votos-total { font-size: .8rem; opacity: .7; text-align: center; margin: 4px 0 0; }
