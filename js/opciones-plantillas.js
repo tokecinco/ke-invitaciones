@@ -127,6 +127,15 @@ export const DIVISORES = [
   ["ninguno", "Sin línea divisora"]
 ];
 
+export const CUENTAS = [
+  ["", "Estándar (como está ahora)"],
+  ["linea", "Líneas finas (minimalista)"],
+  ["subrayado", "Número con subrayado"],
+  ["circulo", "Círculos finos"],
+  ["barra", "Barra / panel único"],
+  ["reloj", "Reloj con dos puntos"]
+];
+
 export const EFECTOS = [
   ["titulos", "Brillo que recorre los títulos"],
   ["botones", "Destello en los botones"],
