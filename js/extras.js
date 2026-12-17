@@ -65,7 +65,7 @@ function ordenarSecciones() {
   const rsvpForm = document.getElementById("form-rsvp");
   const secRsvp = rsvpForm ? rsvpForm.closest("section") : null;
   if (secRsvp && secRsvp.parentElement === main) {
-    const antesRsvp = ["sec-dress", "sec-antojos", "sec-regalo", "sec-playlist", "sec-espejo", "sec-fotocabina", "sec-hashtag", "sec-predicciones"]
+    const antesRsvp = ["sec-dress", "sec-antojos", "sec-predicciones", "sec-regalo", "sec-playlist", "sec-espejo", "sec-fotocabina", "sec-hashtag"]
       .map((id) => document.getElementById(id))
       .filter((el) => el && el.parentElement === main);
     let ref = secRsvp;
