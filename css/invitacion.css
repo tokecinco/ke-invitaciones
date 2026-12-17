@@ -113,12 +113,19 @@ section { padding:48px 22px; max-width:560px; margin:0 auto; overflow-x:hidden; 
   color:var(--acento); font-weight:normal; padding:0 4px;
 }
 .ft-cal {
-  display:inline-flex; align-items:center; gap:6px;
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
   color:var(--acento); text-decoration:none; font-size:.82rem;
-  letter-spacing:.06em; padding:6px 14px; border-radius:999px;
+  letter-spacing:.06em; padding:7px 15px; border-radius:999px;
   border:1px solid color-mix(in srgb, var(--acento) 45%, transparent);
   background:color-mix(in srgb, var(--suave) 45%, transparent);
   margin:2px 0 8px;
+  transition:transform .2s ease;
+}
+.ft-cal:active { transform:scale(.97); }
+.ft-cal svg {
+  width:15px; height:15px; flex:0 0 auto;
+  fill:none; stroke:currentColor; stroke-width:1.9;
+  stroke-linecap:round; stroke-linejoin:round;
 }
 
 /* Cuenta regresiva */
@@ -156,6 +163,12 @@ section { padding:48px 22px; max-width:560px; margin:0 auto; overflow-x:hidden; 
   text-decoration:none; cursor:pointer; margin-top:10px; max-width:100%; white-space:normal;
   box-shadow:0 6px 16px rgba(0,0,0,.15); transition:transform .2s; }
 .boton:active { transform:scale(.97); }
+.boton.con-ico { display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+.boton.con-ico svg {
+  width:16px; height:16px; flex:0 0 auto;
+  fill:none; stroke:currentColor; stroke-width:1.9;
+  stroke-linecap:round; stroke-linejoin:round;
+}
 
 /* Galería adaptativa (horizontales a lo ancho, verticales con encuadre superior) */
 .galeria { display:grid; grid-template-columns:repeat(2, 1fr); grid-auto-flow:dense; gap:8px; align-items:start; }
@@ -217,9 +230,38 @@ section { padding:48px 22px; max-width:560px; margin:0 auto; overflow-x:hidden; 
 /* Formulario */
 form { display:flex; flex-direction:column; gap:10px; }
 input, select, textarea { padding:12px; border:1px solid #d8cbb0; border-radius:12px;
-  font-size:1rem; font-family:inherit; background:#fff; max-width:100%; }
+  font-size:1rem; font-family:inherit; background:#fff; color:#1a1a1a; max-width:100%;
+  transition:border-color .2s, box-shadow .2s; }
+input:focus, select:focus, textarea:focus {
+  outline:none;
+  border-color:var(--acento);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--acento) 18%, transparent);
+}
 textarea { min-height:80px; }
 .estado { min-height:1.4em; font-size:.95rem; }
+
+/* Formularios integrados en plantillas oscuras */
+body.tema-oscuro input,
+body.tema-oscuro select,
+body.tema-oscuro textarea {
+  background:color-mix(in srgb, var(--fondo) 72%, rgba(255,255,255,.06));
+  color:var(--texto);
+  border-color:color-mix(in srgb, var(--acento) 42%, transparent);
+  color-scheme:dark;
+}
+body.tema-oscuro select option {
+  background:var(--suave);
+  color:var(--texto);
+}
+body.tema-oscuro ::placeholder {
+  color:color-mix(in srgb, var(--texto) 58%, transparent);
+}
+body.tema-oscuro input:focus,
+body.tema-oscuro select:focus,
+body.tema-oscuro textarea:focus {
+  border-color:var(--acento);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--acento) 22%, transparent);
+}
 
 /* Música con ecualizador animado */
 #btn-musica { position:fixed; right:16px; bottom:16px; width:50px; height:50px;
