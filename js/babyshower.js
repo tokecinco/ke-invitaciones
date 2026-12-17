@@ -268,6 +268,13 @@ function votosCaja() {
   return { caja, actualizar };
 }
 
+// Las predicciones van justo debajo de "Antojitos de mamá" (si existe); si no, antes de la confirmación.
+function ubicarPredicciones(sec) {
+  const ant = $("sec-antojos");
+  if (ant) ant.insertAdjacentElement("afterend", sec);
+  else antesDelFormulario(sec);
+}
+
 function predicciones(d) {
   if (d.babyPredictions !== true) return;
   const s = el("section");
@@ -282,7 +289,7 @@ function predicciones(d) {
   if (d.babyPredictionsOpen === false) {
     s.appendChild(el("p", null, "Las predicciones ya cerraron. ¡Pronto descubrimos quién acertó!"));
     if (votos) s.appendChild(votos.caja);
-    antesDelFormulario(s);
+    ubicarPredicciones(s);
     return;
   }
 
@@ -398,7 +405,7 @@ function predicciones(d) {
   });
 
   s.appendChild(f);
-  antesDelFormulario(s);
+  ubicarPredicciones(s);
 }
 
 iniciar();
