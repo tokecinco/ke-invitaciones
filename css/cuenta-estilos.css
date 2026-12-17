@@ -1,0 +1,43 @@
+/* Estilos de cuenta regresiva (se eligen en Plantillas > Estilo de la cuenta regresiva).
+   Solo se activan si la plantilla tiene una de las clases cs-*; sin eso no cambia nada.
+   Usan currentColor y el color de acento, así se adaptan a fondos claros, oscuros y a "Nos vemos en". */
+
+/* 1) Líneas: sin cajas, separadas por una línea fina */
+body.cs-linea #invitacion .cuenta { gap: 0; }
+body.cs-linea #invitacion .cuenta div { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 6px 2px; }
+body.cs-linea #invitacion .cuenta div + div { border-left: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
+body.cs-linea #invitacion .cuenta span { letter-spacing: .2em; opacity: .7; }
+
+/* 2) Subrayado: número con una línea corta debajo */
+body.cs-subrayado #invitacion .cuenta { gap: 4px; }
+body.cs-subrayado #invitacion .cuenta div { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 6px 2px; }
+body.cs-subrayado #invitacion .cuenta b { position: relative; padding-bottom: 10px; margin-bottom: 8px; }
+body.cs-subrayado #invitacion .cuenta b::after { content: ""; position: absolute; left: 50%; bottom: 0;
+  width: 24px; height: 2px; margin-left: -12px; background: currentColor; opacity: .9; }
+body.cs-subrayado #invitacion .cuenta span { letter-spacing: .2em; opacity: .7; }
+
+/* 3) Círculos finos */
+body.cs-circulo #invitacion .cuenta { gap: 8px; }
+body.cs-circulo #invitacion .cuenta div { align-self: flex-start; aspect-ratio: 1 / 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; border-radius: 50%; background: none; padding: 0; box-shadow: none;
+  border: 1px solid color-mix(in srgb, var(--acento) 55%, transparent); }
+body.cs-circulo #invitacion .cuenta b { margin-bottom: 2px; }
+body.cs-circulo #invitacion .cuenta span { font-size: .56rem; letter-spacing: .14em; }
+
+/* 4) Barra: un solo panel con los cuatro datos */
+body.cs-barra #invitacion .cuenta { gap: 0; box-sizing: border-box; padding: 10px 4px; border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--acento) 38%, transparent); }
+body.cs-barra #invitacion .cuenta div { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 4px 2px; }
+body.cs-barra #invitacion .cuenta div + div { border-left: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+body.cs-barra #invitacion .cuenta span { letter-spacing: .18em; opacity: .7; }
+
+/* 5) Reloj: números separados por dos puntos */
+body.cs-reloj #invitacion .cuenta { gap: 16px; }
+body.cs-reloj #invitacion .cuenta div { position: relative; background: none; border: 0; border-radius: 0; box-shadow: none; padding: 6px 0; }
+body.cs-reloj #invitacion .cuenta div + div::before { content: ":"; position: absolute; left: -8px; top: 6px;
+  transform: translateX(-50%); font-size: clamp(1.15rem, 6vw, 1.7rem); line-height: 1.1; opacity: .4; }
+body.cs-reloj #invitacion .cuenta span { letter-spacing: .2em; opacity: .7; }
+
+/* Diseño "Glam": sus números son blancos porque van sobre una caja de color; sin caja necesitan el color de acento */
+body.fondo-glam[class*="cs-"] #invitacion .cuenta b { color: var(--sec-acento, var(--acento)); }
+body.fondo-glam[class*="cs-"] #invitacion .cuenta span { color: inherit; }
