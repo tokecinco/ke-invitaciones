@@ -821,7 +821,7 @@ body.fondo-revista-pro .galeria img:first-child {
 }
 
 /* ================= CORRECCIÓN DE PAPEL + NUEVOS DETALLES DE FONDO ================= */
-body[class*="patron-"]:not(.fondo-aurora):not(.fondo-cielo):not(.fondo-rayos):not(.fondo-estrellado):not(.fondo-marmol):not(.fondo-acuarela):not(.fondo-confeti):not(.fondo-noche):not(.fondo-franjas):not(.fondo-franjas-santo):not(.fondo-banda-river):not(.fondo-franja-boca):not(.fondo-retro-pro) .portada:not(.con-foto) {
+body[class*="patron-"]:not(.fondo-aurora):not(.fondo-cielo):not(.fondo-rayos):not(.fondo-estrellado):not(.fondo-marmol):not(.fondo-acuarela):not(.fondo-confeti):not(.fondo-noche):not(.fondo-franjas):not(.fondo-franjas-santo):not(.fondo-banda-river):not(.fondo-franja-boca):not(.fondo-retro-pro):not(.fondo-celeste-rosa) .portada:not(.con-foto) {
   background:radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--suave) 55%, transparent), transparent 76%);
 }
 body[class*="patron-"][class*="fondo-boda-"] .portada,
@@ -876,4 +876,121 @@ body.patron-cuadros-suaves {
 body.patron-vineta-lujo::after {
   content:""; position:fixed; inset:0; z-index:1; pointer-events:none;
   background:radial-gradient(ellipse closest-side at 50% 50%, transparent 60%, color-mix(in srgb, var(--acento) 10%, transparent) 100%);
-  }
+}
+
+/* 15. Acuarela Celeste y Rosa (Baby shower neutro) */
+body.fondo-celeste-rosa {
+  --celeste: color-mix(in srgb, var(--suave) 40%, #569fd9);
+  --rosa-suave: color-mix(in srgb, var(--acento) 22%, var(--fondo));
+}
+body.fondo-celeste-rosa .rama { display:none; }
+
+body.fondo-celeste-rosa #sobre:not(.con-sobre-bg) {
+  background:
+    radial-gradient(circle at 22% 28%, color-mix(in srgb, var(--celeste) 28%, transparent), transparent 52%),
+    radial-gradient(circle at 78% 72%, color-mix(in srgb, var(--acento) 26%, transparent), transparent 52%),
+    var(--fondo);
+}
+body.fondo-celeste-rosa #sobre .sello {
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255,255,255,.5) 0%, rgba(255,255,255,.1) 26%, transparent 52%),
+    linear-gradient(135deg, var(--celeste), var(--acento));
+}
+
+body.fondo-celeste-rosa .portada {
+  background:
+    radial-gradient(circle at 14% 20%, color-mix(in srgb, var(--celeste) 38%, transparent), transparent 48%),
+    radial-gradient(circle at 86% 22%, color-mix(in srgb, var(--acento) 34%, transparent), transparent 48%),
+    radial-gradient(circle at 20% 82%, color-mix(in srgb, var(--acento) 24%, transparent), transparent 50%),
+    radial-gradient(circle at 84% 84%, color-mix(in srgb, var(--celeste) 32%, transparent), transparent 50%),
+    var(--fondo);
+}
+body.fondo-celeste-rosa .portada:not(.con-foto) #nombre {
+  background:linear-gradient(110deg, var(--celeste) 15%, var(--acento) 85%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  color:var(--acento);
+}
+body.fondo-celeste-rosa.con-ip #invitacion #nombre::before {
+  background:linear-gradient(135deg, var(--celeste), var(--acento));
+}
+body.fondo-celeste-rosa.con-ip #portada.con-foto #nombre::before {
+  background:#ffffff;
+}
+body.fondo-celeste-rosa .linea {
+  height:2px;
+  background:linear-gradient(90deg, var(--celeste), var(--acento));
+}
+body.fondo-celeste-rosa .brillo:nth-child(odd) { color:var(--celeste); }
+body.fondo-celeste-rosa .brillo:nth-child(even) { color:var(--acento); }
+
+body.fondo-celeste-rosa #invitacion > section.sec-a h2,
+body.fondo-celeste-rosa #invitacion > section.sec-a .icono {
+  color:var(--celeste);
+}
+body.fondo-celeste-rosa #invitacion > section.sec-a .icono {
+  background:var(--suave);
+}
+body.fondo-celeste-rosa #invitacion > section.sec-b {
+  --sec-bg:var(--rosa-suave);
+  background-color:var(--rosa-suave);
+}
+body.fondo-celeste-rosa #invitacion > section.sec-b .icono {
+  background:color-mix(in srgb, var(--acento) 20%, #ffffff);
+  color:var(--acento);
+}
+body.fondo-celeste-rosa #invitacion > section.sec-c {
+  --sec-bg:color-mix(in srgb, var(--suave) 55%, var(--rosa-suave));
+  background:linear-gradient(135deg, color-mix(in srgb, var(--suave) 70%, var(--fondo)), var(--rosa-suave));
+}
+
+body.fondo-celeste-rosa:not(.con-divisor) h2::after {
+  width:104px;
+  height:2px;
+  background:linear-gradient(90deg, transparent, var(--celeste) 35%, var(--acento) 65%, transparent);
+}
+body.fondo-celeste-rosa .boton {
+  border-radius:999px;
+  background:linear-gradient(135deg, var(--celeste), var(--acento));
+  color:#ffffff;
+}
+
+body.fondo-celeste-rosa:not([class*="cs-"]) #invitacion .cuenta div:nth-child(odd) {
+  background:color-mix(in srgb, var(--suave) 72%, #ffffff);
+  border-color:color-mix(in srgb, var(--celeste) 42%, transparent);
+}
+body.fondo-celeste-rosa:not([class*="cs-"]) #invitacion .cuenta div:nth-child(even) {
+  background:color-mix(in srgb, var(--acento) 15%, #ffffff);
+  border-color:color-mix(in srgb, var(--acento) 42%, transparent);
+}
+body.fondo-celeste-rosa:not(.ef-titulos) #invitacion .cuenta div:nth-child(odd) b { color:var(--celeste); }
+body.fondo-celeste-rosa:not(.ef-titulos) #invitacion .cuenta div:nth-child(even) b { color:var(--acento); }
+
+body.fondo-celeste-rosa #sec-itinerario .it-item:nth-child(odd) .it-punto { background:var(--celeste); }
+body.fondo-celeste-rosa #sec-itinerario .it-item:nth-child(odd) .it-hora,
+body.fondo-celeste-rosa #sec-itinerario .it-item:nth-child(odd) .it-icono { color:var(--celeste); }
+body.fondo-celeste-rosa #sec-itinerario .it-item:nth-child(even) .it-punto { background:var(--acento); }
+body.fondo-celeste-rosa #sec-itinerario .it-item:nth-child(even) .it-hora,
+body.fondo-celeste-rosa #sec-itinerario .it-item:nth-child(even) .it-icono { color:var(--acento); }
+
+body.fondo-celeste-rosa #invitacion > section.sec-cierre {
+  background:linear-gradient(170deg, #352b38 0%, #231c26 100%);
+}
+body.fondo-celeste-rosa #invitacion > section.sec-cierre .nos-lugar,
+body.fondo-celeste-rosa #invitacion > section.sec-cierre .gracias {
+  background:linear-gradient(110deg, #9dd0f5, #f5b2cc);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+body.fondo-celeste-rosa #invitacion > section.sec-cierre .cuenta div:nth-child(odd) {
+  background:rgba(130, 194, 240, .12);
+  border-color:rgba(130, 194, 240, .4);
+}
+body.fondo-celeste-rosa #invitacion > section.sec-cierre .cuenta div:nth-child(even) {
+  background:rgba(235, 148, 184, .12);
+  border-color:rgba(235, 148, 184, .4);
+}
+body.fondo-celeste-rosa #invitacion > section.sec-cierre .cuenta div:nth-child(odd) b { color:#9dd0f5; }
+body.fondo-celeste-rosa #invitacion > section.sec-cierre .cuenta div:nth-child(even) b { color:#f5b2cc; }
