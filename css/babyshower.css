@@ -57,3 +57,17 @@
 .bs-team-btn:active { transform: scale(.97); }
 .bs-form .boton { align-self: center; margin-top: 6px; }
 .bs-estado { min-height: 1.4em; text-align: center; font-size: .95rem; margin: 2px 0 0; }
+
+/* Antojitos: elegir cuál llevar */
+.bs-antojo-btn { font-family: inherit; cursor: pointer; transition: transform .15s; }
+.bs-antojo-btn:active { transform: scale(.97); }
+.bs-antojo.tomado { opacity: .6; cursor: default; box-shadow: none; }
+.bs-llevar { max-width: 380px; margin: 14px auto 0; }
+.bs-llevar-form { display: flex; flex-direction: column; gap: 10px; }
+.bs-llevar-form p { margin: 0; }
+.bs-cancelar { background: none; border: 0; color: inherit; font-family: inherit; text-decoration: underline; cursor: pointer; opacity: .75; }
+
+/* Votos del equipo */
+.bs-votos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 2px 0; }
+.bs-voto { background: var(--suave); border-radius: 999px; padding: 6px 14px; font-size: .9rem;
+  border: 1px solid color-mix(in srgb, var(--acento) 30%, transparent); }
