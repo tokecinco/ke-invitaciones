@@ -1,14 +1,15 @@
 import { db } from "./firebase.js";
-import { doc, getDoc, addDoc, collection, serverTimestamp }
+import { doc, getDoc, getDocs, setDoc, collection, query, where, getCountFromServer, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const idInv = new URLSearchParams(location.search).get("i");
 const $ = (id) => document.getElementById(id);
 const MAX_DISPOSITIVO = 3;
+const MAX_ANTOJOS = 3;
 
 const css = document.createElement("link");
 css.rel = "stylesheet";
-css.href = "css/babyshower.css?v=1";
+css.href = "css/babyshower.css?v=2";
 document.head.appendChild(css);
 
 function el(tag, clase, texto) {
@@ -65,6 +66,18 @@ async function iniciar() {
   });
 }
 
+function clave(txt) {
+  let h = 5381;
+  for (const c of String(txt)) h = ((h << 5) + h + c.codePointAt(0)) >>> 0;
+  return h.toString(36);
+}
+function misAntojos() {
+  try { return JSON.parse(localStorage.getItem("ke-antojos-" + idInv)) || []; } catch (e) { return []; }
+}
+function guardarAntojo(k) {
+  try { localStorage.setItem("ke-antojos-" + idInv, JSON.stringify(misAntojos().concat(k))); } catch (e) {}
+}
+
 function antojos(d) {
   if (d.cravingsEnabled !== true) return;
   const lista = (Array.isArray(d.cravings) ? d.cravings : [])
@@ -72,6 +85,7 @@ function antojos(d) {
     .filter(Boolean)
     .slice(0, 16);
   if (!lista.length) return;
+  const puedeLlevar = d.cravingsClaim === true;
 
   const s = el("section");
   s.id = "sec-antojos";
@@ -80,12 +94,120 @@ function antojos(d) {
     '<path d="M7 15l1.3 6h7.4L17 15"/>'
   ));
   s.appendChild(el("h2", null, "Antojitos de mamá"));
-  s.appendChild(el("p", null, String(d.cravingsNote || "").trim() || "Los antojos favoritos de la futura mamá:"));
+  const porDefecto = puedeLlevar
+    ? "Los antojos de la futura mamá. ¡Tocá uno para llevarlo a la fiesta!"
+    : "Los antojos favoritos de la futura mamá:";
+  s.appendChild(el("p", null, String(d.cravingsNote || "").trim() || porDefecto));
 
   const box = el("div", "bs-antojos");
-  lista.forEach((txt) => box.appendChild(el("span", "bs-antojo", txt)));
   s.appendChild(box);
+
+  if (!puedeLlevar) {
+    lista.forEach((txt) => box.appendChild(el("span", "bs-antojo", txt)));
+    antesDelFormulario(s);
+    return;
+  }
+
+  const formBox = el("div", "bs-llevar");
+  const aviso = el("p", "bs-estado");
+  s.append(formBox, aviso);
+  let tomados = new Map();
+
+  async function cargar() {
+    try {
+      const q = await getDocs(query(collection(db, "cravingClaims"), where("invitationId", "==", idInv)));
+      tomados = new Map(q.docs.map((x) => [x.data().itemKey, x.data().name]));
+    } catch (e) { console.error(e); }
+  }
+
+  function pintar() {
+    box.textContent = "";
+    lista.forEach((txt) => {
+      const k = clave(txt);
+      const b = el("button", "bs-antojo bs-antojo-btn");
+      b.type = "button";
+      if (tomados.has(k)) {
+        b.classList.add("tomado");
+        b.disabled = true;
+        b.textContent = txt + " · lo lleva " + tomados.get(k);
+      } else {
+        b.textContent = txt;
+        b.addEventListener("click", () => formulario(txt, k));
+      }
+      box.appendChild(b);
+    });
+  }
+
+  function formulario(txt, k) {
+    aviso.textContent = "";
+    formBox.textContent = "";
+    const f = el("div", "bs-llevar-form");
+    f.appendChild(el("p", null, "¿Llevás " + txt + "?"));
+    const input = document.createElement("input");
+    input.type = "text"; input.placeholder = "Tu nombre"; input.maxLength = 60;
+    const rsvp = $("r-nombre");
+    if (rsvp && rsvp.value) input.value = rsvp.value;
+    const ok = el("button", "boton", "Lo llevo yo");
+    ok.type = "button";
+    const no = el("button", "bs-cancelar", "Cancelar");
+    no.type = "button";
+    no.addEventListener("click", () => { formBox.textContent = ""; });
+    ok.addEventListener("click", async () => {
+      const nom = input.value.trim();
+      if (!nom) { aviso.textContent = "Escribí tu nombre."; input.focus(); return; }
+      if (misAntojos().length >= MAX_ANTOJOS) {
+        aviso.textContent = "Ya elegiste varios antojitos desde este celular. ¡Gracias!";
+        return;
+      }
+      ok.disabled = true;
+      try {
+        await setDoc(doc(db, "cravingClaims", idInv + "_" + k), {
+          invitationId: idInv, itemKey: k, name: nom.slice(0, 60), createdAt: serverTimestamp()
+        });
+        tomados.set(k, nom.slice(0, 60));
+        guardarAntojo(k);
+        formBox.textContent = "";
+        aviso.textContent = "¡Gracias! Vas a llevar: " + txt;
+        pintar();
+      } catch (e) {
+        console.error(e);
+        await cargar();
+        formBox.textContent = "";
+        aviso.textContent = tomados.has(k)
+          ? "Ese antojito ya lo eligió otra persona."
+          : "No se pudo guardar. Intentá de nuevo.";
+        pintar();
+      }
+    });
+    f.append(input, ok, no);
+    formBox.appendChild(f);
+    input.focus();
+  }
+
+  pintar();
+  cargar().then(pintar);
   antesDelFormulario(s);
+}
+
+function votosCaja() {
+  const caja = el("div", "bs-votos");
+  const nena = el("span", "bs-voto", "🎀 Team Nena: 0");
+  const nene = el("span", "bs-voto", "🩵 Team Nene: 0");
+  caja.append(nena, nene);
+  async function contar(team) {
+    const r = await getCountFromServer(query(collection(db, "teamVotes"),
+      where("invitationId", "==", idInv), where("team", "==", team)));
+    return r.data().count;
+  }
+  async function actualizar() {
+    try {
+      const [a, b] = await Promise.all([contar("nena"), contar("nene")]);
+      nena.textContent = "🎀 Team Nena: " + a;
+      nene.textContent = "🩵 Team Nene: " + b;
+    } catch (e) { console.error(e); caja.hidden = true; }
+  }
+  actualizar();
+  return { caja, actualizar };
 }
 
 function predicciones(d) {
@@ -97,9 +219,11 @@ function predicciones(d) {
     '<path d="M5 19.5c2.5-1.5 4.5-1.5 7 0s4.5 1.5 7 0"/>'
   ));
   s.appendChild(el("h2", null, "Juego de predicciones"));
+  const votos = d.babyShowTeam === true ? votosCaja() : null;
 
   if (d.babyPredictionsOpen === false) {
     s.appendChild(el("p", null, "Las predicciones ya cerraron. ¡Pronto descubrimos quién acertó!"));
+    if (votos) s.appendChild(votos.caja);
     antesDelFormulario(s);
     return;
   }
@@ -130,6 +254,7 @@ function predicciones(d) {
       row.appendChild(b);
     });
     f.append(lTeam, row);
+    if (votos) f.appendChild(votos.caja);
   }
 
   const lFecha = el("label", "bs-etq", "¿Qué fecha pensás que nace? (opcional)");
@@ -192,7 +317,16 @@ function predicciones(d) {
     btn.disabled = true;
     estado.textContent = "Guardando predicción...";
     try {
-      await addDoc(collection(db, "predictions"), datos);
+      const pref = doc(collection(db, "predictions"));
+      await setDoc(pref, datos);
+      if (teamVal) {
+        try {
+          await setDoc(doc(db, "teamVotes", pref.id), {
+            invitationId: idInv, team: teamVal, createdAt: serverTimestamp()
+          });
+        } catch (e2) { console.error(e2); }
+        if (votos) votos.actualizar();
+      }
       sumar();
       f.reset();
       teamVal = "";
