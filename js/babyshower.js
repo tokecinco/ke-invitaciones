@@ -1,15 +1,16 @@
 import { db } from "./firebase.js";
-import { doc, getDoc, getDocs, setDoc, collection, query, where, getCountFromServer, serverTimestamp }
+import { doc, getDoc, setDoc, collection, query, where, getCountFromServer, onSnapshot, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const idInv = new URLSearchParams(location.search).get("i");
 const $ = (id) => document.getElementById(id);
 const MAX_DISPOSITIVO = 3;
 const MAX_ANTOJOS = 3;
+const CHECK = '<svg class="bs-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 const css = document.createElement("link");
 css.rel = "stylesheet";
-css.href = "css/babyshower.css?v=2";
+css.href = "css/babyshower.css?v=3";
 document.head.appendChild(css);
 
 function el(tag, clase, texto) {
@@ -99,7 +100,12 @@ function antojos(d) {
     : "Los antojos favoritos de la futura mamá:";
   s.appendChild(el("p", null, String(d.cravingsNote || "").trim() || porDefecto));
 
-  const box = el("div", "bs-antojos");
+  const box = el("div", puedeLlevar ? "bs-lista" : "bs-antojos");
+  const anuncio = el("p", "bs-anuncio");
+  const resumen = el("p", "bs-resumen");
+  anuncio.setAttribute("role", "status");
+  anuncio.setAttribute("aria-live", "polite");
+  if (puedeLlevar) s.append(anuncio, resumen);
   s.appendChild(box);
 
   if (!puedeLlevar) {
@@ -112,30 +118,40 @@ function antojos(d) {
   const aviso = el("p", "bs-estado");
   s.append(formBox, aviso);
   let tomados = new Map();
+  const textoDe = new Map(lista.map((t) => [clave(t), t]));
+  const enCurso = new Set();
+  let tAnuncio = null;
 
-  async function cargar() {
-    try {
-      const q = await getDocs(query(collection(db, "cravingClaims"), where("invitationId", "==", idInv)));
-      tomados = new Map(q.docs.map((x) => [x.data().itemKey, x.data().name]));
-    } catch (e) { console.error(e); }
+  function anunciar(texto) {
+    anuncio.textContent = texto;
+    anuncio.classList.add("on");
+    clearTimeout(tAnuncio);
+    tAnuncio = setTimeout(() => anuncio.classList.remove("on"), 8000);
   }
 
   function pintar() {
     box.textContent = "";
+    let n = 0;
     lista.forEach((txt) => {
       const k = clave(txt);
-      const b = el("button", "bs-antojo bs-antojo-btn");
-      b.type = "button";
-      if (tomados.has(k)) {
-        b.classList.add("tomado");
-        b.disabled = true;
-        b.textContent = txt + " · lo lleva " + tomados.get(k);
+      const quien = tomados.get(k);
+      const fila = el("div", "bs-item" + (quien ? " tomado" : ""));
+      fila.appendChild(el("span", "bs-item-nombre", txt));
+      if (quien) {
+        n++;
+        const est = el("span", "bs-item-estado");
+        est.innerHTML = CHECK;
+        est.appendChild(document.createTextNode("Lo lleva " + quien));
+        fila.appendChild(est);
       } else {
-        b.textContent = txt;
+        const b = el("button", "bs-item-btn", "Lo llevo");
+        b.type = "button";
         b.addEventListener("click", () => formulario(txt, k));
+        fila.appendChild(b);
       }
-      box.appendChild(b);
+      box.appendChild(fila);
     });
+    resumen.textContent = n + " de " + lista.length + " antojitos ya tienen quien los lleve";
   }
 
   function formulario(txt, k) {
@@ -160,6 +176,7 @@ function antojos(d) {
         return;
       }
       ok.disabled = true;
+      enCurso.add(k);
       try {
         await setDoc(doc(db, "cravingClaims", idInv + "_" + k), {
           invitationId: idInv, itemKey: k, name: nom.slice(0, 60), createdAt: serverTimestamp()
@@ -167,11 +184,11 @@ function antojos(d) {
         tomados.set(k, nom.slice(0, 60));
         guardarAntojo(k);
         formBox.textContent = "";
-        aviso.textContent = "¡Gracias! Vas a llevar: " + txt;
         pintar();
+        anunciar(nom.slice(0, 60) + " va a llevar " + txt + ". ¡Gracias!");
       } catch (e) {
         console.error(e);
-        await cargar();
+        enCurso.delete(k);
         formBox.textContent = "";
         aviso.textContent = tomados.has(k)
           ? "Ese antojito ya lo eligió otra persona."
@@ -185,15 +202,57 @@ function antojos(d) {
   }
 
   pintar();
-  cargar().then(pintar);
+  let primera = true;
+  try {
+    onSnapshot(
+      query(collection(db, "cravingClaims"), where("invitationId", "==", idInv)),
+      (snap) => {
+        const nuevos = primera ? [] : snap.docChanges().filter((c) => c.type === "added").map((c) => c.doc.data());
+        tomados = new Map(snap.docs.map((x) => [x.data().itemKey, x.data().name]));
+        primera = false;
+        pintar();
+        nuevos.forEach((n) => {
+          if (enCurso.has(n.itemKey) || misAntojos().includes(n.itemKey)) return;
+          const t = textoDe.get(n.itemKey);
+          if (t) anunciar(n.name + " va a llevar " + t + ".");
+        });
+      },
+      (e) => console.error(e)
+    );
+  } catch (e) { console.error(e); }
   antesDelFormulario(s);
 }
 
 function votosCaja() {
   const caja = el("div", "bs-votos");
-  const nena = el("span", "bs-voto", "🎀 Team Nena: 0");
-  const nene = el("span", "bs-voto", "🩵 Team Nene: 0");
-  caja.append(nena, nene);
+  const barra = el("div", "bs-barra");
+  const segNena = el("span", "bs-seg nena");
+  const segNene = el("span", "bs-seg nene");
+  barra.append(segNena, segNene);
+  const fila = el("div", "bs-votos-fila");
+  const tNena = el("span", "bs-votos-eq", "Team Nena");
+  const tNene = el("span", "bs-votos-eq", "Team Nene");
+  fila.append(tNena, tNene);
+  const total = el("p", "bs-votos-total", "Cargando votos...");
+  caja.append(barra, fila, total);
+
+  function pintar(a, b) {
+    const t = a + b;
+    if (!t) {
+      segNena.style.width = "0%";
+      segNene.style.width = "0%";
+      tNena.textContent = "Team Nena 0%";
+      tNene.textContent = "Team Nene 0%";
+      total.textContent = "Todavía no hay votos. ¡Sé el primero!";
+      return;
+    }
+    const pn = Math.round((a * 100) / t);
+    segNena.style.width = pn + "%";
+    segNene.style.width = (100 - pn) + "%";
+    tNena.textContent = "Team Nena " + pn + "%";
+    tNene.textContent = "Team Nene " + (100 - pn) + "%";
+    total.textContent = t + (t === 1 ? " voto" : " votos");
+  }
   async function contar(team) {
     const r = await getCountFromServer(query(collection(db, "teamVotes"),
       where("invitationId", "==", idInv), where("team", "==", team)));
@@ -202,8 +261,7 @@ function votosCaja() {
   async function actualizar() {
     try {
       const [a, b] = await Promise.all([contar("nena"), contar("nene")]);
-      nena.textContent = "🎀 Team Nena: " + a;
-      nene.textContent = "🩵 Team Nene: " + b;
+      pintar(a, b);
     } catch (e) { console.error(e); caja.hidden = true; }
   }
   actualizar();
@@ -243,7 +301,7 @@ function predicciones(d) {
   if (d.babyShowTeam === true) {
     const lTeam = el("label", "bs-etq", "¿Qué equipo sos?");
     const row = el("div", "bs-teams");
-    [["nena", "🎀 Team Nena"], ["nene", "🩵 Team Nene"]].forEach(([val, txt]) => {
+    [["nena", "Team Nena"], ["nene", "Team Nene"]].forEach(([val, txt]) => {
       const b = el("button", "bs-team-btn", txt);
       b.type = "button";
       b.addEventListener("click", () => {
