@@ -99,6 +99,7 @@
 
         <div class="fc-bloque">
           <label class="check"><input id="f-bs-antojos-on" type="checkbox">Activar "Antojitos de mamá" (la futura mamá elige sus favoritos en su panel)</label>
+          <label class="check"><input id="f-bs-antojos-claim" type="checkbox">Los invitados pueden elegir qué antojito llevar a la fiesta</label>
           <label>Texto arriba de los antojos (opcional)</label>
           <input id="f-bs-antojos-nota" maxlength="200" placeholder="Ej: ¡Por si me quieren mimar en la fiesta!">
           <label>Antojitos iniciales (uno por línea, hasta 16; la mamá los puede editar luego)</label>
@@ -466,6 +467,7 @@
       $("f-bs-abierta").checked = x.babyPredictionsOpen !== false;
       $("pred-lista").textContent = "";
       $("f-bs-antojos-on").checked = x.cravingsEnabled === true;
+      $("f-bs-antojos-claim").checked = x.cravingsClaim === true;
       $("f-bs-antojos-nota").value = x.cravingsNote || "";
       $("f-bs-antojos").value = (Array.isArray(x.cravings) ? x.cravings : []).join("\n");
 
@@ -958,6 +960,7 @@
           babyShowTeam: $("f-bs-team").checked,
           babyPredictionsOpen: $("f-bs-abierta").checked,
           cravingsEnabled: $("f-bs-antojos-on").checked,
+          cravingsClaim: $("f-bs-antojos-claim").checked,
           cravingsNote: $("f-bs-antojos-nota").value.trim().slice(0, 200),
           cravings: cravings,
           spotify: spotify,
