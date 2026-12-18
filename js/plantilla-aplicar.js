@@ -100,7 +100,7 @@ async function aplicar() {
     if (esColor(c.texto)) estilo.setProperty("--texto", c.texto);
     if (esColor(c.acento)) {
       estilo.setProperty("--acento", c.acento);
-      if (brilloColor(c.acento) >= 176) {
+      if (brilloColor(c.acento) >= 168) {
         document.body.classList.add("acento-claro");
         const txtOsc = esColor(c.fondo) && esOscuro(c.fondo) ? c.fondo : "#1a1a1a";
         estilo.setProperty("--btn-texto", txtOsc);
