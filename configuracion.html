@@ -48,6 +48,8 @@
         <input id="f-wa" inputmode="numeric" placeholder="5491112345678">
         <label>Promoción (opcional, se muestra junto al precio)</label>
         <input id="f-promo" maxlength="140" placeholder="Ej: 10% de descuento este mes">
+        <label>Invitación del botón "Probar demo en vivo" (portada principal)</label>
+        <select id="f-demo-live"></select>
       </div>
 
       <h2>Demostración de cada modelo</h2>
@@ -289,8 +291,22 @@
         $("f-promo").value = s.promo || "";
         const demos = s.demos || {};
 
-        plantillas = tp.docs.map((d) => ({ id: d.id, name: d.data().name || d.id }));
-        const invitaciones = inv.docs.map((d) => ({ id: d.id, name: (d.data().honoree || d.id) + " (" + d.id + ")" }));
+        plantillas = tp.docs.map((d) => ({ id: d.id, name: d.data().name || d.id }))
+          .sort((a, b) => a.name.localeCompare(b.name, "es"));
+        const invitaciones = inv.docs.map((d) => ({ id: d.id, name: (d.data().honoree || d.id) + " (" + d.id + ")" }))
+          .sort((a, b) => a.name.localeCompare(b.name, "es"));
+
+        const selLive = $("f-demo-live");
+        selLive.innerHTML = "";
+        [["", "Automático (usa la primera demo de abajo)"], ["_none", "Ocultar botón"]].forEach(([v, t]) => {
+          const o = document.createElement("option"); o.value = v; o.textContent = t; selLive.appendChild(o);
+        });
+        invitaciones.forEach((i) => {
+          const o = document.createElement("option"); o.value = i.id; o.textContent = i.name;
+          selLive.appendChild(o);
+        });
+        const liveVal = s.demoPrincipal || "";
+        selLive.value = Array.from(selLive.options).some((o) => o.value === liveVal) ? liveVal : "";
 
         const cont = $("demos");
         cont.textContent = "";
@@ -329,7 +345,11 @@
       $("msg").textContent = "Guardando...";
       try {
         await setDoc(doc(db, "settings", "site"), {
-          whatsapp: wa, promo: $("f-promo").value.trim(), demos: demos, updatedAt: serverTimestamp()
+          whatsapp: wa,
+          promo: $("f-promo").value.trim(),
+          demoPrincipal: $("f-demo-live").value,
+          demos: demos,
+          updatedAt: serverTimestamp()
         });
         $("msg").textContent = "Configuración guardada.";
       } catch (e) {
@@ -339,4 +359,4 @@
     });
   </script>
 </body>
-  </html>
+</html>
