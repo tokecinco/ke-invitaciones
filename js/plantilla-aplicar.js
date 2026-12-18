@@ -22,7 +22,6 @@ const SECCIONES = {
   compartir: "btn-compartir"
 };
 
-// Identificadores válidos (sin la opción vacía "Ninguno")
 const VALIDOS = (lista) => lista.map((o) => o[0]).filter(Boolean);
 const PATRONES_OK = VALIDOS(PATRONES);
 const MARCOS_OK = VALIDOS(MARCOS);
@@ -38,14 +37,17 @@ const esColor = (c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
 const imgSegura = (u) => typeof u === "string" && (/^data:image\//i.test(u) || /^https:\/\//i.test(u));
 const idInvitacion = new URLSearchParams(location.search).get("i");
 
-function esOscuro(hex) {
-  if (!esColor(hex)) return false;
+function brilloColor(hex) {
+  if (!esColor(hex)) return 0;
   const n = parseInt(hex.slice(1), 16);
   const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-  return (0.299 * r + 0.587 * g + 0.114 * b) < 140;
+  return 0.299 * r + 0.587 * g + 0.114 * b;
 }
 
-// Aplica una tipografía y su peso (si se eligió en la plantilla, o el peso propio de la fuente).
+function esOscuro(hex) {
+  return esColor(hex) && brilloColor(hex) < 140;
+}
+
 function fuente(estilo, variable, valor, rol, pesoElegido) {
   const f = buscarFuente(valor);
   if (f) {
@@ -96,7 +98,14 @@ async function aplicar() {
       if (esOscuro(c.fondo)) document.body.classList.add("tema-oscuro");
     }
     if (esColor(c.texto)) estilo.setProperty("--texto", c.texto);
-    if (esColor(c.acento)) estilo.setProperty("--acento", c.acento);
+    if (esColor(c.acento)) {
+      estilo.setProperty("--acento", c.acento);
+      if (brilloColor(c.acento) >= 176) {
+        document.body.classList.add("acento-claro");
+        const txtOsc = esColor(c.fondo) && esOscuro(c.fondo) ? c.fondo : "#1a1a1a";
+        estilo.setProperty("--btn-texto", txtOsc);
+      }
+    }
     if (esColor(c.suave)) estilo.setProperty("--suave", c.suave);
 
     if (imgSegura(x.sobreBgImage)) {
@@ -119,7 +128,6 @@ async function aplicar() {
       aplicarCierreFondo(estilo, x.cierreBgImage, x.cierreBgOpacity, x.cierreBgMode);
     }
 
-    // Tipografías y pesos: título principal, títulos de sección, textos, botones y cuenta regresiva
     const f = x.fonts || {};
     const w = x.fontWeights || {};
     const fTit = f.titulo || x.font;
@@ -139,7 +147,6 @@ async function aplicar() {
     const cuentaPeso = w.cuenta || (!f.cuenta ? w.titulo : "");
     fuente(estilo, "--f-cuenta", cuentaCss, "cuenta", cuentaPeso);
 
-    // Tamaños de letra y línea divisoria (en porcentaje; 100 es el tamaño normal)
     const tam = x.tamanos || {};
     TAMANOS.forEach((k) => {
       const raw = tam[k] != null
@@ -152,7 +159,6 @@ async function aplicar() {
       }
     });
 
-    // Detalle de fondo, marco, decoración y efectos
     if (PATRONES_OK.includes(x.patron)) document.body.classList.add("patron-" + x.patron);
     if (MARCOS_OK.includes(x.marco)) document.body.classList.add("marco-" + x.marco);
     if (MARCOS_FOTO_OK.includes(x.marcoFoto)) document.body.classList.add("con-mf", "mf-" + x.marcoFoto);
