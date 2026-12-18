@@ -489,17 +489,6 @@
     .mock-slot.s2{background:linear-gradient(135deg,#e5c373,#c9a24b)}
     .mock-slot.s3{background:linear-gradient(135deg,#dcebfa,#f6dde2)}
 
-    /* Modelos (fallback si disenos.js no cargara) */
-    .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px}
-    .chip{border:1px solid var(--oro);background:#fff;color:var(--negro);border-radius:999px;padding:8px 16px;font-size:.9rem;font-family:inherit;cursor:pointer;transition:all .25s ease}
-    .chip.on{background:var(--oro);color:#fff}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-    .modelo{background:#fff;border:1px solid var(--borde);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--sombra)}
-    .portada{height:170px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;background-size:cover;background-position:center}
-    .modelo .cuerpo{padding:16px;text-align:center}
-    .modelo small{color:var(--suave-txt)}
-    .modelo .btn{padding:10px 18px;font-size:.9rem}
-
     /* Precios y tarjetas de paquetes (incluyendo las inyectadas por paquetes-index.js) */
     .precio{
       background:var(--crema);
@@ -708,7 +697,6 @@
       transition:opacity .25s ease;
     }
     footer a:hover{opacity:.8}
-    #nota{text-align:center;color:var(--suave-txt)}
 
     /* Botón flotante de WhatsApp */
     .wa-float{
@@ -807,10 +795,7 @@
   </section>
 
   <section id="modelos">
-    <h2>Modelos</h2>
-    <div class="chips" id="chips"></div>
-    <div class="grid" id="grid"></div>
-    <p id="nota">Cargando modelos...</p>
+    <h2>Nuestros Diseños</h2>
   </section>
 
   <section id="experiencias">
@@ -902,97 +887,33 @@
 
   <script type="module">
     import { db } from "./js/firebase.js";
-    import { doc, getDoc, collection, getDocs }
+    import { doc, getDoc }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const $ = (id) => document.getElementById(id);
     const $$ = (n) => "$" + Number(n || 0).toLocaleString("es-AR");
-    const CATEGORIAS = [
-      ["cumpleanos", "Cumpleaños infantiles"], ["quince", "15 años"], ["boda", "Casamientos"],
-      ["bautismo", "Bautismos"], ["babyshower", "Baby shower"], ["aniversario", "Aniversarios"],
-      ["especial", "Eventos especiales"]
-    ];
-    const base = location.origin + location.pathname.replace(/[^/]*$/, "");
 
     let whatsapp = "";
-    let demos = {};
-    let modelos = [];
-    let filtro = "";
 
     function linkWa(texto) {
       return "https://wa.me/" + whatsapp + "?text=" + encodeURIComponent(texto);
     }
 
-    function dibujarChips() {
-      const cont = $("chips");
-      cont.textContent = "";
-      const lista = [["", "Todas"]].concat(CATEGORIAS);
-      lista.forEach(([v, t]) => {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "chip" + (v === filtro ? " on" : ""); b.textContent = t;
-        b.onclick = () => { filtro = v; dibujarChips(); dibujarModelos(); };
-        cont.appendChild(b);
-      });
-    }
-
-    function dibujarModelos() {
-      const grid = $("grid");
-      grid.textContent = "";
-      const lista = modelos.filter((m) => !filtro || m.category === filtro);
-      $("nota").textContent = lista.length ? "" : "Pronto vamos a sumar modelos en esta categoría.";
-      lista.forEach((m) => {
-        const c = document.createElement("div"); c.className = "modelo";
-        const p = document.createElement("div"); p.className = "portada";
-        const col = m.colors || {};
-        p.style.background = col.suave || "#f6dde2";
-        p.style.color = col.acento || "#c9a24b";
-        if (m.sampleImage && /^data:image\//.test(m.sampleImage)) {
-          p.style.backgroundImage = 'url("' + m.sampleImage + '")';
-        } else { p.textContent = m.name; }
-        const cu = document.createElement("div"); cu.className = "cuerpo";
-        const n = document.createElement("h3"); n.textContent = m.name;
-        const cat = document.createElement("small");
-        cat.textContent = (CATEGORIAS.find((x) => x[0] === m.category) || [0, ""])[1];
-        cu.append(n, cat, document.createElement("br"));
-        if (demos[m.id]) {
-          const a = document.createElement("a");
-          a.className = "btn borde"; a.textContent = "Ver demostración";
-          a.href = base + "i/" + demos[m.id]; a.target = "_blank"; a.rel = "noopener";
-          cu.appendChild(a);
-        }
-        if (whatsapp) {
-          const a = document.createElement("a");
-          a.className = "btn"; a.textContent = "Elegir modelo";
-          a.href = linkWa("Hola! Me interesa la invitación digital modelo \"" + m.name + "\".");
-          a.target = "_blank"; a.rel = "noopener";
-          cu.appendChild(a);
-        }
-        c.append(p, cu);
-        grid.appendChild(c);
-      });
-    }
-
     async function iniciar() {
-      dibujarChips();
       try {
-        const [site, pricing, tp] = await Promise.all([
+        const [site, pricing] = await Promise.all([
           getDoc(doc(db, "settings", "site")),
-          getDoc(doc(db, "settings", "pricing")),
-          getDocs(collection(db, "templates"))
+          getDoc(doc(db, "settings", "pricing"))
         ]);
 
         const s = site.exists() ? site.data() : {};
         whatsapp = String(s.whatsapp || "").replace(/\D/g, "");
-        demos = s.demos || {};
         if (whatsapp) {
           $("wa-principal").href = linkWa("Hola! Quiero pedir una invitación digital.");
           $("wa-principal").hidden = false;
           $("wa-flotante").href = linkWa("Hola! Quiero consultar por las invitaciones digitales.");
           $("wa-flotante").hidden = false;
         }
-
-        modelos = tp.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => m.active !== false);
-        dibujarModelos();
 
         const caja = $("precio");
         caja.textContent = "";
@@ -1020,7 +941,6 @@
         }
       } catch (e) {
         console.error(e);
-        $("nota").textContent = "No se pudieron cargar los modelos. Intentá de nuevo más tarde.";
         $("precio").textContent = "Consultá el precio por WhatsApp.";
       }
     }
@@ -1062,6 +982,6 @@
   <script type="module" src="js/banners.js"></script>
   <script type="module" src="js/paquetes-index.js?v=2"></script>
   <script type="module" src="js/referido.js"></script>
-  <script type="module" src="js/disenos.js?v=2"></script>
+  <script type="module" src="js/disenos.js?v=3"></script>
 </body>
   </html>
