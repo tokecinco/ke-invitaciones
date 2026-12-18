@@ -8,48 +8,133 @@
   <style>
     [hidden]{display:none!important}
     *{box-sizing:border-box}
-    body{margin:0 auto;background:#fffaf3;color:#1a1a1a;font-family:Georgia,serif;padding:16px;max-width:560px}
-    h1,h2{color:#c9a24b}
-    input,textarea,button{width:100%;padding:12px;margin:5px 0;border:1px solid #d8cbb0;border-radius:10px;font-size:1rem;font-family:inherit;background:#fff}
+    body{
+      margin:0 auto;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(246,221,226,.55), transparent 46%),
+        radial-gradient(circle at 88% 8%, rgba(201,162,75,.12), transparent 42%),
+        #fffaf3;
+      color:#1a1a1a;
+      font-family:Georgia,serif;
+      padding:0 16px 36px;
+      max-width:580px;
+      min-height:100vh;
+    }
+    h1,h2{color:#8a6a1f;font-weight:normal}
+    h1{margin:0;font-size:1.35rem}
+    h2{font-size:1.2rem;margin:18px 0 8px}
+    input,textarea,button{width:100%;padding:12px;margin:5px 0;border:1px solid #d8cbb0;border-radius:12px;font-size:1rem;font-family:inherit;background:#fff}
+    input:focus,textarea:focus{outline:none;border-color:#c9a24b;box-shadow:0 0 0 3px rgba(201,162,75,.16)}
     textarea{min-height:110px}
-    button{background:#c9a24b;color:#fff;border:0;cursor:pointer}
-    button.sec{background:#1a1a1a}
-    button.rojo{background:#c0392b}
-    a{color:#c9a24b}
+    button{background:linear-gradient(135deg,#cfa954,#b88f35);color:#fff;border:0;cursor:pointer;box-shadow:0 4px 12px rgba(201,162,75,.22)}
+    button:active{transform:scale(.98)}
+    button.sec{background:#1a1a1a;box-shadow:0 4px 12px rgba(26,22,16,.14)}
+    button.rojo{background:#c0392b;box-shadow:none}
+    a{color:#9a7624}
     label.etq{display:block;font-size:.85rem;margin-top:6px}
-    .caja{background:#fff;border:1px solid #eadfc8;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 6px 18px rgba(0,0,0,.04)}
+
+    .cab-marca{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:16px 0 14px;margin-bottom:8px;
+      border-bottom:1px solid rgba(201,162,75,.22);
+    }
+    .marca-izq{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+    .monograma{
+      width:34px;height:34px;border-radius:10px;flex:0 0 auto;
+      background:linear-gradient(145deg,#1f1c19,#2f2922);
+      border:1px solid rgba(201,162,75,.6);color:#c9a24b;
+      display:inline-flex;align-items:center;justify-content:center;
+      font-size:.9rem;letter-spacing:.08em;
+      box-shadow:0 4px 12px rgba(26,22,16,.12);
+    }
+    .marca-txt small{
+      display:block;font-size:.66rem;letter-spacing:2px;
+      text-transform:uppercase;color:#8a6a1f;opacity:.85;
+    }
+
+    .barra-saludo{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      background:rgba(255,255,255,.78);
+      border:1px solid #eadfc8;border-radius:14px;padding:10px 14px;margin:10px 0 16px;
+    }
+    #modo{margin:0;font-size:.98rem;color:#1a1a1a;font-weight:bold}
+    #btn-salir{
+      width:auto;margin:0;padding:7px 13px;border-radius:999px;font-size:.8rem;
+      background:transparent;color:#1a1a1a;border:1px solid rgba(26,26,26,.25);box-shadow:none;
+    }
+
+    .acceso-hero{text-align:center;padding:8px 0 12px}
+    .acceso-ico{
+      width:48px;height:48px;border-radius:14px;margin:0 auto 10px;
+      background:#f6dde2;color:#8a6a1f;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .acceso-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+    .caja{background:#fff;border:1px solid #eadfc8;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 8px 24px rgba(26,22,16,.05)}
     .cab-inv{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
-    .cab-inv b{font-size:1.18rem;color:#1a1a1a}
-    .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:bold}
+    .cab-inv b{font-size:1.25rem;color:#1a1a1a;line-height:1.2}
+    .badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.75rem;font-weight:bold}
     .badge.on{background:#dff3e4;color:#1f6f36}
     .badge.off{background:#f8dfdf;color:#a93226}
-    .meta-inv{font-size:.88rem;color:#666;margin:4px 0 6px}
-    .link-inv{display:block;font-size:.88rem;word-break:break-all;margin-bottom:10px}
+    .badge.dias{background:#fdf3dc;color:#8a6a1f;border:1px solid rgba(201,162,75,.35)}
+    .meta-inv{font-size:.88rem;color:#666;margin:6px 0 8px}
+    .link-inv{
+      display:block;font-size:.84rem;word-break:break-all;margin-bottom:12px;
+      padding:7px 10px;border-radius:10px;background:#fffaf3;border:1px solid #f0e6d2;
+      text-decoration:none;color:#8a6a1f;
+    }
     .pago-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
-    .pago-item{background:#fffaf3;border:1px solid #eadfc8;border-radius:10px;padding:8px 6px;text-align:center;font-size:.76rem;color:#666}
-    .pago-item b{display:block;font-size:.95rem;color:#8a6a1f;margin-top:2px}
-    .pago-estado{font-size:.86rem;color:#555;margin:4px 0 10px}
-    .acciones-top{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-    .acciones-top button{margin:0;padding:11px 10px;font-size:.92rem}
-    .herramientas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding-top:14px;border-top:1px dashed #eadfc8}
-    .tool-btn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fffaf3;color:#1a1a1a;border:1px solid #eadfc8;border-radius:12px;padding:12px;margin:0;cursor:pointer;transition:border-color .2s,transform .15s}
+    .pago-item{background:#fffaf3;border:1px solid #eadfc8;border-radius:12px;padding:9px 6px;text-align:center;font-size:.75rem;color:#666}
+    .pago-item b{display:block;font-size:.96rem;color:#8a6a1f;margin-top:2px;font-variant-numeric:tabular-nums}
+    .pago-estado{font-size:.84rem;color:#555;margin:4px 0 12px}
+    .pago-sin{
+      display:inline-block;font-size:.82rem;color:#777;background:#fffaf3;
+      border:1px solid #eadfc8;border-radius:999px;padding:4px 12px;margin:4px 0 12px;
+    }
+
+    .btn-abrir-inv{
+      display:flex;align-items:center;justify-content:center;gap:8px;
+      width:100%;padding:12px 14px;border-radius:12px;text-decoration:none;
+      background:linear-gradient(135deg,#cfa954,#b88f35);color:#fff;font-size:.96rem;
+      box-shadow:0 6px 16px rgba(201,162,75,.25);margin-bottom:8px;
+    }
+    .btn-abrir-inv svg,.acciones-top svg{
+      width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;
+      stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+    }
+    .acciones-top{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .acciones-top button{
+      display:flex;align-items:center;justify-content:center;gap:6px;
+      margin:0;padding:11px 10px;font-size:.88rem;border-radius:12px;
+    }
+
+    .herramientas{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px;padding-top:16px;border-top:1px dashed #eadfc8}
+    .tool-btn{
+      position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;
+      background:#fffaf3;color:#1a1a1a;border:1px solid #eadfc8;border-radius:14px;padding:13px 12px;margin:0;
+      cursor:pointer;box-shadow:none;transition:border-color .2s,transform .15s,background-color .2s;
+    }
+    .tool-btn:hover{border-color:#c9a24b;background:#fff}
     .tool-btn:active{transform:scale(.98)}
-    .tool-ico{width:30px;height:30px;border-radius:8px;background:#f6dde2;color:#8a6a1f;display:inline-flex;align-items:center;justify-content:center;margin-bottom:2px}
+    .tool-ico{width:32px;height:32px;border-radius:10px;background:#f6dde2;color:#8a6a1f;display:inline-flex;align-items:center;justify-content:center;margin-bottom:2px}
     .tool-ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
     .tool-btn strong{font-size:.92rem;color:#1a1a1a;font-weight:bold;line-height:1.2}
     .tool-btn small{font-size:.76rem;color:#666;line-height:1.25}
+
     .modal-sec{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
     @media (min-width:600px){.modal-sec{align-items:center;padding:16px}}
     .modal-caja{background:#fffaf3;width:100%;max-width:560px;max-height:90vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
     @media (min-width:600px){.modal-caja{border-radius:20px;max-height:86vh}}
     .modal-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:#fff;border-bottom:1px solid #eadfc8}
     .modal-cab h2{margin:0;font-size:1.18rem;color:#8a6a1f}
-    .modal-cerrar{width:36px;height:36px;margin:0;padding:0;border-radius:50%;background:#f6dde2;color:#1a1a1a;font-size:1.4rem;line-height:1;flex:0 0 auto}
+    .modal-cerrar{width:36px;height:36px;margin:0;padding:0;border-radius:50%;background:#f6dde2;color:#1a1a1a;font-size:1.4rem;line-height:1;flex:0 0 auto;box-shadow:none}
     .modal-cuerpo{padding:14px 16px 26px;overflow-y:auto;flex:1}
     .modal-cuerpo button{width:auto;padding:8px 12px;margin:4px 4px 0 0;font-size:.9rem}
     .modal-cuerpo form button{width:100%;padding:12px;margin:6px 0;font-size:1rem}
     .antojos-chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
-    .modal-cuerpo .antojo-chip{margin:0;padding:8px 13px;border-radius:999px;background:#fff;color:#1a1a1a;border:1px solid #d8cbb0;font-size:.88rem}
+    .modal-cuerpo .antojo-chip{margin:0;padding:8px 13px;border-radius:999px;background:#fff;color:#1a1a1a;border:1px solid #d8cbb0;font-size:.88rem;box-shadow:none}
     .modal-cuerpo .antojo-chip.on{background:#c9a24b;color:#fff;border-color:#c9a24b}
     .fila-add{display:flex;gap:8px;align-items:center;margin:8px 0}
     .fila-add input{flex:1;margin:0}
@@ -80,11 +165,24 @@
   </style>
 </head>
 <body>
-  <h1>Mi panel</h1>
+  <header class="cab-marca">
+    <a class="marca-izq" href="index.html">
+      <span class="monograma" aria-hidden="true">KE</span>
+      <span class="marca-txt">
+        <small>KE Invitaciones</small>
+        <h1>Mi panel</h1>
+      </span>
+    </a>
+  </header>
 
   <section id="acceso" hidden>
     <div class="caja">
-      <p>Ingresá el <b>código de acceso</b> que te envió el administrador (o abrí directamente el enlace que recibiste por WhatsApp).</p>
+      <div class="acceso-hero">
+        <div class="acceso-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        </div>
+        <p style="margin:0 0 8px">Ingresá el <b>código de acceso</b> que te envió el administrador (o abrí directamente el enlace que recibiste por WhatsApp).</p>
+      </div>
       <p id="admin-nota" class="aviso" hidden></p>
       <input id="codigo-acceso" type="text" placeholder="Tu código de acceso" autocomplete="off" autocapitalize="none" maxlength="24">
       <button id="btn-entrar" type="button">Entrar con mi código</button>
@@ -93,9 +191,10 @@
   </section>
 
   <section id="panel" hidden>
-    <p id="modo"></p>
-    <button id="btn-salir" class="sec" type="button">Salir / Cambiar código</button>
-    <h2>Mi invitación</h2>
+    <div class="barra-saludo">
+      <p id="modo"></p>
+      <button id="btn-salir" type="button">Salir / Cambiar código</button>
+    </div>
     <div id="lista"></div>
   </section>
 
@@ -139,6 +238,9 @@
       pred: '<path d="M12 3l1.9 4.2 4.6.5-3.4 3.1 1 4.5L12 13l-4.1 2.3 1-4.5L5.5 7.7l4.6-.5Z"/>',
       antojos: '<path d="M12 2a4 4 0 0 1 4 4c0 .7-.2 1.3-.5 1.9A3.5 3.5 0 0 1 19 11.4c0 1.4-.8 2.6-2 3.1V15H7v-.5A3.5 3.5 0 0 1 5 11.4a3.5 3.5 0 0 1 3.5-3.5C8.2 7.3 8 6.7 8 6a4 4 0 0 1 4-4Z"/><path d="M7 15l1.3 6h7.4L17 15"/>'
     };
+    const SVG_ABRIR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+    const SVG_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+    const SVG_COPIAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
     const ANTOJOS_PRESET = [
       "🍫 Chocolate", "🍓 Frutillas con crema", "🍦 Helado", "🥐 Medialunas",
       "🍕 Pizza", "🍟 Papas fritas", "🍋 Algo ácido / limón", "🧁 Torta / Cupcakes",
@@ -174,7 +276,18 @@
     const limpiarTag = (t) => String(t || "").replace(/^#+/, "").replace(/[^\p{L}\p{N}_]/gu, "").slice(0, 40);
     const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-    /* Ventana flotante única para todas las secciones */
+    function infoFecha(fechaIso) {
+      if (!fechaIso) return { texto: "", dias: "" };
+      const f = new Date(fechaIso + "T12:00:00");
+      if (isNaN(f)) return { texto: fechaIso, dias: "" };
+      const texto = f.toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" });
+      const hoy = new Date();
+      hoy.setHours(12, 0, 0, 0);
+      const diff = Math.round((f - hoy) / 86400000);
+      const dias = diff === 0 ? "¡Es hoy!" : (diff === 1 ? "Falta 1 día" : (diff > 1 ? "Faltan " + diff + " días" : "Realizado"));
+      return { texto, dias };
+    }
+
     function guardarPanelActual() {
       const cuerpo = $("modal-cuerpo");
       const stash = $("panel-stash");
@@ -318,7 +431,6 @@
         return;
       }
 
-      // Usuario anónimo volviendo directo a /cliente sin parámetros
       const codGuardado = leerCodLocal();
       if (codGuardado) {
         await cargarPorCodigo(u, "", codGuardado, true, null);
@@ -495,15 +607,19 @@
       const conAntojos = x.cravingsEnabled === true;
       const esConsejo = /consejo/i.test(String(x.guestbookTitle || ""));
       const fotoPortada = Array.isArray(x.photos) ? x.photos[0] : "";
+      const fInfo = infoFecha(x.date);
 
       const t = h("div", "", "caja");
       const cab = h("div", "", "cab-inv");
-      cab.append(
-        h("b", x.honoree || id),
-        h("span", x.active ? "Publicada" : "No publicada", "badge " + (x.active ? "on" : "off"))
-      );
+      const badges = h("div", "", "badges");
+      badges.appendChild(h("span", x.active ? "Publicada" : "No publicada", "badge " + (x.active ? "on" : "off")));
+      if (fInfo.dias) badges.appendChild(h("span", fInfo.dias, "badge dias"));
+      cab.append(h("b", x.honoree || id), badges);
       t.appendChild(cab);
-      t.appendChild(h("div", (x.date ? x.date + " · " : "") + "Paquete " + (ETIQ_PAQ[x.package] || "Esencial"), "meta-inv"));
+
+      t.appendChild(h("div",
+        (fInfo.texto ? fInfo.texto + " · " : "") + "Paquete " + (ETIQ_PAQ[x.package] || "Esencial"),
+        "meta-inv"));
 
       const a = h("a", linkDe(id), "link-inv");
       a.href = linkDe(id); a.target = "_blank"; a.rel = "noopener";
@@ -520,19 +636,32 @@
         t.appendChild(pg);
         t.appendChild(h("div", "Estado del pago: " + (ETIQ[p.status] || p.status), "pago-estado"));
       } else {
-        t.appendChild(h("div", "Pago: todavía sin registrar", "pago-estado"));
+        t.appendChild(h("span", "Pago: pendiente de registro", "pago-sin"));
       }
 
+      const btnAbrir = h("a", "", "btn-abrir-inv");
+      btnAbrir.href = linkDe(id);
+      btnAbrir.target = "_blank";
+      btnAbrir.rel = "noopener";
+      btnAbrir.innerHTML = SVG_ABRIR + "<span>Abrir invitación</span>";
+      t.appendChild(btnAbrir);
+
       const acc = h("div", "", "acciones-top");
-      const bWa = h("button", "Enviar por WhatsApp");
+      const bWa = document.createElement("button");
       bWa.type = "button";
+      bWa.innerHTML = SVG_WA + "<span>Enviar por WhatsApp</span>";
       bWa.onclick = () => {
         const texto = "¡Hola! 💌 Tenemos algo especial para compartir con vos - " + (x.honoree || "mi evento") + ": " + linkDe(id);
         enviarPorWhatsapp({ foto: fotoPortada, texto: texto, titulo: x.honoree || "Invitación" });
       };
-      const bCopiar = h("button", "Copiar enlace", "sec");
+      const bCopiar = document.createElement("button");
       bCopiar.type = "button";
-      bCopiar.onclick = () => navigator.clipboard.writeText(linkDe(id)).then(() => { bCopiar.textContent = "Copiado ✓"; });
+      bCopiar.className = "sec";
+      bCopiar.innerHTML = SVG_COPIAR + "<span>Copiar enlace</span>";
+      bCopiar.onclick = () => navigator.clipboard.writeText(linkDe(id)).then(() => {
+        const sp = bCopiar.querySelector("span");
+        if (sp) sp.textContent = "Copiado ✓";
+      });
       acc.append(bWa, bCopiar);
       t.appendChild(acc);
 
@@ -1085,7 +1214,6 @@
       });
     }
 
-    /* Obtiene los colores y fuentes de la plantilla real de cada invitación */
     async function obtenerDiseno(x) {
       const def = LEGACY_TPL[x.template] || { fondo: "#fffaf3", texto: "#1a1a1a", acento: "#c9a24b", font: "Georgia, serif" };
       let fondo = def.fondo, texto = def.texto, acento = def.acento;
@@ -1126,7 +1254,6 @@
       };
     }
 
-    /* Exportación del muro completo de la Fotocabina (PNG Polaroid y PDF/Imprimir) */
     function cargarImagen(src) {
       return new Promise((ok) => {
         const im = new Image();
