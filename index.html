@@ -155,10 +155,10 @@
     }
     .cuenta-link:hover{background:#fff;border-color:var(--oro);transform:translateY(-1px)}
 
-    /* Hero + Mockup celular */
+    /* Hero */
     .hero{
       text-align:center;
-      padding:52px 20px 58px;
+      padding:64px 20px 60px;
       max-width:none;
       overflow:hidden;
       background:
@@ -186,19 +186,11 @@
       bottom:-90px;
       left:-80px;
     }
-    .hero-grid{
-      max-width:1000px;
+    .hero .in{
+      max-width:660px;
       margin:0 auto;
-      display:grid;
-      grid-template-columns:1fr;
-      gap:34px;
-      align-items:center;
       position:relative;
       z-index:1;
-    }
-    .hero .in{
-      max-width:600px;
-      margin:0 auto;
       animation:sube .85s cubic-bezier(.22,1,.36,1);
     }
     .hero-tag{
@@ -216,133 +208,29 @@
       margin-bottom:18px;
     }
     .hero h1{
-      font-size:clamp(1.95rem,5.8vw,2.75rem);
+      font-size:clamp(1.95rem,6vw,2.75rem);
       line-height:1.16;
       color:var(--negro);
     }
     .hero p{
-      font-size:1.05rem;
+      font-size:1.06rem;
       color:var(--suave-txt);
-      margin:16px auto 26px;
+      margin:16px auto 28px;
       max-width:520px;
     }
     .hero-acciones{
       display:flex;
       flex-wrap:wrap;
       justify-content:center;
-      gap:8px;
+      gap:10px;
     }
     .hero-detalle{
-      margin-top:24px;
+      margin-top:28px;
       font-size:.78rem;
       letter-spacing:1.5px;
       text-transform:uppercase;
       color:var(--suave-txt);
       opacity:.85;
-    }
-
-    /* Mockup celular */
-    .hero-visual{
-      display:flex;
-      justify-content:center;
-      animation:sube 1s cubic-bezier(.22,1,.36,1);
-    }
-    .hero-phone{
-      position:relative;
-      width:225px;
-      padding:10px;
-      border-radius:34px;
-      background:linear-gradient(145deg,#24201c,#141210);
-      box-shadow:0 22px 46px rgba(26,22,16,.24), 0 0 0 1px rgba(201,162,75,.35);
-      animation:flotaMock 5s ease-in-out infinite;
-    }
-    @keyframes flotaMock{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-    .hero-phone-notch{
-      width:62px;
-      height:12px;
-      background:#141210;
-      border-radius:0 0 10px 10px;
-      margin:0 auto 6px;
-    }
-    .hero-phone-screen{
-      border-radius:24px;
-      padding:22px 14px 18px;
-      background:
-        radial-gradient(circle at 50% 22%, rgba(246,221,226,.85), transparent 58%),
-        linear-gradient(180deg,#fffaf5 0%,#fdf2f5 100%);
-      border:1px solid rgba(201,162,75,.28);
-      text-align:center;
-      color:var(--negro);
-    }
-    .hp-tag{
-      font-size:.58rem;
-      letter-spacing:2.4px;
-      text-transform:uppercase;
-      color:var(--oro-osc);
-    }
-    .hp-nom{
-      font-size:1.75rem;
-      color:var(--oro-osc);
-      font-style:italic;
-      margin:6px 0 4px;
-      line-height:1.1;
-    }
-    .hp-linea{
-      width:44px;
-      height:1px;
-      background:var(--oro);
-      margin:8px auto 10px;
-      opacity:.8;
-    }
-    .hp-fecha{
-      font-size:.7rem;
-      color:var(--suave-txt);
-      margin-bottom:12px;
-    }
-    .hp-cuenta{
-      display:grid;
-      grid-template-columns:repeat(3,1fr);
-      gap:5px;
-      margin-bottom:14px;
-    }
-    .hp-cuenta div{
-      background:#fff;
-      border:1px solid rgba(201,162,75,.28);
-      border-radius:10px;
-      padding:6px 2px;
-    }
-    .hp-cuenta b{display:block;font-size:.95rem;color:var(--oro-osc);line-height:1.1}
-    .hp-cuenta span{font-size:.52rem;text-transform:uppercase;letter-spacing:1px;color:var(--suave-txt)}
-    .hp-btn{
-      display:inline-block;
-      background:linear-gradient(135deg,#cfa954,#b88f35);
-      color:#fff;
-      font-size:.7rem;
-      padding:7px 14px;
-      border-radius:999px;
-      box-shadow:0 4px 10px rgba(201,162,75,.28);
-    }
-    .hp-sello{
-      position:absolute;
-      right:-14px;
-      bottom:28px;
-      background:#1a1816;
-      color:var(--oro);
-      border:1px solid rgba(201,162,75,.55);
-      border-radius:999px;
-      padding:6px 11px;
-      font-size:.66rem;
-      letter-spacing:.04em;
-      box-shadow:0 8px 20px rgba(0,0,0,.22);
-      white-space:nowrap;
-    }
-    @media (min-width:860px){
-      .hero{text-align:left;padding:74px 24px 68px}
-      .hero-grid{grid-template-columns:1.25fr .85fr;gap:40px}
-      .hero .in{margin:0}
-      .hero p{margin:16px 0 26px}
-      .hero-acciones{justify-content:flex-start}
-      .hero-phone{width:245px}
     }
     @keyframes sube{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 
@@ -925,6 +813,7 @@
 
     @media (min-width:720px){
       section{padding:74px 24px}
+      .hero{padding:86px 24px 76px}
       footer{padding:48px 24px 60px}
     }
     @media (prefers-reduced-motion:reduce){
@@ -956,37 +845,16 @@
   </div>
 
   <section class="hero">
-    <div class="hero-grid">
-      <div class="in">
-        <div class="hero-tag">✦ Invitaciones digitales interactivas ✦</div>
-        <h1>Una invitación especial para un momento inolvidable</h1>
-        <p>Diseños elegantes, confirmación de asistencia online y pases con código QR para compartir en segundos.</p>
-        <div class="hero-acciones">
-          <a class="btn" href="#modelos">Ver modelos</a>
-          <a class="btn borde" id="demo-principal" href="#" hidden target="_blank" rel="noopener">Probar demo en vivo</a>
-          <a class="btn neg" id="wa-principal" href="#" hidden target="_blank" rel="noopener">Solicitar por WhatsApp</a>
-        </div>
-        <div class="hero-detalle">Bodas · 15 años · Cumpleaños · Eventos</div>
+    <div class="in">
+      <div class="hero-tag">✦ Invitaciones digitales interactivas ✦</div>
+      <h1>Una invitación especial para un momento inolvidable</h1>
+      <p>Diseños elegantes, confirmación de asistencia online y pases con código QR para compartir en segundos.</p>
+      <div class="hero-acciones">
+        <a class="btn" href="#modelos">Ver modelos</a>
+        <a class="btn borde" id="demo-principal" href="#" hidden target="_blank" rel="noopener">Probar demo en vivo</a>
+        <a class="btn neg" id="wa-principal" href="#" hidden target="_blank" rel="noopener">Solicitar por WhatsApp</a>
       </div>
-
-      <div class="hero-visual" aria-hidden="true">
-        <div class="hero-phone">
-          <div class="hero-phone-notch"></div>
-          <div class="hero-phone-screen">
-            <div class="hp-tag">✦ Mis 15 Años ✦</div>
-            <div class="hp-nom">Sofía</div>
-            <div class="hp-linea"></div>
-            <div class="hp-fecha">Sábado 20 de Noviembre · 21:00 hs</div>
-            <div class="hp-cuenta">
-              <div><b>18</b><span>Días</span></div>
-              <div><b>06</b><span>Horas</span></div>
-              <div><b>42</b><span>Min</span></div>
-            </div>
-            <span class="hp-btn">Confirmar asistencia</span>
-          </div>
-          <div class="hp-sello">✦ Sobre 3D + Pase QR</div>
-        </div>
-      </div>
+      <div class="hero-detalle">Bodas · 15 años · Cumpleaños · Eventos</div>
     </div>
   </section>
 
@@ -1241,7 +1109,10 @@
         whatsapp = String(s.whatsapp || "").replace(/\D/g, "");
 
         const demos = s.demos || {};
-        const primerDemo = Object.values(demos).find((v) => typeof v === "string" && v.trim());
+        const demoElegida = typeof s.demoPrincipal === "string" ? s.demoPrincipal.trim() : "";
+        const primerDemo = demoElegida === "_none"
+          ? ""
+          : (demoElegida || Object.values(demos).find((v) => typeof v === "string" && v.trim()) || "");
         if (primerDemo) {
           $("demo-principal").href = base + "i/" + encodeURIComponent(primerDemo.trim());
           $("demo-principal").hidden = false;
