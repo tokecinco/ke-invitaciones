@@ -84,7 +84,7 @@
       position:sticky;
       top:0;
       z-index:30;
-      background:rgba(255,250,243,.86);
+      background:rgba(255,250,243,.88);
       -webkit-backdrop-filter:blur(12px);
       backdrop-filter:blur(12px);
       border-bottom:1px solid rgba(201,162,75,.16);
@@ -93,7 +93,7 @@
       display:flex;
       justify-content:space-between;
       align-items:center;
-      gap:10px;
+      gap:12px;
       padding:12px 18px;
       max-width:1040px;
       margin:0 auto;
@@ -127,6 +127,21 @@
       white-space:nowrap;
     }
     .logo b{color:var(--negro)}
+    .nav-top{
+      display:none;
+      align-items:center;
+      gap:18px;
+    }
+    .nav-top a{
+      color:var(--suave-txt);
+      text-decoration:none;
+      font-size:.88rem;
+      transition:color .2s ease;
+    }
+    .nav-top a:hover{color:var(--oro-osc)}
+    @media (min-width:780px){
+      .nav-top{display:flex}
+    }
     .cuenta-link{
       color:var(--negro);
       text-decoration:none;
@@ -140,10 +155,10 @@
     }
     .cuenta-link:hover{background:#fff;border-color:var(--oro);transform:translateY(-1px)}
 
-    /* Hero */
+    /* Hero + Mockup celular */
     .hero{
       text-align:center;
-      padding:64px 20px 60px;
+      padding:52px 20px 58px;
       max-width:none;
       overflow:hidden;
       background:
@@ -171,11 +186,19 @@
       bottom:-90px;
       left:-80px;
     }
-    .hero .in{
-      max-width:660px;
+    .hero-grid{
+      max-width:1000px;
       margin:0 auto;
+      display:grid;
+      grid-template-columns:1fr;
+      gap:34px;
+      align-items:center;
       position:relative;
       z-index:1;
+    }
+    .hero .in{
+      max-width:600px;
+      margin:0 auto;
       animation:sube .85s cubic-bezier(.22,1,.36,1);
     }
     .hero-tag{
@@ -193,29 +216,133 @@
       margin-bottom:18px;
     }
     .hero h1{
-      font-size:clamp(1.95rem,6vw,2.75rem);
+      font-size:clamp(1.95rem,5.8vw,2.75rem);
       line-height:1.16;
       color:var(--negro);
     }
     .hero p{
-      font-size:1.06rem;
+      font-size:1.05rem;
       color:var(--suave-txt);
-      margin:16px auto 28px;
+      margin:16px auto 26px;
       max-width:520px;
     }
     .hero-acciones{
       display:flex;
       flex-wrap:wrap;
       justify-content:center;
-      gap:10px;
+      gap:8px;
     }
     .hero-detalle{
-      margin-top:28px;
+      margin-top:24px;
       font-size:.78rem;
       letter-spacing:1.5px;
       text-transform:uppercase;
       color:var(--suave-txt);
       opacity:.85;
+    }
+
+    /* Mockup celular */
+    .hero-visual{
+      display:flex;
+      justify-content:center;
+      animation:sube 1s cubic-bezier(.22,1,.36,1);
+    }
+    .hero-phone{
+      position:relative;
+      width:225px;
+      padding:10px;
+      border-radius:34px;
+      background:linear-gradient(145deg,#24201c,#141210);
+      box-shadow:0 22px 46px rgba(26,22,16,.24), 0 0 0 1px rgba(201,162,75,.35);
+      animation:flotaMock 5s ease-in-out infinite;
+    }
+    @keyframes flotaMock{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    .hero-phone-notch{
+      width:62px;
+      height:12px;
+      background:#141210;
+      border-radius:0 0 10px 10px;
+      margin:0 auto 6px;
+    }
+    .hero-phone-screen{
+      border-radius:24px;
+      padding:22px 14px 18px;
+      background:
+        radial-gradient(circle at 50% 22%, rgba(246,221,226,.85), transparent 58%),
+        linear-gradient(180deg,#fffaf5 0%,#fdf2f5 100%);
+      border:1px solid rgba(201,162,75,.28);
+      text-align:center;
+      color:var(--negro);
+    }
+    .hp-tag{
+      font-size:.58rem;
+      letter-spacing:2.4px;
+      text-transform:uppercase;
+      color:var(--oro-osc);
+    }
+    .hp-nom{
+      font-size:1.75rem;
+      color:var(--oro-osc);
+      font-style:italic;
+      margin:6px 0 4px;
+      line-height:1.1;
+    }
+    .hp-linea{
+      width:44px;
+      height:1px;
+      background:var(--oro);
+      margin:8px auto 10px;
+      opacity:.8;
+    }
+    .hp-fecha{
+      font-size:.7rem;
+      color:var(--suave-txt);
+      margin-bottom:12px;
+    }
+    .hp-cuenta{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:5px;
+      margin-bottom:14px;
+    }
+    .hp-cuenta div{
+      background:#fff;
+      border:1px solid rgba(201,162,75,.28);
+      border-radius:10px;
+      padding:6px 2px;
+    }
+    .hp-cuenta b{display:block;font-size:.95rem;color:var(--oro-osc);line-height:1.1}
+    .hp-cuenta span{font-size:.52rem;text-transform:uppercase;letter-spacing:1px;color:var(--suave-txt)}
+    .hp-btn{
+      display:inline-block;
+      background:linear-gradient(135deg,#cfa954,#b88f35);
+      color:#fff;
+      font-size:.7rem;
+      padding:7px 14px;
+      border-radius:999px;
+      box-shadow:0 4px 10px rgba(201,162,75,.28);
+    }
+    .hp-sello{
+      position:absolute;
+      right:-14px;
+      bottom:28px;
+      background:#1a1816;
+      color:var(--oro);
+      border:1px solid rgba(201,162,75,.55);
+      border-radius:999px;
+      padding:6px 11px;
+      font-size:.66rem;
+      letter-spacing:.04em;
+      box-shadow:0 8px 20px rgba(0,0,0,.22);
+      white-space:nowrap;
+    }
+    @media (min-width:860px){
+      .hero{text-align:left;padding:74px 24px 68px}
+      .hero-grid{grid-template-columns:1.25fr .85fr;gap:40px}
+      .hero .in{margin:0}
+      .hero p{margin:16px 0 26px}
+      .hero-acciones{justify-content:flex-start}
+      .hero-phone{width:245px}
     }
     @keyframes sube{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 
@@ -229,13 +356,13 @@
       color:#fff;
       border:1px solid transparent;
       border-radius:999px;
-      padding:13px 26px;
+      padding:13px 24px;
       min-height:46px;
-      font-size:.98rem;
+      font-size:.96rem;
       font-family:inherit;
       text-decoration:none;
       cursor:pointer;
-      margin:4px;
+      margin:2px;
       box-shadow:0 8px 20px rgba(201,162,75,.24);
       transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,background-color .28s ease,border-color .28s ease,color .28s ease;
       -webkit-tap-highlight-color:transparent;
@@ -254,15 +381,15 @@
       box-shadow:0 12px 24px rgba(26,22,16,.22);
     }
     .btn.borde{
-      background:transparent;
+      background:rgba(255,255,255,.72);
       color:var(--negro);
-      border-color:rgba(26,26,26,.25);
+      border-color:rgba(26,26,26,.24);
       box-shadow:none;
     }
     .btn.borde:hover{
       border-color:var(--oro);
       color:var(--oro-osc);
-      background:rgba(201,162,75,.06);
+      background:#fff;
       box-shadow:none;
     }
 
@@ -380,116 +507,90 @@
       line-height:1.4;
     }
 
-    /* Mini maqueta 1: Sobre 3D */
+    /* Mini maquetas */
     .mock-sobre{
-      width:104px;
-      height:74px;
-      border-radius:8px;
+      width:104px;height:74px;border-radius:8px;
       background:linear-gradient(155deg,#fae6eb,#eed0d8);
       border:1px solid rgba(201,162,75,.55);
-      position:relative;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      box-shadow:0 10px 22px rgba(26,22,16,.14);
-      overflow:hidden;
+      position:relative;display:flex;align-items:center;justify-content:center;
+      box-shadow:0 10px 22px rgba(26,22,16,.14);overflow:hidden;
     }
     .mock-sobre::before{
-      content:"";
-      position:absolute;
-      inset:0;
+      content:"";position:absolute;inset:0;
       background:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.15));
       clip-path:polygon(0 0,100% 0,50% 56%);
     }
     .mock-lacre{
-      width:24px;
-      height:24px;
-      border-radius:50%;
-      background:linear-gradient(135deg,#d8b45c,#b58c34);
-      color:#fff;
-      font-size:.7rem;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      position:relative;
-      z-index:1;
+      width:24px;height:24px;border-radius:50%;
+      background:linear-gradient(135deg,#d8b45c,#b58c34);color:#fff;font-size:.7rem;
+      display:flex;align-items:center;justify-content:center;position:relative;z-index:1;
       box-shadow:0 3px 8px rgba(0,0,0,.25);
     }
-
-    /* Mini maqueta 2: Pase QR */
     .mock-pase{
-      width:84px;
-      background:#fff;
-      border:1px solid #eadfc8;
-      border-radius:10px;
-      padding:7px 8px;
-      box-shadow:0 8px 18px rgba(26,22,16,.12);
+      width:84px;background:#fff;border:1px solid #eadfc8;border-radius:10px;
+      padding:7px 8px;box-shadow:0 8px 18px rgba(26,22,16,.12);
     }
-    .mock-pase-tit{
-      font-size:.55rem;
-      letter-spacing:1.4px;
-      text-transform:uppercase;
-      color:var(--oro-osc);
-      margin-bottom:3px;
-    }
-    .mock-pase-corte{
-      border-top:1.5px dashed #ddd;
-      margin:4px -8px 5px;
-    }
+    .mock-pase-tit{font-size:.55rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--oro-osc);margin-bottom:3px}
+    .mock-pase-corte{border-top:1.5px dashed #ddd;margin:4px -8px 5px}
     .mock-pase svg{width:34px;height:34px;display:block;margin:0 auto;stroke:#1a1a1a;fill:none;stroke-width:1.8}
     .mock-pase-mesa{font-size:.58rem;color:var(--suave-txt);margin-top:3px}
-
-    /* Mini maqueta 3: Fotocabina Polaroid */
     .mock-pol-wrap{position:relative;width:106px;height:88px}
     .mock-pol{
-      position:absolute;
-      width:54px;
-      background:#fff;
-      padding:4px 4px 12px;
-      border:1px solid #eadfc8;
-      border-radius:3px;
-      box-shadow:0 6px 14px rgba(0,0,0,.15);
+      position:absolute;width:54px;background:#fff;padding:4px 4px 12px;
+      border:1px solid #eadfc8;border-radius:3px;box-shadow:0 6px 14px rgba(0,0,0,.15);
     }
     .mock-pol.izq{left:6px;top:8px;transform:rotate(-8deg)}
     .mock-pol.der{right:6px;top:4px;transform:rotate(7deg)}
-    .mock-pic{
-      width:100%;
-      aspect-ratio:1/1;
-      border-radius:2px;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      font-size:.9rem;
-    }
+    .mock-pic{width:100%;aspect-ratio:1/1;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
     .mock-pol.izq .mock-pic{background:linear-gradient(135deg,#f6dde2,#e8c675)}
     .mock-pol.der .mock-pic{background:linear-gradient(135deg,#dcebfa,#e9ddf6)}
-
-    /* Mini maqueta 4: Espejo Selfie 9:16 */
     .mock-espejo{
-      width:62px;
-      height:102px;
-      border-radius:12px;
-      padding:4px;
+      width:62px;height:102px;border-radius:12px;padding:4px;
       background:linear-gradient(135deg,#ebd082,#c9a24b,#8f6b1e);
       box-shadow:0 8px 20px rgba(201,162,75,.32);
     }
     .mock-espejo-in{
-      width:100%;
-      height:100%;
-      border-radius:8px;
-      background:#1a1816;
-      padding:4px;
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      grid-template-rows:1.4fr 1fr;
-      gap:3px;
+      width:100%;height:100%;border-radius:8px;background:#1a1816;padding:4px;
+      display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.4fr 1fr;gap:3px;
     }
     .mock-slot{border-radius:3px}
     .mock-slot.s1{grid-column:1/-1;background:linear-gradient(135deg,#f6dde2,#d8b35c)}
     .mock-slot.s2{background:linear-gradient(135deg,#e5c373,#c9a24b)}
     .mock-slot.s3{background:linear-gradient(135deg,#dcebfa,#f6dde2)}
 
-    /* Precios y tarjetas de paquetes (incluyendo las inyectadas por paquetes-index.js) */
+    /* Testimonios */
+    .testi-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+      gap:16px;
+    }
+    .testi-card{
+      background:var(--crema);
+      border:1px solid var(--borde);
+      border-radius:20px;
+      padding:22px 20px;
+      box-shadow:var(--sombra);
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .testi-stars{color:var(--oro);letter-spacing:3px;font-size:.92rem}
+    .testi-card p{
+      margin:0;
+      font-style:italic;
+      font-size:.94rem;
+      color:var(--texto);
+      flex:1;
+    }
+    .testi-autor{
+      font-size:.84rem;
+      color:var(--oro-osc);
+      border-top:1px solid rgba(201,162,75,.16);
+      padding-top:10px;
+    }
+    .testi-autor span{display:block;color:var(--suave-txt);font-size:.78rem}
+
+    /* Precios y tarjetas de paquetes */
     .precio{
       background:var(--crema);
       border:1px solid var(--borde);
@@ -587,27 +688,93 @@
     #precios .paq .desc{font-size:.88rem;color:var(--suave-txt);margin:0 0 14px}
     #precios .paq .btn{width:100%;margin:auto 0 0}
 
-    /* Banner QR (inyectado por pase-venta.js) */
-    #pase-qr .banner-qr{
-      max-width:780px;
-      margin:0 auto;
-      background:
-        radial-gradient(circle at 85% 20%,rgba(201,162,75,.16),transparent 45%),
-        linear-gradient(145deg,#1a1816,#28211b);
-      border:1px solid rgba(201,162,75,.45);
-      border-radius:24px;
-      padding:34px 24px;
+    /* Franja de entrega, pagos y garantías */
+    .garantias{
+      max-width:900px;
+      margin:24px auto 0;
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:10px;
+    }
+    @media (min-width:720px){
+      .garantias{grid-template-columns:repeat(4,1fr);gap:14px}
+    }
+    .garantia-item{
+      background:rgba(255,255,255,.78);
+      border:1px solid var(--borde);
+      border-radius:16px;
+      padding:14px 12px;
       text-align:center;
-      color:#fff;
-      box-shadow:0 16px 38px rgba(26,22,16,.14);
     }
-    #pase-qr .banner-qr svg{width:46px;height:46px;stroke:var(--oro)}
-    #pase-qr .banner-qr h2{
-      color:#fff;
-      font-size:clamp(1.4rem,4vw,1.75rem);
-      margin:12px 0 20px;
+    .garantia-ico{
+      width:34px;
+      height:34px;
+      border-radius:10px;
+      background:var(--rosa);
+      color:var(--oro-osc);
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      margin-bottom:6px;
     }
-    #pase-qr .banner-qr h2::after{display:none}
+    .garantia-ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .garantia-item strong{display:block;font-size:.9rem;color:var(--negro);font-weight:bold}
+    .garantia-item span{display:block;font-size:.78rem;color:var(--suave-txt);margin-top:2px;line-height:1.35}
+
+    /* Mini cotizador / consulta por fecha */
+    #consulta{max-width:680px}
+    .cotizador-card{
+      background:var(--crema);
+      border:1px solid var(--borde);
+      border-radius:22px;
+      padding:26px 20px;
+      box-shadow:var(--sombra);
+    }
+    .cot-sub{
+      text-align:center;
+      color:var(--suave-txt);
+      margin:-12px auto 18px;
+      font-size:.94rem;
+    }
+    .cot-grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+    @media (min-width:560px){
+      .cot-grid{grid-template-columns:1fr 1fr}
+    }
+    .cot-campo label{
+      display:block;
+      font-size:.84rem;
+      color:var(--oro-osc);
+      margin:0 0 5px 2px;
+    }
+    .cot-campo input,
+    .cot-campo select{
+      width:100%;
+      padding:11px 12px;
+      border:1px solid #d8cbb0;
+      border-radius:12px;
+      font-size:.96rem;
+      font-family:inherit;
+      background:#fff;
+      color:var(--texto);
+    }
+    .cot-campo input:focus,
+    .cot-campo select:focus{
+      outline:none;
+      border-color:var(--oro);
+      box-shadow:0 0 0 3px rgba(201,162,75,.16);
+    }
+    .cot-accion{
+      text-align:center;
+      margin-top:18px;
+    }
+    .cot-accion .btn{
+      width:100%;
+      max-width:360px;
+    }
 
     /* Preguntas frecuentes */
     #faq{max-width:760px}
@@ -697,6 +864,17 @@
       transition:opacity .25s ease;
     }
     footer a:hover{opacity:.8}
+    .footer-rev{
+      max-width:440px;
+      margin:20px auto 0;
+      padding:12px 16px;
+      border-radius:14px;
+      border:1px solid rgba(201,162,75,.25);
+      background:rgba(255,255,255,.03);
+      font-size:.82rem;
+      color:#bdb5aa;
+    }
+    .footer-rev a{margin-left:4px;white-space:nowrap}
 
     /* Botón flotante de WhatsApp */
     .wa-float{
@@ -747,7 +925,6 @@
 
     @media (min-width:720px){
       section{padding:74px 24px}
-      .hero{padding:86px 24px 76px}
       footer{padding:48px 24px 60px}
     }
     @media (prefers-reduced-motion:reduce){
@@ -767,20 +944,49 @@
         <span class="monograma" aria-hidden="true">KE</span>
         <span class="logo">KE <b>INVITACIONES</b></span>
       </a>
+      <nav class="nav-top" aria-label="Navegación principal">
+        <a href="#como">Cómo funciona</a>
+        <a href="#modelos">Diseños</a>
+        <a href="#experiencias">Experiencias</a>
+        <a href="#precios">Precios</a>
+        <a href="#faq">Preguntas</a>
+      </nav>
       <a class="cuenta-link" href="cliente.html">Mi cuenta</a>
     </header>
   </div>
 
   <section class="hero">
-    <div class="in">
-      <div class="hero-tag">✦ Invitaciones digitales interactivas ✦</div>
-      <h1>Una invitación especial para un momento inolvidable</h1>
-      <p>Diseños elegantes, confirmación de asistencia online y pases con código QR para compartir en segundos.</p>
-      <div class="hero-acciones">
-        <a class="btn" href="#modelos">Ver modelos</a>
-        <a class="btn neg" id="wa-principal" href="#" hidden target="_blank" rel="noopener">Solicitar por WhatsApp</a>
+    <div class="hero-grid">
+      <div class="in">
+        <div class="hero-tag">✦ Invitaciones digitales interactivas ✦</div>
+        <h1>Una invitación especial para un momento inolvidable</h1>
+        <p>Diseños elegantes, confirmación de asistencia online y pases con código QR para compartir en segundos.</p>
+        <div class="hero-acciones">
+          <a class="btn" href="#modelos">Ver modelos</a>
+          <a class="btn borde" id="demo-principal" href="#" hidden target="_blank" rel="noopener">Probar demo en vivo</a>
+          <a class="btn neg" id="wa-principal" href="#" hidden target="_blank" rel="noopener">Solicitar por WhatsApp</a>
+        </div>
+        <div class="hero-detalle">Bodas · 15 años · Cumpleaños · Eventos</div>
       </div>
-      <div class="hero-detalle">Bodas · 15 años · Cumpleaños · Eventos</div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-phone">
+          <div class="hero-phone-notch"></div>
+          <div class="hero-phone-screen">
+            <div class="hp-tag">✦ Mis 15 Años ✦</div>
+            <div class="hp-nom">Sofía</div>
+            <div class="hp-linea"></div>
+            <div class="hp-fecha">Sábado 20 de Noviembre · 21:00 hs</div>
+            <div class="hp-cuenta">
+              <div><b>18</b><span>Días</span></div>
+              <div><b>06</b><span>Horas</span></div>
+              <div><b>42</b><span>Min</span></div>
+            </div>
+            <span class="hp-btn">Confirmar asistencia</span>
+          </div>
+          <div class="hp-sello">✦ Sobre 3D + Pase QR</div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -854,9 +1060,104 @@
     </div>
   </section>
 
+  <section id="testimonios">
+    <h2>Lo que dicen nuestros clientes</h2>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars" aria-label="5 estrellas">★★★★★</div>
+        <p>“A todos les encantó abrir el sobre con música. El control con QR en la entrada del salón nos ahorró muchísimo tiempo.”</p>
+        <div class="testi-autor">Camila &amp; Lucas<span>Casamiento</span></div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars" aria-label="5 estrellas">★★★★★</div>
+        <p>“La Fotocabina y el Espejo Selfie fueron furor en las mesas. Al día siguiente ya teníamos todas las fotos y dedicatorias.”</p>
+        <div class="testi-autor">Marcela G.<span>15 años de Valentina</span></div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars" aria-label="5 estrellas">★★★★★</div>
+        <p>“Súper rápida la entrega y pude ver desde mi celular quiénes confirmaban asistencia y qué antojitos elegía cada invitado.”</p>
+        <div class="testi-autor">Julieta R.<span>Baby Shower</span></div>
+      </div>
+    </div>
+  </section>
+
   <section id="precios">
     <h2>Precios</h2>
     <div class="precio" id="precio">Cargando...</div>
+    <div class="garantias">
+      <div class="garantia-item">
+        <div class="garantia-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </div>
+        <strong>Entrega rápida</strong>
+        <span>Lista en 24 a 48 hs hábiles</span>
+      </div>
+      <div class="garantia-item">
+        <div class="garantia-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        </div>
+        <strong>Medios de pago</strong>
+        <span>Transferencia o Mercado Pago</span>
+      </div>
+      <div class="garantia-item">
+        <div class="garantia-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+        </div>
+        <strong>Sin descargar apps</strong>
+        <span>Se abre directo desde WhatsApp</span>
+      </div>
+      <div class="garantia-item">
+        <div class="garantia-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </div>
+        <strong>Cambios incluidos</strong>
+        <span>Actualizamos datos cuando necesites</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="consulta" hidden>
+    <h2>Consultá por tu fecha</h2>
+    <p class="cot-sub">Armá tu consulta en segundos y te respondemos al instante por WhatsApp.</p>
+    <div class="cotizador-card">
+      <div class="cot-grid">
+        <div class="cot-campo">
+          <label for="q-evento">Tipo de evento</label>
+          <select id="q-evento">
+            <option value="Casamiento">Casamiento</option>
+            <option value="15 años">15 años</option>
+            <option value="18 años">18 años</option>
+            <option value="Cumpleaños infantil">Cumpleaños infantil</option>
+            <option value="Cumpleaños adultos">Cumpleaños adultos (30, 40, 50)</option>
+            <option value="Baby Shower">Baby Shower</option>
+            <option value="Bautismo">Bautismo</option>
+            <option value="Comunión / Confirmación">Comunión / Confirmación</option>
+            <option value="Egresados">Egresados</option>
+            <option value="Aniversario">Aniversario</option>
+            <option value="Otro evento">Otro evento</option>
+          </select>
+        </div>
+        <div class="cot-campo">
+          <label for="q-paquete">Paquete</label>
+          <select id="q-paquete">
+            <option value="Premium (con Pases QR, Fotocabina y Espejo)">Paquete Premium</option>
+            <option value="Esencial">Paquete Esencial</option>
+            <option value="a asesorar">Todavía no sé, quiero asesoramiento</option>
+          </select>
+        </div>
+        <div class="cot-campo">
+          <label for="q-fecha">Fecha estimada (opcional)</label>
+          <input id="q-fecha" type="date">
+        </div>
+        <div class="cot-campo">
+          <label for="q-nombre">Tu nombre (opcional)</label>
+          <input id="q-nombre" type="text" placeholder="Ej: Sofía" maxlength="60">
+        </div>
+      </div>
+      <div class="cot-accion">
+        <a id="q-wa" class="btn" href="#" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+      </div>
+    </div>
   </section>
 
   <section id="faq">
@@ -877,6 +1178,10 @@
     <div class="logo">KE <b>INVITACIONES</b></div>
     <p>Invitaciones digitales interactivas</p>
     <p><a href="cliente.html">Ingresar a mi cuenta</a></p>
+    <div class="footer-rev" id="footer-rev" hidden>
+      ¿Tenés un salón, sos organizador de eventos o fotógrafo?
+      <a id="wa-revendedor" href="#" target="_blank" rel="noopener">Sumate como revendedor</a>
+    </div>
   </footer>
 
   <a id="wa-flotante" class="wa-float" href="#" hidden target="_blank" rel="noopener" aria-label="Consultar por WhatsApp" title="Consultar por WhatsApp">
@@ -892,12 +1197,38 @@
 
     const $ = (id) => document.getElementById(id);
     const $$ = (n) => "$" + Number(n || 0).toLocaleString("es-AR");
+    const base = location.origin + location.pathname.replace(/[^/]*$/, "");
 
     let whatsapp = "";
 
     function linkWa(texto) {
       return "https://wa.me/" + whatsapp + "?text=" + encodeURIComponent(texto);
     }
+
+    function actualizarConsultaWa() {
+      if (!whatsapp) return;
+      const ev = $("q-evento").value;
+      const pq = $("q-paquete").value;
+      const fec = $("q-fecha").value;
+      const nom = $("q-nombre").value.trim();
+      let fTxt = fec;
+      if (fec) {
+        const dt = new Date(fec + "T12:00:00");
+        if (!isNaN(dt)) fTxt = dt.toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" });
+      }
+      const msg =
+        "Hola! Quiero consultar por una invitación digital.\n" +
+        "• Evento: " + ev + "\n" +
+        "• Paquete: " + pq +
+        (fTxt ? "\n• Fecha estimada: " + fTxt : "") +
+        (nom ? "\n• Nombre: " + nom : "");
+      $("q-wa").href = linkWa(msg);
+    }
+
+    ["q-evento", "q-paquete", "q-fecha", "q-nombre"].forEach((id) => {
+      $(id).addEventListener("input", actualizarConsultaWa);
+      $(id).addEventListener("change", actualizarConsultaWa);
+    });
 
     async function iniciar() {
       try {
@@ -908,11 +1239,23 @@
 
         const s = site.exists() ? site.data() : {};
         whatsapp = String(s.whatsapp || "").replace(/\D/g, "");
+
+        const demos = s.demos || {};
+        const primerDemo = Object.values(demos).find((v) => typeof v === "string" && v.trim());
+        if (primerDemo) {
+          $("demo-principal").href = base + "i/" + encodeURIComponent(primerDemo.trim());
+          $("demo-principal").hidden = false;
+        }
+
         if (whatsapp) {
           $("wa-principal").href = linkWa("Hola! Quiero pedir una invitación digital.");
           $("wa-principal").hidden = false;
           $("wa-flotante").href = linkWa("Hola! Quiero consultar por las invitaciones digitales.");
           $("wa-flotante").hidden = false;
+          $("wa-revendedor").href = linkWa("Hola! Me interesa sumarme como revendedor de KE Invitaciones.");
+          $("footer-rev").hidden = false;
+          $("consulta").hidden = false;
+          actualizarConsultaWa();
         }
 
         const caja = $("precio");
@@ -966,7 +1309,7 @@
       };
 
       document.querySelectorAll("section:not(.hero)").forEach((s) => preparar(s, 0));
-      document.querySelectorAll(".paso, .exp-card, #faq details").forEach((el, i) => preparar(el, i % 4));
+      document.querySelectorAll(".paso, .exp-card, .testi-card, .garantia-item, #faq details").forEach((el, i) => preparar(el, i % 4));
 
       new MutationObserver((cambios) => {
         cambios.forEach((c) => c.addedNodes.forEach((n) => {
