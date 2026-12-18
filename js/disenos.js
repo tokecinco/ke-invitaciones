@@ -3,17 +3,23 @@ import { doc, getDoc, getDocs, collection }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
+const POR_PAGINA = 8;
 const CATEGORIAS_BASE = [
   ["cumpleanos", "Cumpleaños infantiles"], ["quince", "15 años"], ["boda", "Casamientos"],
   ["bautismo", "Bautismos"], ["babyshower", "Baby shower"], ["aniversario", "Aniversarios"],
   ["especial", "Eventos especiales"]
+];
+const ORDEN_CATS = [
+  "boda", "quince", "dieciocho", "cumpleanos", "cumple-adultos",
+  "babyshower", "bautismo", "comunion", "egresados",
+  "aniversario", "retro", "especial"
 ];
 let CATEGORIAS = CATEGORIAS_BASE;
 const base = location.origin + location.pathname.replace(/[^/]*$/, "");
 
 const css = document.createElement("link");
 css.rel = "stylesheet";
-css.href = "css/disenos.css?v=2";
+css.href = "css/disenos.css?v=3";
 document.head.appendChild(css);
 
 function el(tag, clase, texto) {
@@ -28,7 +34,6 @@ function bordes(s) {
   const der = s.scrollLeft + s.clientWidth < s.scrollWidth - 4;
   s.classList.toggle("mas-izq", izq);
   s.classList.toggle("mas-der", der);
-  return { izq, der };
 }
 
 async function iniciar() {
@@ -68,41 +73,43 @@ async function iniciar() {
 
   cont.textContent = "";
   if (!tpl.length) { cont.textContent = "Pronto vamos a sumar diseños."; return; }
-  tpl.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "es"));
-  const cats = CATEGORIAS.filter(([k]) => tpl.some((m) => m.category === k));
+
+  const tieneDemo = (m) => !!demos[m.id];
+  const tieneImg = (m) => !!(m.sampleImage && /^data:image\//.test(m.sampleImage));
+  tpl.sort((a, b) => {
+    const d = Number(tieneDemo(b)) - Number(tieneDemo(a));
+    if (d) return d;
+    const im = Number(tieneImg(b)) - Number(tieneImg(a));
+    if (im) return im;
+    return String(a.name || "").localeCompare(String(b.name || ""), "es");
+  });
+
+  const posCat = (id) => {
+    const i = ORDEN_CATS.indexOf(id);
+    return i === -1 ? 999 : i;
+  };
+  const cats = CATEGORIAS
+    .filter(([k]) => tpl.some((m) => m.category === k))
+    .sort((a, b) => posCat(a[0]) - posCat(b[0]) || a[1].localeCompare(b[1], "es"));
 
   let filtro = "";
-  let desplazado = false;
+  let limite = POR_PAGINA;
 
   const chips = el("div", "dis-chips");
-  const wrap = el("div", "dis-wrap");
-  const fila = el("div", "dis-fila");
-  const izq = el("button", "dis-flecha dis-izq", "‹");
-  izq.type = "button"; izq.hidden = true; izq.setAttribute("aria-label", "Ver anteriores");
-  const der = el("button", "dis-flecha dis-der", "›");
-  der.type = "button"; der.hidden = true; der.setAttribute("aria-label", "Ver más diseños");
-  const pista = el("p", "dis-pista");
-  pista.innerHTML = 'Deslizá para ver más <span>&#8594;</span>';
-  pista.hidden = true;
-  wrap.append(fila, izq, der);
-  cont.append(chips, wrap, pista);
+  const grid = el("div", "dis-grid");
+  const masWrap = el("div", "dis-mas-wrap");
+  const btnMas = el("button", "dis-mas", "Ver más diseños");
+  btnMas.type = "button";
+  masWrap.appendChild(btnMas);
+  cont.append(chips, grid, masWrap);
 
-  function actualizar() {
-    const b = bordes(fila);
-    izq.hidden = !b.izq;
-    der.hidden = !b.der;
-    pista.hidden = desplazado || (!b.izq && !b.der);
-    bordes(chips);
-  }
-
-  fila.addEventListener("scroll", () => {
-    if (fila.scrollLeft > 20) desplazado = true;
-    actualizar();
-  }, { passive: true });
   chips.addEventListener("scroll", () => bordes(chips), { passive: true });
-  window.addEventListener("resize", actualizar);
-  izq.addEventListener("click", () => fila.scrollBy({ left: -fila.clientWidth * 0.8, behavior: "smooth" }));
-  der.addEventListener("click", () => fila.scrollBy({ left: fila.clientWidth * 0.8, behavior: "smooth" }));
+  window.addEventListener("resize", () => bordes(chips));
+
+  btnMas.addEventListener("click", () => {
+    limite += POR_PAGINA;
+    pintar();
+  });
 
   function pintarChips() {
     chips.textContent = "";
@@ -111,6 +118,7 @@ async function iniciar() {
       b.type = "button";
       b.addEventListener("click", () => {
         filtro = k;
+        limite = POR_PAGINA;
         pintarChips();
         pintar();
         const on = chips.querySelector(".on");
@@ -133,45 +141,56 @@ async function iniciar() {
       if (typeof m.font === "string") p.style.fontFamily = m.font;
       p.textContent = m.name || "";
     }
+
     const cu = el("div", "dis-cuerpo");
     cu.appendChild(el("h3", "dis-nombre", m.name || ""));
     const cat = (CATEGORIAS.find((x) => x[0] === m.category) || [0, ""])[1];
-    if (cat) cu.appendChild(el("span", "dis-cat", cat));
+    if (!filtro && cat) cu.appendChild(el("span", "dis-cat", cat));
 
-    let ver = null;
+    const acc = el("div", "dis-acciones");
     if (demos[m.id]) {
-      ver = el("a", "dis-ver", "Ver modelo");
+      const ver = el("a", "dis-ver", "Ver demo");
       ver.href = base + "i/" + demos[m.id];
-    } else if (wa) {
-      ver = el("a", "dis-ver", "Ver modelo");
-      ver.href = "https://wa.me/" + wa + "?text=" +
-        encodeURIComponent('Hola! Quiero ver el modelo "' + (m.name || "") + '".');
-    }
-    if (ver) { ver.target = "_blank"; ver.rel = "noopener"; cu.appendChild(ver); }
+      ver.target = "_blank";
+      ver.rel = "noopener";
+      acc.appendChild(ver);
 
-    if (wa) {
-      const q = el("a", "dis-quiero", "Elegir diseño");
-      q.href = "https://wa.me/" + wa + "?text=" +
+      if (wa) {
+        const q = el("a", "dis-quiero", "Elegir diseño");
+        q.href = "https://wa.me/" + wa + "?text=" +
+          encodeURIComponent('Hola! Me interesa la invitación digital modelo "' + (m.name || "") + '".');
+        q.target = "_blank";
+        q.rel = "noopener";
+        acc.appendChild(q);
+      }
+    } else if (wa) {
+      const cons = el("a", "dis-consultar", "Consultar modelo");
+      cons.href = "https://wa.me/" + wa + "?text=" +
         encodeURIComponent('Hola! Me interesa la invitación digital modelo "' + (m.name || "") + '".');
-      q.target = "_blank"; q.rel = "noopener";
-      cu.appendChild(q);
+      cons.target = "_blank";
+      cons.rel = "noopener";
+      acc.appendChild(cons);
     }
+
+    if (acc.children.length) cu.appendChild(acc);
     c.append(p, cu);
     return c;
   }
 
   function pintar() {
-    fila.textContent = "";
+    grid.textContent = "";
     const visibles = tpl.filter((m) => !filtro || m.category === filtro);
-    fila.classList.toggle("una-fila", visibles.length <= 3);
-    visibles.forEach((m) => fila.appendChild(tarjeta(m)));
-    fila.scrollLeft = 0;
-    requestAnimationFrame(actualizar);
+    visibles.slice(0, limite).forEach((m) => grid.appendChild(tarjeta(m)));
+    const restantes = visibles.length - limite;
+    masWrap.hidden = restantes <= 0;
+    if (restantes > 0) {
+      btnMas.textContent = "Ver más diseños (" + restantes + " más)";
+    }
   }
 
   pintarChips();
   pintar();
-  setTimeout(actualizar, 400);
+  setTimeout(() => bordes(chips), 300);
 }
 
 iniciar();
