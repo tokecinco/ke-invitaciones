@@ -41,11 +41,10 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <script type="module">
-    import { db, auth } from "./js/firebase.js";
+    import { auth } from "./js/firebase.js";
     import { signInWithEmailAndPassword, onAuthStateChanged }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { collection, getDocs }
-      from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { consultaLigera } from "./js/fs-ligero.js";
 
     const $ = (id) => document.getElementById(id);
 
@@ -69,15 +68,16 @@
 
     async function cargar() {
       try {
-        const snap = await getDocs(collection(db, "invitations"));
+        const snap = await consultaLigera("invitations", ["honoree"]);
+        snap.sort((a, b) => String(a.x.honoree || a.id).localeCompare(String(b.x.honoree || b.id), "es"));
         $("sel").innerHTML = "";
-        snap.forEach((d) => {
+        snap.forEach(({ id, x }) => {
           const o = document.createElement("option");
-          o.value = d.id;
-          o.textContent = (d.data().honoree || d.id) + " (" + d.id + ")";
+          o.value = id;
+          o.textContent = (x.honoree || id) + " (" + id + ")";
           $("sel").appendChild(o);
         });
-        if (snap.empty) { $("msg").textContent = "No hay invitaciones."; return; }
+        if (!snap.length) { $("msg").textContent = "No hay invitaciones."; return; }
         const pedida = new URLSearchParams(location.search).get("i");
         if (pedida) $("sel").value = pedida;
         dibujar();
