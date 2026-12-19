@@ -60,6 +60,7 @@
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { collection, getDocs }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { consultaLigera } from "./js/fs-ligero.js";
 
     const $ = (id) => document.getElementById(id);
     const $$ = (n) => "$" + Number(n || 0).toLocaleString("es-AR");
@@ -145,7 +146,7 @@
       $("stats").hidden = true;
       try {
         const [inv, pag, rsv, gst, ord, rvs] = await Promise.all([
-          getDocs(collection(db, "invitations")),
+          consultaLigera("invitations", ["honoree", "date", "active", "package"]),
           getDocs(collection(db, "payments")),
           getDocs(collection(db, "rsvps")),
           getDocs(collection(db, "guests")),
@@ -158,19 +159,18 @@
 
         let activas = 0, premium = 0, esencial = 0, ventas = 0, pend = 0, ingresos = 0, saldo = 0;
         const lista = [];
-        inv.forEach((d) => {
-          const x = d.data();
+        inv.forEach(({ id, x }) => {
           if (x.active) activas++;
           if (x.package === "premium") premium++;
           else if (x.package !== "pase") esencial++;
-          const p = pagos[d.id];
+          const p = pagos[id];
           const estado = p ? p.status : "pendiente";
           if (estado === "senado" || estado === "pagado") ventas++; else pend++;
           if (p) {
             ingresos += p.received || 0;
             saldo += Math.max((p.price || 0) - (p.received || 0), 0);
           }
-          lista.push({ id: d.id, nombre: x.honoree || d.id, fecha: x.date || "" });
+          lista.push({ id, nombre: x.honoree || id, fecha: x.date || "" });
         });
 
         let personas = 0;
@@ -191,7 +191,7 @@
         const s = $("stats");
         s.textContent = "";
         [
-          [inv.size, "Invitaciones creadas"], [activas, "Activas"],
+          [inv.length, "Invitaciones creadas"], [activas, "Activas"],
           [esencial, "Paquete Esencial"], [premium, "Paquete Premium"],
           [ventas, "Ventas (señadas o pagadas)"], [pend, "Pendientes de pago"],
           [$$(ingresos), "Ingresos cobrados"], [$$(saldo), "Saldo por cobrar"],
