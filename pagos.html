@@ -87,6 +87,7 @@
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { doc, getDoc, setDoc, collection, getDocs, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { consultaLigera } from "./js/fs-ligero.js";
 
     const $ = (id) => document.getElementById(id);
     const $$ = (n) => "$" + Number(n || 0).toLocaleString("es-AR");
@@ -156,21 +157,23 @@
 
     async function cargarDatos() {
       const [inv, pag] = await Promise.all([
-        getDocs(collection(db, "invitations")),
+        consultaLigera("invitations", ["honoree", "package", "ownerId"]),
         getDocs(collection(db, "payments"))
       ]);
       invitaciones = {}; pagos = {};
-      inv.forEach((d) => { invitaciones[d.id] = d.data(); });
+      inv.forEach(({ id, x }) => { invitaciones[id] = x; });
       pag.forEach((d) => { pagos[d.id] = d.data(); });
 
       const actual = $("sel").value;
       $("sel").innerHTML = "";
-      Object.keys(invitaciones).forEach((id) => {
-        const o = document.createElement("option");
-        o.value = id;
-        o.textContent = (invitaciones[id].honoree || id) + " - " + ETIQ_PAQ[pk(id)];
-        $("sel").appendChild(o);
-      });
+      Object.keys(invitaciones).sort((a, b) =>
+        String(invitaciones[a].honoree || a).localeCompare(String(invitaciones[b].honoree || b), "es"))
+        .forEach((id) => {
+          const o = document.createElement("option");
+          o.value = id;
+          o.textContent = (invitaciones[id].honoree || id) + " - " + ETIQ_PAQ[pk(id)];
+          $("sel").appendChild(o);
+        });
       if (actual && invitaciones[actual]) $("sel").value = actual;
       llenarForm();
       dibujar();
@@ -289,4 +292,4 @@
     }
   </script>
 </body>
-  </html>
+</html>
