@@ -1,6 +1,7 @@
 import { db } from "./firebase.js";
-import { doc, getDoc, getDocs, collection }
+import { doc, getDoc }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { consultaLigera } from "./fs-ligero.js";
 
 const $ = (id) => document.getElementById(id);
 const POR_PAGINA = 8;
@@ -50,11 +51,11 @@ async function iniciar() {
   let tpl = [], demos = {}, wa = "";
   try {
     const [tp, site, cats] = await Promise.all([
-      getDocs(collection(db, "templates")),
+      consultaLigera("templates", ["name", "category", "active", "showHome", "colors", "font", "sampleImage"]),
       getDoc(doc(db, "settings", "site")),
       getDoc(doc(db, "settings", "categories"))
     ]);
-    tpl = tp.docs.map((d) => ({ id: d.id, ...d.data() }))
+    tpl = tp.map(({ id, x }) => ({ id, ...x }))
       .filter((m) => m.active !== false && m.showHome !== false && m.category !== "pase");
     if (site.exists()) {
       demos = site.data().demos || {};
