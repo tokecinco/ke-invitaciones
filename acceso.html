@@ -80,6 +80,7 @@
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { doc, getDoc, setDoc, updateDoc, deleteField, serverTimestamp, collection, getDocs, query, where }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { consultaLigera } from "./js/fs-ligero.js";
 
     const $ = (id) => document.getElementById(id);
     const params = new URLSearchParams(location.search);
@@ -176,22 +177,23 @@
     async function cargarInvitaciones() {
       let snap;
       try {
-        snap = await getDocs(collection(db, "invitations"));
+        snap = await consultaLigera("invitations", ["honoree"]);
       } catch (e) {
         try {
-          snap = await getDocs(query(collection(db, "invitations"), where("ownerId", "==", auth.currentUser.uid)));
+          snap = await consultaLigera("invitations", ["honoree"], { field: "ownerId", value: auth.currentUser.uid });
         } catch (e2) { console.error(e2); $("lista").textContent = "No se pudieron cargar las invitaciones."; return; }
       }
+      snap.sort((a, b) => String(a.x.honoree || a.id).localeCompare(String(b.x.honoree || b.id), "es"));
       $("sel").innerHTML = "";
       nombresInv = {};
-      snap.forEach((d) => {
-        nombresInv[d.id] = d.data().honoree || d.id;
+      snap.forEach(({ id, x }) => {
+        nombresInv[id] = x.honoree || id;
         const o = document.createElement("option");
-        o.value = d.id; o.textContent = nombresInv[d.id];
+        o.value = id; o.textContent = nombresInv[id];
         $("sel").appendChild(o);
       });
       if (pInv && nombresInv[pInv]) $("sel").value = pInv;
-      if (!snap.size) { $("lista").textContent = "No hay invitaciones."; return; }
+      if (!snap.length) { $("lista").textContent = "No hay invitaciones."; return; }
       cargarLista();
     }
 
@@ -413,4 +415,4 @@
     });
   </script>
 </body>
-  </html>
+</html>
