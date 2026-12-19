@@ -107,6 +107,7 @@
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { consultaLigera } from "./js/fs-ligero.js";
 
     const $ = (id) => document.getElementById(id);
     const $$ = (n) => "$" + Number(n || 0).toLocaleString("es-AR");
@@ -154,12 +155,12 @@
         const [os, rs, is, pq] = await Promise.all([
           getDocs(collection(db, "orders")),
           getDocs(collection(db, "resellers")),
-          getDocs(collection(db, "invitations")),
+          consultaLigera("invitations", ["honoree", "ownerId", "package"]),
           getDoc(doc(db, "settings", "packages"))
         ]);
         pedidos = os.docs.map((d) => ({ id: d.id, ...d.data() }));
         revs = {}; rs.forEach((d) => { revs[d.id] = d.data(); });
-        invs = {}; is.forEach((d) => { invs[d.id] = d.data(); });
+        invs = {}; is.forEach(({ id, x }) => { invs[id] = x; });
         precios = {};
         if (pq.exists()) ["basico", "premium"].forEach((k) => {
           if (pq.data()[k] && pq.data()[k].price >= 0) precios[k] = pq.data()[k].price;
@@ -337,7 +338,7 @@
 
       const inv = document.createElement("select");
       inv.appendChild(opcion("", "Todavía sin invitación"));
-      Object.keys(invs).sort((a, b) => (invs[a].honoree || a).localeCompare(invs[b].honoree || b, "es"))
+      Object.keys(invs).sort((a, b) => String(invs[a].honoree || a).localeCompare(String(invs[b].honoree || b), "es"))
         .forEach((id) => inv.appendChild(opcion(id, (invs[id].honoree || id) + " (" + id + ")")));
       if (p.invitationId && !invs[p.invitationId]) inv.appendChild(opcion(p.invitationId, p.invitationId));
       inv.value = p.invitationId || "";
@@ -428,4 +429,4 @@
     }
   </script>
 </body>
-  </html>
+</html>
