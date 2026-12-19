@@ -43,8 +43,9 @@
     import { db, auth } from "./js/firebase.js";
     import { signInWithEmailAndPassword, onAuthStateChanged }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { doc, updateDoc, deleteField, Timestamp, collection, getDocs }
+    import { doc, updateDoc, deleteField, Timestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { consultaLigera } from "./js/fs-ligero.js";
 
     const $ = (id) => document.getElementById(id);
 
@@ -76,11 +77,11 @@
       const cont = $("lista");
       cont.textContent = "Cargando...";
       try {
-        const snap = await getDocs(collection(db, "invitations"));
+        const snap = await consultaLigera("invitations", ["honoree", "date", "expiresAt"]);
         cont.textContent = "";
-        if (snap.empty) { cont.textContent = "No hay invitaciones."; return; }
-        const filas = snap.docs.map((d) => ({ id: d.id, x: d.data() }))
-          .sort((a, b) => (a.x.honoree || a.id).localeCompare(b.x.honoree || b.id, "es"));
+        if (!snap.length) { cont.textContent = "No hay invitaciones."; return; }
+        const filas = snap
+          .sort((a, b) => String(a.x.honoree || a.id).localeCompare(String(b.x.honoree || b.id), "es"));
         filas.forEach(({ id, x }) => cont.appendChild(fila(id, x)));
       } catch (e) {
         console.error(e);
