@@ -212,6 +212,7 @@
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { doc, updateDoc, deleteDoc, setDoc, serverTimestamp, collection, getDocs, query, where, writeBatch }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { consultaLigera } from "./js/fs-ligero.js";
 
     const $ = (id) => document.getElementById(id);
     const ADMIN_UID = "Ivb1LtWt6Eb8GkanORvC3C0Qx943";
@@ -331,14 +332,21 @@
     });
 
     function ordenadas() {
-      return Object.keys(inv).sort((a, b) => (inv[a].honoree || a).localeCompare(inv[b].honoree || b, "es"));
+      return Object.keys(inv).sort((a, b) => String(inv[a].honoree || a).localeCompare(String(inv[b].honoree || b), "es"));
     }
 
     async function cargar() {
       try {
-        const snap = await getDocs(collection(db, "invitations"));
+        const snap = await consultaLigera("invitations", [
+          "honoree", "active", "package", "itinerary", "logistics",
+          "babyPredictions", "babyShowTeam", "babyPredictionsOpen",
+          "cravingsEnabled", "cravingsClaim", "cravingsNote", "cravings",
+          "spotify", "hashtag", "photobooth", "photoboothOpen", "selfieMirror",
+          "guestbookTitle", "guestbookOpen", "giftTitle", "gift", "giftAlias",
+          "giftHolder", "giftPayUrl", "giftPayLabel", "giftList", "pass"
+        ]);
         inv = {};
-        snap.forEach((d) => { inv[d.id] = d.data(); });
+        snap.forEach(({ id, x }) => { inv[id] = x; });
         $("sel").innerHTML = "";
         ordenadas().forEach((id) => {
           const o = document.createElement("option");
@@ -357,7 +365,6 @@
     function llenarOrigenes(actualId) {
       const otras = ordenadas().filter((id) => id !== actualId);
 
-      // Origen para Fotocabina
       const selFc = $("fc-origen");
       const prevFc = selFc.value;
       selFc.innerHTML = "";
@@ -375,7 +382,6 @@
         if (prevFc && otras.includes(prevFc)) selFc.value = prevFc;
       }
 
-      // Origen para Itinerario (plantillas rápidas + invitaciones con itinerario)
       const selIt = $("it-origen");
       const prevIt = selIt.value;
       selIt.innerHTML = "";
@@ -398,7 +404,6 @@
       });
       if (prevIt && Array.from(selIt.options).some((o) => o.value === prevIt)) selIt.value = prevIt;
 
-      // Origen para Traslado, Alojamiento y Estacionamiento
       const selLog = $("log-origen");
       const prevLog = selLog.value;
       selLog.innerHTML = "";
@@ -421,7 +426,6 @@
       });
       if (prevLog && Array.from(selLog.options).some((o) => o.value === prevLog)) selLog.value = prevLog;
 
-      // Origen para Lista de regalos
       const selReg = $("reg-origen");
       const prevReg = selReg.value;
       selReg.innerHTML = "";
@@ -516,7 +520,6 @@
     }
     $("sel").addEventListener("change", llenar);
 
-    /* Carga rápida de Itinerario */
     $("btn-it-cargar").addEventListener("click", () => {
       const val = $("it-origen").value;
       if (!val) return;
@@ -530,7 +533,6 @@
       $("it-msg").textContent = "Itinerario cargado. Editá si querés y tocá \"Guardar todos los extras\" abajo.";
     });
 
-    /* Carga rápida de Traslado, Alojamiento y Estacionamiento */
     $("btn-log-cargar").addEventListener("click", () => {
       const val = $("log-origen").value;
       if (!val) return;
@@ -550,13 +552,11 @@
       $("log-msg").textContent = "Datos cargados. Editá si querés y tocá \"Guardar todos los extras\" abajo.";
     });
 
-    /* Cargar antojos de ejemplo */
     $("btn-antojos-ej").addEventListener("click", () => {
       if ($("f-bs-antojos").value.trim() && !confirm("¿Reemplazar los antojos actuales por los de ejemplo?")) return;
       $("f-bs-antojos").value = ANTOJOS_EJEMPLO;
     });
 
-    /* Ver / eliminar predicciones */
     $("btn-pred-ver").addEventListener("click", async () => {
       const id = $("sel").value;
       const cont = $("pred-lista");
@@ -592,7 +592,6 @@
       } catch (e) { console.error(e); cont.textContent = "No se pudieron cargar las predicciones."; }
     });
 
-    /* Carga rápida de Lista de regalos */
     $("btn-reg-cargar").addEventListener("click", () => {
       const val = $("reg-origen").value;
       if (!val) return;
@@ -611,7 +610,6 @@
       $("reg-msg").textContent = "Lista cargada. Editá si querés y tocá \"Guardar todos los extras\" abajo.";
     });
 
-    /* Completar nombres y mensajes de ejemplo sin tener que tipear */
     $("btn-fc-ejemplo").addEventListener("click", () => {
       const nFiles = $("fc-fotos").files.length;
       const cant = nFiles > 0 ? nFiles : EJEMPLOS_FC.length;
@@ -626,7 +624,6 @@
       $("fc-subir-msg").textContent = "Nombres y mensajes de ejemplo completados (" + cant + ").";
     });
 
-    /* Copiar todo el muro de fotocabina desde otra invitación */
     $("btn-fc-copiar").addEventListener("click", async () => {
       const destinoId = $("sel").value;
       const origenId = $("fc-origen").value;
@@ -686,7 +683,6 @@
       $("btn-fc-copiar").disabled = false;
     });
 
-    /* Agregar varias fotos al muro de la Fotocabina (para invitaciones de muestra) */
     function comprimirPolaroid(archivo) {
       return new Promise((ok, mal) => {
         const img = new Image();
@@ -756,7 +752,6 @@
       $("btn-fc-subir").disabled = false;
     });
 
-    /* Moderar Fotocabina */
     $("btn-fc-ver").addEventListener("click", async () => {
       const id = $("sel").value;
       const cont = $("fc-lista");
@@ -792,7 +787,6 @@
       } catch (e) { console.error(e); cont.textContent = "No se pudieron cargar las fotos."; }
     });
 
-    /* Moderar Libro de mensajes */
     $("btn-wishes").addEventListener("click", async () => {
       const id = $("sel").value;
       const cont = $("wishes-lista");
@@ -828,7 +822,6 @@
       } catch (e) { console.error(e); cont.textContent = "No se pudieron cargar los mensajes."; }
     });
 
-    /* Reservas de regalos */
     async function reservas() {
       const id = $("sel").value;
       const cont = $("reservas");
@@ -994,4 +987,4 @@
     });
   </script>
 </body>
-          </html>
+</html>
