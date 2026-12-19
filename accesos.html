@@ -79,6 +79,7 @@
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, collection, getDocs, query, where, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { consultaLigera } from "./js/fs-ligero.js";
 
     const $ = (id) => document.getElementById(id);
     const ADMIN_UID = "Ivb1LtWt6Eb8GkanORvC3C0Qx943";
@@ -138,7 +139,7 @@
     }
 
     function invOrdenadas() {
-      return Object.keys(invs).sort((a, b) => (invs[a].honoree || a).localeCompare(invs[b].honoree || b, "es"));
+      return Object.keys(invs).sort((a, b) => String(invs[a].honoree || a).localeCompare(String(invs[b].honoree || b), "es"));
     }
 
     function llenarSelectInv(sel, incluirVacio, textoVacio) {
@@ -161,12 +162,12 @@
     async function cargar() {
       try {
         const [snap, secSnap, codSnap] = await Promise.all([
-          getDocs(collection(db, "invitations")),
+          consultaLigera("invitations", ["honoree"]),
           getDocs(collection(db, "secrets")),
           getDocs(collection(db, "clientCodes"))
         ]);
         invs = {}; secs = {}; codes = {};
-        snap.forEach((d) => { invs[d.id] = d.data(); });
+        snap.forEach(({ id, x }) => { invs[id] = x; });
         secSnap.forEach((d) => { secs[d.id] = d.data(); });
         codSnap.forEach((d) => { codes[d.id] = d.data(); });
 
@@ -208,7 +209,6 @@
 
     async function asignarInvACodigo(invId, cod, nom) {
       if (!invId) return;
-      // Si esa invitación tenía otro código distinto antes, se lo quitamos a ese otro cliente
       const viejoCod = secs[invId] && secs[invId].code;
       if (viejoCod && viejoCod !== cod) {
         await limpiarGrantsDe(invId);
