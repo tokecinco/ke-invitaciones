@@ -86,6 +86,7 @@
     import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { enviarPorWhatsapp } from "./js/compartir-wa.js";
+    import { consultaLigera } from "./js/fs-ligero.js";
 
     const $ = (id) => document.getElementById(id);
     const ADMIN_UID = "Ivb1LtWt6Eb8GkanORvC3C0Qx943";
@@ -125,19 +126,21 @@
     async function iniciar() {
       try {
         const [inv, pq] = await Promise.all([
-          getDocs(collection(db, "invitations")),
+          consultaLigera("invitations", ["honoree", "package"]),
           getDoc(doc(db, "settings", "packages"))
         ]);
         if (pq.exists() && pq.data().basico) personalizado.basico = !!pq.data().basico.personalized;
         invitaciones = {};
-        inv.forEach((d) => { invitaciones[d.id] = d.data(); });
+        inv.forEach(({ id, x }) => { invitaciones[id] = x; });
         $("sel").innerHTML = "";
-        Object.keys(invitaciones).forEach((id) => {
-          const o = document.createElement("option");
-          o.value = id;
-          o.textContent = (invitaciones[id].honoree || id) + " - " + (ETIQ_PAQ[invitaciones[id].package] || "Esencial");
-          $("sel").appendChild(o);
-        });
+        Object.keys(invitaciones).sort((a, b) =>
+          String(invitaciones[a].honoree || a).localeCompare(String(invitaciones[b].honoree || b), "es"))
+          .forEach((id) => {
+            const o = document.createElement("option");
+            o.value = id;
+            o.textContent = (invitaciones[id].honoree || id) + " - " + (ETIQ_PAQ[invitaciones[id].package] || "Esencial");
+            $("sel").appendChild(o);
+          });
         const pedida = new URLSearchParams(location.search).get("i");
         if (pedida && invitaciones[pedida]) $("sel").value = pedida;
         cambio();
@@ -272,8 +275,7 @@
             const datosInv = invitaciones[inv] || {};
             const texto = "Hola " + x.name + " 💌 Tenemos algo especial para compartir con vos - " + (datosInv.honoree || "mi evento") +
               ". Esta es tu invitación personal: " + link;
-            const foto = Array.isArray(datosInv.photos) ? datosInv.photos[0] : "";
-            enviarPorWhatsapp({ foto: foto, texto: texto, titulo: datosInv.honoree || "Invitación" });
+            enviarPorWhatsapp({ texto: texto, titulo: datosInv.honoree || "Invitación" });
           });
           const del = b("Eliminar", "rojo", async () => {
             if (!confirm("¿Eliminar a " + x.name + " de la lista? Su enlace dejará de funcionar.")) return;
