@@ -219,10 +219,11 @@
     import { db, auth } from "./js/firebase.js";
     import { signInWithEmailAndPassword, onAuthStateChanged, signOut }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, serverTimestamp }
+    import { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { FUENTES, buscarFuente, cargarFuente } from "./js/fuentes.js?v=4";
     import { ESTILOS_FONDO, PATRONES, MARCOS, DECOS, DIVISORES, CUENTAS, EFECTOS, MARCOS_FOTO, ICONOS_PORTADA, ICONOS_PORTADA_SVG } from "./js/opciones-plantillas.js?v=8";
+    import { consultaLigera } from "./js/fs-ligero.js";
 
     const $ = (id) => document.getElementById(id);
     const ADMIN_UID = "Ivb1LtWt6Eb8GkanORvC3C0Qx943";
@@ -278,6 +279,7 @@
     let sobreImgActual = "";
     let cierreImg = "";
     let cierreImgActual = "";
+    let iniciadoUid = "";
 
     const esVisible = (x) => x.showHome !== false;
 
@@ -450,6 +452,7 @@
 
     onAuthStateChanged(auth, (u) => {
       if (!u || u.isAnonymous) {
+        iniciadoUid = "";
         $("login").hidden = false;
         $("panel").hidden = true;
         return;
@@ -458,6 +461,7 @@
       $("panel").hidden = false;
       $("sesion-email").textContent = u.email || u.uid;
       if (u.uid !== ADMIN_UID) {
+        iniciadoUid = "";
         $("admin-aviso").textContent = "Iniciaste sesión con otra cuenta (" + (u.email || u.uid) + "), no con la cuenta administradora. Tocá \"Cerrar sesión\" y entrá como administrador.";
         $("admin-aviso").hidden = false;
         $("contenido").hidden = true;
@@ -465,6 +469,8 @@
       }
       $("admin-aviso").hidden = true;
       $("contenido").hidden = false;
+      if (iniciadoUid === u.uid) return;
+      iniciadoUid = u.uid;
       iniciar();
     });
 
@@ -563,7 +569,6 @@
       }
     });
 
-    /* Imágenes (muestra, fondo de sobre y fondo de cierre) */
     function comprimir(archivo) {
       return new Promise((ok, mal) => {
         const img = new Image();
@@ -906,8 +911,10 @@
       const cont = $("lista");
       cont.textContent = "Cargando...";
       try {
-        const snap = await getDocs(collection(db, "templates"));
-        plantillas = snap.docs.map((d) => ({ id: d.id, x: d.data() }))
+        const snap = await consultaLigera("templates", [
+          "name", "category", "showHome", "sampleImage", "sampleAsCover", "sampleHasText"
+        ]);
+        plantillas = snap
           .sort((a, b) => String(a.x.name || a.id).localeCompare(String(b.x.name || b.id), "es"));
         cont.textContent = "";
         if (!plantillas.length) { cont.textContent = "Todavía no hay plantillas. Tocá \"Cargar plantillas base\"."; return; }
@@ -951,7 +958,23 @@
             } catch (err) { console.error(err); $("f-msg").textContent = "No se pudo quitar la muestra."; }
           };
           const be = document.createElement("button"); be.type = "button"; be.textContent = "Editar";
-          be.onclick = () => editar(id, x);
+          be.onclick = async () => {
+            be.disabled = true;
+            $("f-msg").textContent = "Cargando plantilla...";
+            try {
+              const s = await getDoc(doc(db, "templates", id));
+              if (s.exists()) {
+                editar(id, s.data());
+                $("f-msg").textContent = "";
+              } else {
+                $("f-msg").textContent = "No se encontró la plantilla.";
+              }
+            } catch (err) {
+              console.error(err);
+              $("f-msg").textContent = "No se pudo cargar la plantilla.";
+            }
+            be.disabled = false;
+          };
           const bd = document.createElement("button"); bd.type = "button"; bd.className = "rojo"; bd.textContent = "Eliminar";
           bd.onclick = async () => {
             if (!confirm("¿Eliminar la plantilla " + (x.name || id) + "? Las invitaciones que la usan volverán al diseño estándar.")) return;
@@ -981,4 +1004,4 @@
     }
   </script>
 </body>
-          </html>
+</html>
