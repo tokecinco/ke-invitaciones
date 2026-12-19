@@ -151,6 +151,7 @@
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { doc, getDoc, setDoc, addDoc, collection, getDocs, query, where, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { consultaLigera } from "./js/fs-ligero.js";
 
     const $ = (id) => document.getElementById(id);
     const $$ = (n) => "$" + Number(n || 0).toLocaleString("es-AR");
@@ -250,10 +251,10 @@
       o0.value = ""; o0.textContent = "A definir / consultar modelo";
       sel.appendChild(o0);
       try {
-        const snap = await getDocs(collection(db, "templates"));
-        snap.docs
-          .filter((d) => d.data().active !== false && d.data().category !== "pase")
-          .map((d) => ({ id: d.id, name: d.data().name || d.id }))
+        const snap = await consultaLigera("templates", ["name", "active", "category"]);
+        snap
+          .filter(({ x }) => x.active !== false && x.category !== "pase")
+          .map(({ id, x }) => ({ id, name: String(x.name || id) }))
           .sort((a, b) => a.name.localeCompare(b.name, "es"))
           .forEach((t) => {
             plantillas[t.id] = t.name;
@@ -522,4 +523,4 @@
     });
   </script>
 </body>
-                            </html>
+</html>
