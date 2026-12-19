@@ -79,8 +79,10 @@
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { doc, updateDoc, collection, getDocs, query, where, writeBatch }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { consultaLigera } from "./js/fs-ligero.js";
 
     const $ = (id) => document.getElementById(id);
+    const CAMPOS_REG = ["honoree", "gift", "giftAlias", "giftHolder", "giftPayUrl", "giftPayLabel", "giftList"];
     let inv = {};
 
     $("btn-login").addEventListener("click", async () => {
@@ -97,18 +99,19 @@
     async function cargar() {
       let snap;
       try {
-        snap = await getDocs(collection(db, "invitations"));
+        snap = await consultaLigera("invitations", CAMPOS_REG);
       } catch (e) {
         try {
-          snap = await getDocs(query(collection(db, "invitations"), where("ownerId", "==", auth.currentUser.uid)));
+          snap = await consultaLigera("invitations", CAMPOS_REG, { field: "ownerId", value: auth.currentUser.uid });
         } catch (e2) { console.error(e2); $("msg").textContent = "No se pudieron cargar las invitaciones."; return; }
       }
+      snap.sort((a, b) => String(a.x.honoree || a.id).localeCompare(String(b.x.honoree || b.id), "es"));
       inv = {};
       $("sel").innerHTML = "";
-      snap.forEach((d) => {
-        inv[d.id] = d.data();
+      snap.forEach(({ id, x }) => {
+        inv[id] = x;
         const o = document.createElement("option");
-        o.value = d.id; o.textContent = (d.data().honoree || d.id) + " (" + d.id + ")";
+        o.value = id; o.textContent = (x.honoree || id) + " (" + id + ")";
         $("sel").appendChild(o);
       });
       const pedida = new URLSearchParams(location.search).get("i");
@@ -240,4 +243,4 @@
     });
   </script>
 </body>
-  </html>
+</html>
