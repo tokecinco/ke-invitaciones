@@ -127,6 +127,22 @@ export const DIVISORES = [
   ["ninguno", "Sin línea divisora"]
 ];
 
+export const SEPARADORES = [
+  ["", "Onda suave (estándar)"],
+  ["onda-flores", "Onda con guirnalda floral (15 años, bodas, primavera)"],
+  ["onda-ramo", "Onda con ramo floral central (bodas, 15 años, bautismos)"],
+  ["onda-olivo", "Onda con guirnalda de olivo (bodas, comunión, boho)"],
+  ["onda-mariposas", "Onda con mariposas y flores (15 años, jardín)"],
+  ["onda-estrellas", "Onda con destellos y estrellas (18 años, noche, egresados)"],
+  ["onda-corazones", "Onda con corazones y perlas (bodas, aniversario, baby shower)"],
+  ["onda-nubes", "Onda con nubes y estrellitas (baby shower, bautismo, infantil)"],
+  ["onda-banderines", "Onda con banderines festivos (cumpleaños infantil, fiesta)"],
+  ["onda-artdeco", "Corte geométrico Art Déco (18 años, gala, adultos)"],
+  ["arco-suave", "Arco amplio suave (bodas, minimalista)"],
+  ["pico", "Corte en V / Pico elegante (editorial, moderno)"],
+  ["recto", "Recto (sin onda)"]
+];
+
 export const CUENTAS = [
   ["", "Estándar (como está ahora)"],
   ["linea", "Líneas finas (minimalista)"],
@@ -141,6 +157,7 @@ export const EFECTOS = [
   ["botones", "Destello en los botones"],
   ["cuenta", "Cuenta regresiva que late"]
 ];
+
 export const MARCOS_FOTO = [
   ["", "Automático (según el estilo de fondo)"],
   ["arco-doble", "Arco doble fino (bodas, 15 años, bautismos)"],
@@ -154,8 +171,7 @@ export const MARCOS_FOTO = [
   ["esquinas", "Esquinas decoradas (noche, art déco, gala)"],
   ["sombra-bloque", "Tarjetón moderno con sombra sólida (retro, pop)"],
   ["ventana-punteada", "Ventana redondeada punteada (infantil, dulce)"],
-  ["brillo-suave", "Halo luminoso difuminado (noche, romántico)"]
-  ,
+  ["brillo-suave", "Halo luminoso difuminado (noche, romántico)"],
   ["corona-floral", "Corona botánica de gala (bodas, 15 años, jardín)"],
   ["barroco-real", "Real / Filigrana barroca (gala, princesa, clásico)"],
   ["arco-sunburst", "Arco radiante con rayos de sol (boho, retro, noche)"],
@@ -165,6 +181,7 @@ export const MARCOS_FOTO = [
   ["passepartout", "Museo Passe-Partout de gala (editorial, aniversario)"],
   ["tira-cine", "Cuadro de película retro (cumpleaños, retro, fiesta)"]
 ];
+
 export const ICONOS_PORTADA = [
   ["", "Automático (según el estilo de fondo)"],
   ["ninguno", "Sin ícono"],
