@@ -2,9 +2,9 @@ import { db } from "./firebase.js";
 import { doc, getDoc }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { buscarFuente, cargarFuente } from "./fuentes.js?v=4";
-import { PATRONES, MARCOS, DECOS, DIVISORES, CUENTAS, MARCOS_FOTO, ICONOS_PORTADA_SVG } from "./opciones-plantillas.js?v=8";
+import { PATRONES, MARCOS, DECOS, DIVISORES, SEPARADORES, CUENTAS, MARCOS_FOTO, ICONOS_PORTADA_SVG } from "./opciones-plantillas.js?v=9";
 
-["css/efectos.css?v=5", "css/efectos-2.css", "css/efectos-3.css?v=10", "css/tamanos.css?v=6", "css/divisores.css?v=2", "css/marcos-foto.css?v=2", "css/iconos-portada.css?v=1", "css/cuenta-estilos.css?v=1"].forEach((href) => {
+["css/efectos.css?v=5", "css/efectos-2.css", "css/efectos-3.css?v=10", "css/tamanos.css?v=6", "css/divisores.css?v=2", "css/marcos-foto.css?v=2", "css/iconos-portada.css?v=1", "css/cuenta-estilos.css?v=1", "css/separadores.css?v=1"].forEach((href) => {
   const l = document.createElement("link");
   l.rel = "stylesheet";
   l.href = href;
@@ -27,6 +27,7 @@ const PATRONES_OK = VALIDOS(PATRONES);
 const MARCOS_OK = VALIDOS(MARCOS);
 const DECOS_OK = VALIDOS(DECOS);
 const DIVISORES_OK = VALIDOS(DIVISORES);
+const SEPARADORES_OK = VALIDOS(SEPARADORES);
 const CUENTAS_OK = VALIDOS(CUENTAS);
 const MARCOS_FOTO_OK = VALIDOS(MARCOS_FOTO);
 const EFECTOS = { titulos: "ef-titulos", botones: "ef-botones", cuenta: "ef-cuenta" };
@@ -170,6 +171,10 @@ async function aplicar() {
     }
     if (DECOS_OK.includes(x.deco)) document.body.classList.add("deco-" + x.deco);
     if (DIVISORES_OK.includes(x.divisor)) document.body.classList.add("con-divisor", "div-" + x.divisor);
+    if (SEPARADORES_OK.includes(x.separador)) {
+      document.body.classList.add("con-sep", "sep-" + x.separador);
+      document.dispatchEvent(new CustomEvent("ke-sep-listo"));
+    }
     if (CUENTAS_OK.includes(x.cuentaEstilo)) document.body.classList.add("cs-" + x.cuentaEstilo);
     if (Array.isArray(x.efectos)) {
       x.efectos.forEach((e) => {
