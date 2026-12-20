@@ -162,6 +162,9 @@
         <label>Línea divisora decorativa</label>
         <select id="f-divisor"></select>
         <p class="nota">Cambia la línea de la portada y la que va debajo de cada título.</p>
+        <label>Separación entre secciones</label>
+        <select id="f-separador"></select>
+        <p class="nota">Cambia la onda y los adornos entre cada sección de la invitación (flores, olivo, mariposas, estrellas, etc.).</p>
         <label>Estilo de la cuenta regresiva</label>
         <select id="f-cuenta-estilo"></select>
         <p class="nota">Cambia cómo se ven los números de "Faltan" y de "Nos vemos en". Con "Estándar" queda como está ahora.</p>
@@ -222,7 +225,7 @@
     import { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { FUENTES, buscarFuente, cargarFuente } from "./js/fuentes.js?v=4";
-    import { ESTILOS_FONDO, PATRONES, MARCOS, DECOS, DIVISORES, CUENTAS, EFECTOS, MARCOS_FOTO, ICONOS_PORTADA, ICONOS_PORTADA_SVG } from "./js/opciones-plantillas.js?v=8";
+    import { ESTILOS_FONDO, PATRONES, MARCOS, DECOS, DIVISORES, SEPARADORES, CUENTAS, EFECTOS, MARCOS_FOTO, ICONOS_PORTADA, ICONOS_PORTADA_SVG } from "./js/opciones-plantillas.js?v=9";
     import { consultaLigera } from "./js/fs-ligero.js";
 
     const $ = (id) => document.getElementById(id);
@@ -304,6 +307,7 @@
     llenarSelect($("f-marco"), MARCOS);
     llenarSelect($("f-deco"), DECOS);
     llenarSelect($("f-divisor"), DIVISORES);
+    llenarSelect($("f-separador"), SEPARADORES);
     llenarSelect($("f-cuenta-estilo"), CUENTAS);
     EFECTOS.forEach(([k, t]) => {
       const f = document.createElement("label"); f.className = "check";
@@ -757,6 +761,7 @@
       fijarSelect("f-marco", x.marco);
       fijarSelect("f-deco", x.deco);
       fijarSelect("f-divisor", x.divisor);
+      fijarSelect("f-separador", x.separador);
       fijarSelect("f-cuenta-estilo", x.cuentaEstilo);
       const ef = Array.isArray(x.efectos) ? x.efectos : [];
       EFECTOS.forEach(([k]) => { $("e-" + k).checked = ef.includes(k); });
@@ -842,6 +847,7 @@
         marco: $("f-marco").value,
         deco: $("f-deco").value,
         divisor: $("f-divisor").value,
+        separador: $("f-separador").value,
         cuentaEstilo: $("f-cuenta-estilo").value,
         efectos: EFECTOS.map(([k]) => k).filter((k) => $("e-" + k).checked),
         sections: SECCIONES.map(([k]) => k).filter((k) => $("s-" + k).checked),
