@@ -214,6 +214,11 @@
       </form>
 
       <h2>Plantillas creadas</h2>
+      <input id="b-tpl" type="search" placeholder="Buscar plantilla por nombre o identificador...">
+      <select id="b-cat">
+        <option value="">Todas las categorías</option>
+      </select>
+      <p id="b-cont" class="nota"></p>
       <div id="lista"></div>
     </div>
   </section>
@@ -285,6 +290,7 @@
     let iniciadoUid = "";
 
     const esVisible = (x) => x.showHome !== false;
+    const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
     function llenarSelect(sel, pares) {
       pares.forEach(([v, t]) => {
@@ -497,6 +503,21 @@
       categorias = CATEGORIAS_BASE.map((c) => c.slice());
     }
 
+    function llenarFiltroCat() {
+      const bCat = $("b-cat");
+      if (!bCat) return;
+      const prev = bCat.value;
+      bCat.textContent = "";
+      const oTodas = document.createElement("option");
+      oTodas.value = ""; oTodas.textContent = "Todas las categorías";
+      bCat.appendChild(oTodas);
+      llenarSelect(bCat, categorias);
+      const oSin = document.createElement("option");
+      oSin.value = "_sin"; oSin.textContent = "Sin categoría";
+      bCat.appendChild(oSin);
+      if (Array.from(bCat.options).some((o) => o.value === prev)) bCat.value = prev;
+    }
+
     function llenarCategorias() {
       const sel = $("f-cat");
       sel.textContent = "";
@@ -506,6 +527,7 @@
       const opciones = Array.from(sel.options).map((x) => x.value);
       if (ultimaCat !== null && opciones.includes(ultimaCat)) sel.value = ultimaCat;
       else sel.selectedIndex = 0;
+      llenarFiltroCat();
     }
     $("f-cat").addEventListener("change", () => { ultimaCat = $("f-cat").value; });
 
@@ -521,6 +543,7 @@
       categorias = lista;
       llenarCategorias();
       pintarCategorias();
+      pintarLista();
     }
 
     function pintarCategorias() {
@@ -913,6 +936,107 @@
       }
     });
 
+    function pintarLista() {
+      const cont = $("lista");
+      const infoCont = $("b-cont");
+      cont.textContent = "";
+      if (!plantillas.length) {
+        infoCont.textContent = "";
+        cont.textContent = "Todavía no hay plantillas. Tocá \"Cargar plantillas base\".";
+        return;
+      }
+
+      const txt = norm($("b-tpl").value.trim());
+      const cat = $("b-cat").value;
+      const visibles = plantillas.filter(({ id, x }) => {
+        if (cat === "_sin" && x.category) return false;
+        if (cat && cat !== "_sin" && x.category !== cat) return false;
+        if (txt && !norm(x.name || id).includes(txt) && !norm(id).includes(txt)) return false;
+        return true;
+      });
+
+      infoCont.textContent = (txt || cat)
+        ? "Mostrando " + visibles.length + " de " + plantillas.length + " plantillas"
+        : plantillas.length + " plantillas en total";
+
+      if (!visibles.length) {
+        cont.textContent = "No hay plantillas que coincidan con esa búsqueda.";
+        return;
+      }
+
+      visibles.forEach(({ id, x }) => {
+        const t = document.createElement("div"); t.className = "caja";
+        const n = document.createElement("b"); n.textContent = x.name || id;
+        const info = document.createElement("div");
+        info.textContent = nombreCategoria(x.category) + " - identificador: " + id +
+          (x.sampleAsCover && !x.sampleHasText ? " - muestra como portada" : "");
+        const vis = esVisible(x);
+        const estado = document.createElement("div");
+        estado.className = vis ? "visible" : "oculta";
+        estado.textContent = vis ? "En la página principal: visible" : "En la página principal: oculta";
+        t.append(n, info, estado);
+        if (x.sampleImage && /^data:image\//.test(x.sampleImage)) {
+          const im = document.createElement("img");
+          im.className = "miniatura"; im.src = x.sampleImage; im.alt = "";
+          t.appendChild(im);
+        }
+        const bv = document.createElement("button"); bv.type = "button"; bv.className = "sec";
+        bv.textContent = vis ? "Ocultar de la página principal" : "Mostrar en la página principal";
+        bv.onclick = async () => {
+          try {
+            await updateDoc(doc(db, "templates", id), { showHome: !vis, updatedAt: serverTimestamp() });
+            refrescar();
+          } catch (err) { console.error(err); $("f-msg").textContent = "No se pudo cambiar la visibilidad."; }
+        };
+        const bq = document.createElement("button"); bq.type = "button"; bq.className = "sec";
+        bq.textContent = "Quitar muestra";
+        bq.onclick = async () => {
+          if (!confirm("¿Quitar la imagen de muestra de " + (x.name || id) + "?")) return;
+          try {
+            await updateDoc(doc(db, "templates", id), { sampleImage: "", sampleHasText: false, sampleAsCover: false, updatedAt: serverTimestamp() });
+            if (editId === id) {
+              muestra = ""; muestraActual = ""; sampleHasTextActual = false;
+              $("v-muestra").hidden = true;
+              $("btn-quitar-muestra").hidden = true;
+              $("f-muestra-portada").checked = false;
+            }
+            refrescar();
+          } catch (err) { console.error(err); $("f-msg").textContent = "No se pudo quitar la muestra."; }
+        };
+        const be = document.createElement("button"); be.type = "button"; be.textContent = "Editar";
+        be.onclick = async () => {
+          be.disabled = true;
+          $("f-msg").textContent = "Cargando plantilla...";
+          try {
+            const s = await getDoc(doc(db, "templates", id));
+            if (s.exists()) {
+              editar(id, s.data());
+              $("f-msg").textContent = "";
+            } else {
+              $("f-msg").textContent = "No se encontró la plantilla.";
+            }
+          } catch (err) {
+            console.error(err);
+            $("f-msg").textContent = "No se pudo cargar la plantilla.";
+          }
+          be.disabled = false;
+        };
+        const bd = document.createElement("button"); bd.type = "button"; bd.className = "rojo"; bd.textContent = "Eliminar";
+        bd.onclick = async () => {
+          if (!confirm("¿Eliminar la plantilla " + (x.name || id) + "? Las invitaciones que la usan volverán al diseño estándar.")) return;
+          try { await deleteDoc(doc(db, "templates", id)); refrescar(); }
+          catch (err) { console.error(err); $("f-msg").textContent = "No se pudo eliminar."; }
+        };
+        t.append(bv, be);
+        if (x.sampleImage && /^data:image\//.test(x.sampleImage)) t.append(bq);
+        t.append(bd);
+        cont.appendChild(t);
+      });
+    }
+
+    $("b-tpl").addEventListener("input", pintarLista);
+    $("b-cat").addEventListener("change", pintarLista);
+
     async function listar() {
       const cont = $("lista");
       cont.textContent = "Cargando...";
@@ -922,76 +1046,7 @@
         ]);
         plantillas = snap
           .sort((a, b) => String(a.x.name || a.id).localeCompare(String(b.x.name || b.id), "es"));
-        cont.textContent = "";
-        if (!plantillas.length) { cont.textContent = "Todavía no hay plantillas. Tocá \"Cargar plantillas base\"."; return; }
-        plantillas.forEach(({ id, x }) => {
-          const t = document.createElement("div"); t.className = "caja";
-          const n = document.createElement("b"); n.textContent = x.name || id;
-          const info = document.createElement("div");
-          info.textContent = nombreCategoria(x.category) + " - identificador: " + id +
-            (x.sampleAsCover && !x.sampleHasText ? " - muestra como portada" : "");
-          const vis = esVisible(x);
-          const estado = document.createElement("div");
-          estado.className = vis ? "visible" : "oculta";
-          estado.textContent = vis ? "En la página principal: visible" : "En la página principal: oculta";
-          t.append(n, info, estado);
-          if (x.sampleImage && /^data:image\//.test(x.sampleImage)) {
-            const im = document.createElement("img");
-            im.className = "miniatura"; im.src = x.sampleImage; im.alt = "";
-            t.appendChild(im);
-          }
-          const bv = document.createElement("button"); bv.type = "button"; bv.className = "sec";
-          bv.textContent = vis ? "Ocultar de la página principal" : "Mostrar en la página principal";
-          bv.onclick = async () => {
-            try {
-              await updateDoc(doc(db, "templates", id), { showHome: !vis, updatedAt: serverTimestamp() });
-              refrescar();
-            } catch (err) { console.error(err); $("f-msg").textContent = "No se pudo cambiar la visibilidad."; }
-          };
-          const bq = document.createElement("button"); bq.type = "button"; bq.className = "sec";
-          bq.textContent = "Quitar muestra";
-          bq.onclick = async () => {
-            if (!confirm("¿Quitar la imagen de muestra de " + (x.name || id) + "?")) return;
-            try {
-              await updateDoc(doc(db, "templates", id), { sampleImage: "", sampleHasText: false, sampleAsCover: false, updatedAt: serverTimestamp() });
-              if (editId === id) {
-                muestra = ""; muestraActual = ""; sampleHasTextActual = false;
-                $("v-muestra").hidden = true;
-                $("btn-quitar-muestra").hidden = true;
-                $("f-muestra-portada").checked = false;
-              }
-              refrescar();
-            } catch (err) { console.error(err); $("f-msg").textContent = "No se pudo quitar la muestra."; }
-          };
-          const be = document.createElement("button"); be.type = "button"; be.textContent = "Editar";
-          be.onclick = async () => {
-            be.disabled = true;
-            $("f-msg").textContent = "Cargando plantilla...";
-            try {
-              const s = await getDoc(doc(db, "templates", id));
-              if (s.exists()) {
-                editar(id, s.data());
-                $("f-msg").textContent = "";
-              } else {
-                $("f-msg").textContent = "No se encontró la plantilla.";
-              }
-            } catch (err) {
-              console.error(err);
-              $("f-msg").textContent = "No se pudo cargar la plantilla.";
-            }
-            be.disabled = false;
-          };
-          const bd = document.createElement("button"); bd.type = "button"; bd.className = "rojo"; bd.textContent = "Eliminar";
-          bd.onclick = async () => {
-            if (!confirm("¿Eliminar la plantilla " + (x.name || id) + "? Las invitaciones que la usan volverán al diseño estándar.")) return;
-            try { await deleteDoc(doc(db, "templates", id)); refrescar(); }
-            catch (err) { console.error(err); $("f-msg").textContent = "No se pudo eliminar."; }
-          };
-          t.append(bv, be);
-          if (x.sampleImage && /^data:image\//.test(x.sampleImage)) t.append(bq);
-          t.append(bd);
-          cont.appendChild(t);
-        });
+        pintarLista();
       } catch (err) {
         console.error(err);
         cont.textContent = "No se pudieron cargar las plantillas.";
