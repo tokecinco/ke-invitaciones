@@ -126,9 +126,9 @@ function tieneOndaEn(sec) {
   return !patron || patron === "patron-papel";
 }
 
-function crearSep(tipo) {
+function crearSep(tipo, plana) {
   const wrap = document.createElement("div");
-  wrap.className = "sep-deco";
+  wrap.className = "sep-deco" + (plana ? " sep-plana" : "");
   wrap.setAttribute("aria-hidden", "true");
 
   const addItem = (left, top, w, h, rot, html) => {
@@ -148,14 +148,17 @@ function crearSep(tipo) {
     return wrap;
   }
 
-  const ruta = tipo === "arco-suave"
-    ? "M0 32 Q600 0 1200 32"
-    : (tipo === "pico" ? "M0 28 L600 2 L1200 28" : "M0 22 Q300 0 600 18 T1200 14");
   const esTallo = ["onda-flores", "onda-olivo", "onda-mariposas"].includes(tipo);
   const guia = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   guia.setAttribute("class", "sep-guia");
-  guia.setAttribute("viewBox", "0 0 1200 32");
+  guia.setAttribute("viewBox", plana ? "0 0 1200 16" : "0 0 1200 32");
   guia.setAttribute("preserveAspectRatio", "none");
+
+  const ruta = plana
+    ? "M0 8 L1200 8"
+    : (tipo === "arco-suave"
+        ? "M0 32 Q600 0 1200 32"
+        : (tipo === "pico" ? "M0 28 L600 2 L1200 28" : "M0 22 Q300 0 600 18 T1200 14"));
   const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
   p.setAttribute("d", ruta);
   p.setAttribute("class", esTallo ? "sp-tallo" : "sp-borde");
@@ -168,30 +171,31 @@ function crearSep(tipo) {
   if (tipo === "arco-suave" || tipo === "pico") return wrap;
 
   if (tipo === "onda-ramo") {
-    addItem(50, -14, 210, 64, 2, SVG_RAMO);
+    addItem(50, plana ? 0 : -14, 210, 64, plana ? 0 : 2, SVG_RAMO);
     return wrap;
   }
 
   PUNTOS_ONDA.forEach(([x, y, rot], i) => {
+    const ang = plana ? 0 : rot;
     if (tipo === "onda-flores") {
-      if (i % 2 === 0) addItem(x, y, 44, 44, rot, SVG_FLOR);
-      else addItem(x, y, 30, 30, rot, SVG_CAPULLO);
+      if (i % 2 === 0) addItem(x, y, 44, 44, ang, SVG_FLOR);
+      else addItem(x, y, 30, 30, ang, SVG_CAPULLO);
     } else if (tipo === "onda-olivo") {
-      addItem(x, y, 36, 32, rot, SVG_OLIVO);
+      addItem(x, y, 36, 32, ang, SVG_OLIVO);
     } else if (tipo === "onda-mariposas") {
-      if (i % 3 === 1) addItem(x, y - 3, 36, 32, rot * 0.8, SVG_MARIPOSA);
-      else addItem(x, y, i % 2 === 0 ? 38 : 28, i % 2 === 0 ? 38 : 28, rot, i % 2 === 0 ? SVG_FLOR : SVG_CAPULLO);
+      if (i % 3 === 1) addItem(x, y - 3, 36, 32, rot * 0.6, SVG_MARIPOSA);
+      else addItem(x, y, i % 2 === 0 ? 38 : 28, i % 2 === 0 ? 38 : 28, ang, i % 2 === 0 ? SVG_FLOR : SVG_CAPULLO);
     } else if (tipo === "onda-estrellas") {
       const tam = i % 2 === 0 ? 26 : 18;
       addItem(x, y, tam, tam, rot * 0.5, SVG_ESTRELLA);
     } else if (tipo === "onda-corazones") {
-      if (i % 2 === 0) addItem(x, y, 24, 24, rot * 0.5, SVG_CORAZON);
+      if (i % 2 === 0) addItem(x, y, 24, 24, rot * 0.4, SVG_CORAZON);
       else addItem(x, y, 15, 15, 0, SVG_PERLA);
     } else if (tipo === "onda-nubes") {
       if (i % 2 === 0) addItem(x, y, 48, 30, 0, SVG_NUBE);
       else addItem(x, y, 20, 20, rot * 0.5, SVG_ESTRELLA);
     } else if (tipo === "onda-banderines") {
-      addItem(x, y + 11, 30, 26, rot * 0.35, SVG_BANDERIN);
+      addItem(x, y + 11, 30, 26, plana ? 0 : rot * 0.35, SVG_BANDERIN);
     }
   });
   return wrap;
@@ -295,9 +299,8 @@ function aplicarPaletaSecciones() {
   if (tipoSep && tipoSep !== "recto") {
     conContenido.forEach((sec, idx) => {
       if (idx === 0) return;
-      if (tipoSep === "onda-artdeco" || tieneOndaEn(sec)) {
-        sec.insertAdjacentElement("beforebegin", crearSep(tipoSep));
-      }
+      const plana = tipoSep === "onda-artdeco" || !tieneOndaEn(sec);
+      sec.insertAdjacentElement("beforebegin", crearSep(tipoSep, plana));
     });
   }
 }
