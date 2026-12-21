@@ -48,7 +48,7 @@ function decorar(sec) {
   h2.insertAdjacentElement("beforebegin", d);
 }
 
-/* ===== Separaciones decorativas entre secciones ===== */
+/* ===== Separaciones decorativas entre secciones (solo adornos, sin remarcar línea) ===== */
 const PUNTOS_ONDA = [
   [7, -15, -18], [19, -21, -8], [32, -22, 4], [44, -18, 12],
   [57, -10, 10], [69, -6, 0], [82, -7.5, -10], [93, -13.5, -16]
@@ -81,10 +81,12 @@ const SVG_RAMO =
   '<g transform="translate(126 20) scale(.62)">' + SVG_FLOR.slice(24, -6) + '</g>' +
   '<g transform="translate(86 8) scale(.98)">' + SVG_FLOR.slice(24, -6) + '</g></svg>';
 const SVG_OLIVO =
-  '<svg viewBox="0 0 40 36">' +
-  '<ellipse cx="14" cy="12" rx="7" ry="3.2" transform="rotate(-32 14 12)" class="sp-hoja"/>' +
-  '<ellipse cx="26" cy="23" rx="7" ry="3.2" transform="rotate(-32 26 23)" class="sp-hoja2"/>' +
-  '<circle cx="20" cy="18" r="2.6" class="sp-acento"/></svg>';
+  '<svg viewBox="0 0 46 36">' +
+  '<path d="M6 22 Q23 18 40 14" class="sp-tallo" stroke-width="1.3" stroke-linecap="round"/>' +
+  '<ellipse cx="15" cy="13" rx="6.5" ry="2.8" transform="rotate(-34 15 13)" class="sp-hoja"/>' +
+  '<ellipse cx="29" cy="23" rx="6.5" ry="2.8" transform="rotate(-28 29 23)" class="sp-hoja2"/>' +
+  '<ellipse cx="32" cy="11" rx="5.5" ry="2.5" transform="rotate(-20 32 11)" class="sp-hoja"/>' +
+  '<circle cx="22" cy="18" r="2.5" class="sp-acento"/></svg>';
 const SVG_MARIPOSA =
   '<svg viewBox="0 0 40 36">' +
   '<path d="M20 18C16 7 6 4 4 11 2 17 9 21 15 21 9 23 8 30 14 32 18 33 20 27 20 21Z" class="sp-acento"/>' +
@@ -131,6 +133,8 @@ function tieneOndaEn(sec, tipoSep) {
 }
 
 function crearSep(tipo, plana) {
+  if (tipo === "arco-suave" || tipo === "pico") return null;
+
   const wrap = document.createElement("div");
   wrap.className = "sep-deco" + (plana ? " sep-plana" : "");
   wrap.setAttribute("aria-hidden", "true");
@@ -144,35 +148,9 @@ function crearSep(tipo, plana) {
   };
 
   if (tipo === "onda-artdeco") {
-    wrap.innerHTML =
-      '<svg class="sep-guia" viewBox="0 0 1200 16" preserveAspectRatio="none">' +
-      '<line x1="0" y1="6" x2="1200" y2="6" class="sp-borde" stroke-opacity=".5" stroke-width="1"/>' +
-      '<line x1="0" y1="10" x2="1200" y2="10" class="sp-borde" stroke-opacity=".28" stroke-width="1"/></svg>';
     addItem(50, 0, 76, 28, 0, SVG_ARTDECO);
     return wrap;
   }
-
-  const esTallo = ["onda-flores", "onda-olivo", "onda-mariposas"].includes(tipo);
-  const guia = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  guia.setAttribute("class", "sep-guia");
-  guia.setAttribute("viewBox", plana ? "0 0 1200 16" : "0 0 1200 32");
-  guia.setAttribute("preserveAspectRatio", "none");
-
-  const ruta = plana
-    ? "M0 8 L1200 8"
-    : (tipo === "arco-suave"
-        ? "M0 32 Q600 0 1200 32"
-        : (tipo === "pico" ? "M0 28 L600 2 L1200 28" : "M0 22 Q300 0 600 18 T1200 14"));
-  const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  p.setAttribute("d", ruta);
-  p.setAttribute("class", esTallo ? "sp-tallo" : "sp-borde");
-  p.setAttribute("stroke-width", esTallo ? "2" : "1.4");
-  if (tipo === "onda-nubes") p.setAttribute("stroke-dasharray", "5 6");
-  if (!esTallo) p.setAttribute("stroke-opacity", ".48");
-  guia.appendChild(p);
-  wrap.appendChild(guia);
-
-  if (tipo === "arco-suave" || tipo === "pico") return wrap;
 
   if (tipo === "onda-ramo") {
     addItem(50, plana ? 0 : -14, 210, 64, plana ? 0 : 2, SVG_RAMO);
@@ -185,7 +163,7 @@ function crearSep(tipo, plana) {
       if (i % 2 === 0) addItem(x, y, 44, 44, ang, SVG_FLOR);
       else addItem(x, y, 30, 30, ang, SVG_CAPULLO);
     } else if (tipo === "onda-olivo") {
-      addItem(x, y, 36, 32, ang, SVG_OLIVO);
+      addItem(x, y, 40, 32, ang, SVG_OLIVO);
     } else if (tipo === "onda-mariposas") {
       if (i % 3 === 1) addItem(x, y - 3, 36, 32, rot * 0.6, SVG_MARIPOSA);
       else addItem(x, y, i % 2 === 0 ? 38 : 28, i % 2 === 0 ? 38 : 28, ang, i % 2 === 0 ? SVG_FLOR : SVG_CAPULLO);
@@ -304,7 +282,8 @@ function aplicarPaletaSecciones() {
     conContenido.forEach((sec, idx) => {
       if (idx === 0) return;
       const plana = !tieneOndaEn(sec, tipoSep);
-      sec.insertAdjacentElement("beforebegin", crearSep(tipoSep, plana));
+      const sep = crearSep(tipoSep, plana);
+      if (sep) sec.insertAdjacentElement("beforebegin", sep);
     });
   }
 }
