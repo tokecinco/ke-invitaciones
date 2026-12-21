@@ -27,7 +27,7 @@
   overflow: visible;
 }
 
-/* Separador sobre corte recto (cuando hay patrón o estilo Art Déco) */
+/* Separador sobre corte recto (cuando hay franjas o estilo Art Déco) */
 .sep-deco.sep-plana .sep-guia {
   top: -8px;
   height: 16px;
@@ -52,26 +52,53 @@ body.sep-onda-banderines .sep-deco.sep-plana .sep-item {
 .sep-deco .sp-nube   { fill: #ffffff; }
 .sep-deco .sp-perla  { fill: color-mix(in srgb, var(--acento) 22%, #ffffff); stroke: var(--acento); stroke-width: .8; }
 
+/* Fuerza la onda y contraste en TODAS las secciones al elegir un separador con onda */
+html body.con-sep:not(.sep-recto):not(.sep-onda-artdeco):not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section:not(.portada):not(.sec-primera) {
+  --onda-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 32' preserveAspectRatio='none'%3E%3Cpath d='M0 22 Q300 0 600 18 T1200 14 L1200 32 L0 32 Z' fill='black'/%3E%3C/svg%3E");
+  margin-top: -32px;
+  padding-top: 84px;
+  -webkit-mask:
+    var(--onda-top) top center / 100% 32px no-repeat,
+    linear-gradient(#000, #000) 0 31px / 100% 100% no-repeat;
+  mask:
+    var(--onda-top) top center / 100% 32px no-repeat,
+    linear-gradient(#000, #000) 0 31px / 100% 100% no-repeat;
+}
+html body.con-sep:not(.sep-recto):not(.sep-onda-artdeco):not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section.sec-a:not(.sec-primera) {
+  background-color: var(--fondo);
+}
+html body.con-sep:not(.sep-recto):not(.sep-onda-artdeco):not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section.sec-b:not(.sec-primera) {
+  --sec-bg: color-mix(in srgb, var(--suave) 75%, var(--fondo));
+  background-color: var(--sec-bg);
+}
+html body.con-sep.patron-papel:not(.sep-recto):not(.sep-onda-artdeco):not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section.sec-a:not(.sec-primera),
+html body.con-sep.patron-papel:not(.sep-recto):not(.sep-onda-artdeco):not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section.sec-b:not(.sec-primera) {
+  background-image: var(--tex-papel);
+}
+html body.con-sep:not(.sep-recto):not(.sep-onda-artdeco):not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section.sec-cierre:not(.sec-primera) {
+  padding-top: 92px;
+}
+
 /* Variantes de forma de corte */
-body.con-sep.sep-recto #invitacion > section:not(.portada):not(.sec-primera) {
+html body.con-sep.sep-recto[class][class][class][class][class] #invitacion > section:not(.portada):not(.sec-primera) {
   margin-top: 0;
   padding-top: 52px;
   -webkit-mask: none;
   mask: none;
 }
-body.con-sep.sep-recto #invitacion > section.sec-cierre:not(.sec-primera) {
+html body.con-sep.sep-recto[class][class][class][class][class] #invitacion > section.sec-cierre:not(.sec-primera) {
   padding-top: 64px;
 }
 
-body.con-sep.sep-arco-suave #invitacion > section:not(.portada):not(.sec-primera) {
+html body.con-sep.sep-arco-suave[class][class][class][class][class] #invitacion > section:not(.portada):not(.sec-primera) {
   --onda-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 32' preserveAspectRatio='none'%3E%3Cpath d='M0 32 Q600 0 1200 32 L1200 32 L0 32 Z' fill='black'/%3E%3C/svg%3E");
 }
 
-body.con-sep.sep-pico #invitacion > section:not(.portada):not(.sec-primera) {
+html body.con-sep.sep-pico[class][class][class][class][class] #invitacion > section:not(.portada):not(.sec-primera) {
   --onda-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 32' preserveAspectRatio='none'%3E%3Cpath d='M0 28 L600 2 L1200 28 L1200 32 L0 32 Z' fill='black'/%3E%3C/svg%3E");
 }
 
-body.con-sep.sep-onda-artdeco #invitacion > section:not(.portada):not(.sec-primera) {
+html body.con-sep.sep-onda-artdeco[class][class][class][class][class] #invitacion > section:not(.portada):not(.sec-primera) {
   margin-top: 0;
   padding-top: 58px;
   -webkit-mask: none;
