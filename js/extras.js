@@ -116,12 +116,16 @@ function sepActivo() {
   return c ? c.slice(4) : "";
 }
 
-function tieneOndaEn(sec) {
-  if (sec.id === "sec-galeria" || sec.id === "sec-cierre") return true;
+function tieneOndaEn(sec, tipoSep) {
+  if (tipoSep === "onda-artdeco" || tipoSep === "recto") return false;
   const cls = document.body.classList;
   if (cls.contains("fondo-franjas") || cls.contains("fondo-franjas-santo") ||
       cls.contains("fondo-banda-river") || cls.contains("fondo-franja-boca") ||
-      cls.contains("fondo-retro-pro")) return false;
+      cls.contains("fondo-retro-pro")) {
+    return sec.id === "sec-galeria" || sec.id === "sec-cierre";
+  }
+  if (tipoSep) return true;
+  if (sec.id === "sec-galeria" || sec.id === "sec-cierre") return true;
   const patron = Array.from(cls).find((k) => k.startsWith("patron-"));
   return !patron || patron === "patron-papel";
 }
@@ -299,7 +303,7 @@ function aplicarPaletaSecciones() {
   if (tipoSep && tipoSep !== "recto") {
     conContenido.forEach((sec, idx) => {
       if (idx === 0) return;
-      const plana = tipoSep === "onda-artdeco" || !tieneOndaEn(sec);
+      const plana = !tieneOndaEn(sec, tipoSep);
       sec.insertAdjacentElement("beforebegin", crearSep(tipoSep, plana));
     });
   }
