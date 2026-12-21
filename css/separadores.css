@@ -27,6 +27,18 @@
   overflow: visible;
 }
 
+/* Separador sobre corte recto (cuando hay patrón o estilo Art Déco) */
+.sep-deco.sep-plana .sep-guia {
+  top: -8px;
+  height: 16px;
+}
+.sep-deco.sep-plana .sep-item {
+  top: 0px !important;
+}
+body.sep-onda-banderines .sep-deco.sep-plana .sep-item {
+  top: 13px !important;
+}
+
 /* Colores adaptativos de los adornos según cada plantilla */
 .sep-deco .sp-acento { fill: var(--acento); }
 .sep-deco .sp-suave  { fill: color-mix(in srgb, var(--acento) 48%, #ffffff); }
@@ -64,10 +76,6 @@ body.con-sep.sep-onda-artdeco #invitacion > section:not(.portada):not(.sec-prime
   padding-top: 58px;
   -webkit-mask: none;
   mask: none;
-}
-body.con-sep.sep-onda-artdeco .sep-guia {
-  top: -8px;
-  height: 16px;
 }
 
 @media (min-width: 720px) {
