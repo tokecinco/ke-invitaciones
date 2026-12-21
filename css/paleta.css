@@ -12,20 +12,20 @@
   background-color:transparent;
 }
 
-/* Color B: fondo alternativo apenas diferente */
+/* Color B: fondo alternativo claramente distinguible */
 #invitacion > section.sec-b {
-  --sec-bg:color-mix(in srgb, var(--suave) 38%, var(--fondo));
+  --sec-bg:color-mix(in srgb, var(--suave) 72%, var(--fondo));
   background-color:rgba(128,128,128,.04);
-  background-color:color-mix(in srgb, var(--suave) 38%, transparent);
+  background-color:var(--sec-bg);
 }
 body.tema-oscuro #invitacion > section.sec-b {
-  --sec-bg:color-mix(in srgb, var(--suave) 55%, var(--fondo));
-  background-color:color-mix(in srgb, var(--suave) 55%, transparent);
+  --sec-bg:color-mix(in srgb, var(--suave) 68%, var(--fondo));
+  background-color:var(--sec-bg);
 }
 
 /* Color C: sección destacada (máximo 1 o 2) */
 #invitacion > section.sec-c {
-  --sec-bg:color-mix(in srgb, var(--acento) 14%, var(--suave));
+  --sec-bg:color-mix(in srgb, var(--acento) 16%, var(--suave));
   background-color:var(--suave);
   background-color:var(--sec-bg);
 }
@@ -101,11 +101,10 @@ body.ef-titulos #invitacion > section.sec-cierre .cuenta b {
   background-clip:text;
 }
 
-/* Transiciones suaves onduladas (también compatibles con papel con textura) */
+/* Transiciones suaves onduladas en TODAS las secciones (excepto franjas/bandas/retro-pro) */
 #invitacion > section.sec-galeria:not(.sec-primera),
 #invitacion > section.sec-cierre:not(.sec-primera),
-body:not([class*="patron-"]):not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section:not(.portada):not(.sec-primera),
-body.patron-papel:not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section:not(.portada):not(.sec-primera) {
+body:not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section:not(.portada):not(.sec-primera) {
   --onda-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 32' preserveAspectRatio='none'%3E%3Cpath d='M0 22 Q300 0 600 18 T1200 14 L1200 32 L0 32 Z' fill='black'/%3E%3C/svg%3E");
   margin-top:-32px;
   padding-top:84px;
@@ -116,18 +115,14 @@ body.patron-papel:not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fond
     var(--onda-top) top center / 100% 32px no-repeat,
     linear-gradient(#000, #000) 0 31px / 100% 100% no-repeat;
 }
-body:not([class*="patron-"]):not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section.sec-a:not(.sec-primera) {
+body:not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section.sec-a:not(.sec-primera) {
   background-color:var(--fondo);
 }
-body:not([class*="patron-"]):not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section.sec-b:not(.sec-primera) {
+body:not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section.sec-b:not(.sec-primera) {
   background-color:var(--sec-bg);
 }
-body.patron-papel:not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section.sec-a:not(.sec-primera) {
-  background-color:var(--fondo);
-  background-image:var(--tex-papel);
-}
+body.patron-papel:not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section.sec-a:not(.sec-primera),
 body.patron-papel:not([class*="fondo-franja"]):not(.fondo-banda-river):not(.fondo-retro-pro) #invitacion > section.sec-b:not(.sec-primera) {
-  background-color:var(--sec-bg);
   background-image:var(--tex-papel);
 }
 #invitacion > section.sec-cierre:not(.sec-primera) { padding-top:92px; }
