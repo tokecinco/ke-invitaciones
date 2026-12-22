@@ -48,7 +48,7 @@ function decorar(sec) {
   h2.insertAdjacentElement("beforebegin", d);
 }
 
-/* ===== Separaciones decorativas entre secciones (solo adornos, sin remarcar línea) ===== */
+/* ===== Separaciones decorativas (solo arriba de la cuenta regresiva y arriba de Nos vemos en) ===== */
 const PUNTOS_ONDA = [
   [7, -15, -18], [19, -21, -8], [32, -22, 4], [44, -18, 12],
   [57, -10, 10], [69, -6, 0], [82, -7.5, -10], [93, -13.5, -16]
@@ -279,9 +279,11 @@ function aplicarPaletaSecciones() {
 
   const tipoSep = sepActivo();
   if (tipoSep && tipoSep !== "recto") {
-    conContenido.forEach((sec, idx) => {
-      if (idx === 0) return;
-      const plana = !tieneOndaEn(sec, tipoSep);
+    conContenido.forEach((sec) => {
+      const esCuenta = !!sec.querySelector("#cuenta");
+      const esCierre = sec.id === "sec-cierre";
+      if (!esCuenta && !esCierre) return;
+      const plana = sec.classList.contains("sec-primera") || !tieneOndaEn(sec, tipoSep);
       const sep = crearSep(tipoSep, plana);
       if (sep) sec.insertAdjacentElement("beforebegin", sep);
     });
