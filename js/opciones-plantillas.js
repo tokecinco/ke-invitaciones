@@ -10,6 +10,7 @@ export const ESTILOS_FONDO = [
   ["princesa", "Princesa (corona dorada)"],
   ["lila", "Lila con mariposas"],
   ["glam", "Glam (un 15 gigante y confeti, para 15 años)"],
+  ["glam-plata", "Glam Plata (un 15 gigante y cristal, para 15 años)"],
   ["marmol", "Mármol elegante"],
   ["acuarela", "Acuarela suave"],
   ["confeti", "Confeti de fiesta"],
