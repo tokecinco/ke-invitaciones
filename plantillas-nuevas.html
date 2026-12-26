@@ -33,6 +33,13 @@
       background:radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.94) 32%, rgba(255,255,255,.72) 86%);
       border:1px solid rgba(201,162,75,.75);border-radius:8px;padding:18px 12px;
     }
+    .pv-glam-plata{
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 220'%3E%3Ctext x='200' y='185' font-family='Georgia,serif' font-size='210' font-weight='bold' text-anchor='middle' fill='%23c0cad8' fill-opacity='.06' stroke='%23c0cad8' stroke-width='2' stroke-opacity='.38'%3E15%3C/text%3E%3C/svg%3E") center 8px / 220px auto no-repeat,
+        radial-gradient(ellipse at 50% 35%, rgba(192,202,216,.18), transparent 65%),
+        #0b0d12 !important;
+      border-color:rgba(192,202,216,.5) !important;
+    }
     .desc{font-size:.88rem;color:#555;margin:6px 0}
     .muestra{display:flex;gap:6px;margin:8px 0}
     .muestra span{flex:1;height:20px;border-radius:6px;border:1px solid rgba(0,0,0,.12)}
@@ -109,8 +116,9 @@
         name: "15 Años Black & Silver (Cristal)",
         pre: "Mis 15 Años",
         pvTit: "Camila",
-        desc: "Negro profundo y plata hielo, marco de cristal esmerilado, tiara de diamantes, cielo estrellado y destellos.",
+        desc: "Negro profundo, un 15 gigante plateado detrás de la foto en cápsula de cristal iluminado, tiara, destellos y botones plata.",
         catDefault: "quince",
+        esGlamPlata: true,
         fonts: {
           titulo: "'Cinzel Decorative', serif",
           secciones: "'Montserrat', sans-serif",
@@ -121,7 +129,7 @@
         fontWeights: { titulo: "700", secciones: "500", texto: "400", boton: "700", cuenta: "700" },
         tamanos: { titulo: 100, secciones: 100, tipo: 100, bienvenida: 100, mensaje: 100, cuenta: 100, info: 100, boton: 100, divisor: 100 },
         colors: { fondo: "#0b0d12", texto: "#eef2f7", acento: "#c0cad8", suave: "#171c26" },
-        fondo: "estrellado", marcoFoto: "vidrio-lujo", iconoPortada: "tiara", patron: "destellos-fondo",
+        fondo: "glam-plata", marcoFoto: "", iconoPortada: "tiara", patron: "destellos-fondo",
         marco: "", deco: "brillos-4", divisor: "estrella", cuentaEstilo: "barra", efectos: ["titulos", "botones"],
         btnTexto: "#0b0d12"
       },
@@ -326,18 +334,18 @@
         const caja = document.createElement("div"); caja.className = "caja";
 
         const pv = document.createElement("div");
-        pv.className = "preview" + (p.esArg ? " pv-arg" : "");
+        pv.className = "preview" + (p.esArg ? " pv-arg" : "") + (p.esGlamPlata ? " pv-glam-plata" : "");
         pv.style.background = p.colors.fondo;
         pv.style.color = p.colors.texto;
         pv.style.fontFamily = p.fonts.texto;
 
         const destino = p.esArg ? document.createElement("div") : pv;
-        if (p.esArg) { destinationClass(destino); pv.appendChild(destino); }
+        if (p.esArg) { destino.className = "pv-arg-in"; pv.appendChild(destino); }
 
         const pre = document.createElement("small"); pre.textContent = p.pre;
         const h = document.createElement("h3");
         h.textContent = p.pvTit;
-        h.style.color = p.esArg ? p.colors.texto : p.colors.acento;
+        h.style.color = p.esArg ? p.colors.texto : (p.esGlamPlata ? "#ffffff" : p.colors.acento);
         h.style.fontFamily = p.fonts.titulo;
         h.style.fontWeight = p.fontWeights.titulo;
 
@@ -401,8 +409,6 @@
       });
     }
 
-    function destinationClass(el) { el.className = "pv-arg-in"; }
-
     $("btn-todas").addEventListener("click", async () => {
       const btn = $("btn-todas");
       btn.disabled = true;
@@ -436,4 +442,4 @@
     }
   </script>
 </body>
-  </html>
+</html>
